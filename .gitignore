@@ -1,0 +1,39 @@
+# --- Logs ---
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# --- Node / Frontend (client) ---
+client/node_modules/
+client/dist/
+client/dist-ssr/
+*.local
+
+# --- Python / Backend (flask-server) ---
+flask-server/__pycache__/
+flask-server/*.py[cod]
+flask-server/.pytest_cache/
+flask-server/.mypy_cache/
+flask-server/.ruff_cache/
+flask-server/.coverage
+flask-server/coverage/
+flask-server/.venv/
+
+# --- Environment / Config ---
+.env
+.env.local
+
+# --- Editor / OS files ---
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
