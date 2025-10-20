@@ -8,24 +8,25 @@ pnpm-debug.log*
 lerna-debug.log*
 
 # --- Node / Frontend (client) ---
-client/node_modules/
-client/dist/
-client/dist-ssr/
-*.local
+src/client/node_modules/
+src/client/dist/
+src/client/dist-ssr/
+src/*.local
 
-# --- Python / Backend (flask-server) ---
-flask-server/__pycache__/
-flask-server/*.py[cod]
-flask-server/.pytest_cache/
-flask-server/.mypy_cache/
-flask-server/.ruff_cache/
-flask-server/.coverage
-flask-server/coverage/
-flask-server/.venv/
+# --- Python / Backend (src) ---
+src/__pycache__/
+src/*.py[cod]
+src/.pytest_cache/
+src/.mypy_cache/
+src/.ruff_cache/
+src/.coverage
+src/coverage/
+src/.venv/
 
 # --- Environment / Config ---
 .env
 .env.local
+.flaskenv
 
 # --- Editor / OS files ---
 .vscode/*
