@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Outlet } from "react-router-dom";
 import Navbar from "./components/navbar";
 import Sidebar from "./components/sidebar";
 import "./App.css";
@@ -15,8 +16,7 @@ function App() {
       <div className="main-content">
         <Navbar toggleSidebar={toggleSidebar} />
         <main className="page">
-          <h1>MSC</h1>
-          <p>{message}</p>
+          <Outlet />
         </main>
       </div>
     </div>
