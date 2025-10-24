@@ -2,9 +2,29 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
+import {createBrowserRouter, RouterProvider} from "react-router-dom"
+
+//Import pages
+import Dashboard from './pages/Dashboard.jsx'
+import AddSubject from './pages/Addsubject.jsx'
+import Profile from './pages/Profile.jsx'
+import Signout from './pages/Signout.jsx'
+
+const router = createBrowserRouter([
+  {
+    path: "/",
+    element: <App />,   //App wraps all pages
+    children: [
+      { path: "dashboard", element: <Dashboard /> },
+      { path: "add-subject", element: <AddSubject /> },
+      { path: "profile", element: <Profile /> },
+      { path: "signout", element: <Signout /> },
+    ],
+  },
+]);
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
+    <RouterProvider router={router}/>
   </StrictMode>,
 )
