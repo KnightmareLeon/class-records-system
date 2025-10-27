@@ -1,6 +1,10 @@
 import React, { useEffect, useState } from "react";
 
 import SubjectCard from "../components/dashboard/SubjectCard.jsx";
+import SubjectRow from "../components/dashboard/SubjectRow.jsx";
+
+import GridIcon from "../assets/GridIcon.svg";
+import ListIcon from "../assets/ListIcon.svg";
 
 import './Dashboard.css'
 
@@ -8,6 +12,7 @@ function Dashboard() {
   const [subjects, setSubjects] = useState([]);
   const [selectedFilter, setSelectedFilter] = useState('all');
   const [filterOptions, setFilterOptions] = useState([]);
+  const [viewMode, setViewMode] = useState('grid');
 
   useEffect(() => {
     fetch("http://127.0.0.1:5000/get_subjects")
@@ -38,12 +43,49 @@ function Dashboard() {
             </option>
           ))}
         </select>
+
+        <div className="view-toggle">
+          <button
+            className={`toggle-btn ${viewMode === 'grid' ? 'active' : ''}`}
+            onClick={() => {
+              setViewMode('grid');
+              setOpenMenuId(null);
+            }}
+            title="Grid View">
+            <img src={GridIcon} alt="" />
+          </button>
+          <button
+            className={`toggle-btn ${viewMode === 'list' ? 'active' : ''}`}
+            onClick={() => {
+              setViewMode('list');
+              setOpenMenuId(null);
+            }}
+            title="List View">
+            <img src={ListIcon} alt="" />
+          </button>
+        </div>
       </div>
-      <div className="subject-cards-container">
-        {filteredSubjects.map((subject, index) => (
-          <SubjectCard key={index} subject={subject} index={index} />
-        ))}
-      </div>
+      {viewMode === 'grid' ? (
+        <div className="subject-cards-container">
+          {filteredSubjects.map((subject, index) => (
+            <SubjectCard
+              key={index}
+              subject={subject}
+              index={index}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="subject-list-container">
+          {filteredSubjects.map((subject, index) => (
+            <SubjectRow
+              key={index}
+              subject={subject}
+              index={index}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
