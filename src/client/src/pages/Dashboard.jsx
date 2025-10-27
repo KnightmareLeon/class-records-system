@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 
 import SubjectCard from "../components/dashboard/SubjectCard.jsx";
 import SubjectRow from "../components/dashboard/SubjectRow.jsx";
+import AddSubject from "../components/dashboard/AddSubject.jsx";
 
 import GridIcon from "../assets/GridIcon.svg";
 import ListIcon from "../assets/ListIcon.svg";
@@ -24,6 +25,10 @@ function Dashboard() {
         setFilterOptions(filters);
       });
   }, []);
+
+  const handleAddSubject = () => {
+    alert("Redirecting to subject form");
+  };
 
   const filteredSubjects = selectedFilter === 'all'
     ? subjects
@@ -53,7 +58,7 @@ function Dashboard() {
               setOpenMenuId(null);
             }}
             title="Grid View">
-            <img src={GridIcon} alt="" />
+            <img src={GridIcon} alt=""/>
           </button>
           <button
             className={`toggle-btn ${viewMode === 'list' ? 'active' : ''}`}
@@ -66,8 +71,10 @@ function Dashboard() {
           </button>
         </div>
       </div>
+
       {viewMode === 'grid' ? (
         <div className="subject-cards-container">
+          <AddSubject onAddClick={handleAddSubject} variant="card" />
           {filteredSubjects.map((subject, index) => (
             <SubjectCard
               key={index}
@@ -80,6 +87,7 @@ function Dashboard() {
         </div>
       ) : (
         <div className="subject-list-container">
+          <AddSubject onAddClick={handleAddSubject} variant="row" />
           {filteredSubjects.map((subject, index) => (
             <SubjectRow
               key={index}

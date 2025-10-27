@@ -1,0 +1,70 @@
+/* ADD SUBJECT CARD LAYOUT */
+.add-subject-card {
+  box-sizing: border-box;
+  position: relative;
+  width: 300px;
+  height: 240px;
+  background: #FFFFFF;
+  border: 1.5px solid #FBAC45;
+  border-radius: 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.add-subject-card:hover {
+  box-shadow: 0 8px 16px rgba(251, 172, 69, 0.3);
+  background: #fffbf5;
+  transform: translateY(-2px);
+}
+
+.add-subject-card .add-icon {
+  font-size: 48px;
+  color: #FBAC45;
+  font-weight: 300;
+  margin-bottom: 10px;
+}
+
+.add-text {
+  font-family: 'Inter', sans-serif;
+  font-size: 16px;
+  color: #FBAC45;
+  margin: 0;
+}
+
+/* ADD SUBJECT ROW LAYOUT */
+.add-subject-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border: 2px solid #FBAC45;
+  border-radius: 50px;
+  padding: 0px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  height: 60px;
+}
+
+.add-subject-row:hover {
+  background: #fffbf5;
+  box-shadow: 0 4px 8px rgba(251, 172, 69, 0.2);
+  transform: translateY(-2px);
+}
+
+.add-row-icon-wrapper {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.add-row-icon {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
