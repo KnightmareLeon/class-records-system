@@ -6,12 +6,28 @@ import SubjectIcon2 from '../../assets/SubjectIcon2.svg';
 import SubjectIcon3 from '../../assets/SubjectIcon3.svg';
 import SubjectIcon4 from '../../assets/SubjectIcon4.svg';
 
-function SubjectCard({ subject, index}) {
+function SubjectCard({ subject, index, isMenuOpen, onMenuToggle }) {
   const colors = ['#A51D22', '#2563EB', '#9333EA', '#16A34A', '#4F46E5', '#EC4899'];
   const bgColor = colors[index % colors.length];
 
   const icons = [SubjectIcon1, SubjectIcon2, SubjectIcon3, SubjectIcon4];
   const icon = icons[index % icons.length];
+
+  const handleMenuClick = (e) => {
+    e.stopPropagation();
+    onMenuToggle();
+  };
+
+  const handleMenuAction = (action) => {
+    if (action === 'Edit') {
+      alert('Redirecting to subject form');
+    } else if (action === 'Duplicate') {
+      alert('Duplicating subject');
+    } else if (action === 'Delete') {
+      alert('Deleting subject');
+    }
+    onMenuToggle();
+  };
 
   return (
     <div className="subject-card">
@@ -28,10 +44,18 @@ function SubjectCard({ subject, index}) {
           <img src={icon} alt="Subject" className="subject-icon" />
         </div>
 
-        <div className="menu-container">
-          <button className="menu-button">
+        <div className="menu-container" onClick={(e) => e.stopPropagation()}>
+          <button className="menu-button" onClick={handleMenuClick}>
             <img src={TripleDots} alt="Options" className="menu-icon" />
           </button>
+
+          {isMenuOpen && (
+            <div className="dropdown-menu">
+              <button onClick={() => handleMenuAction('Edit')}>Edit</button>
+              <button onClick={() => handleMenuAction('Duplicate')}>Duplicate</button>
+              <button onClick={() => handleMenuAction('Delete')}>Delete</button>
+            </div>
+          )}
         </div>
       </div>
     </div>

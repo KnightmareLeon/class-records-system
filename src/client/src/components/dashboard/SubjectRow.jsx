@@ -6,9 +6,25 @@ import SubjectIcon2 from '../../assets/SubjectIcon2.svg';
 import SubjectIcon3 from '../../assets/SubjectIcon3.svg';
 import SubjectIcon4 from '../../assets/SubjectIcon4.svg';
 
-function SubjectRow({ subject, index}) {
+function SubjectRow({ subject, index, isMenuOpen, onMenuToggle }) {
     const icons = [SubjectIcon1, SubjectIcon2, SubjectIcon3, SubjectIcon4];
     const icon = icons[index % icons.length];
+
+    const handleMenuClick = (e) => {
+        e.stopPropagation();
+        onMenuToggle();
+    };
+
+    const handleMenuAction = (action) => {
+        if (action === 'Edit') {
+            alert('Redirecting to subject form');
+        } else if (action === 'Duplicate') {
+            alert('Duplicating subject');
+        } else if (action === 'Delete') {
+            alert('Deleting subject');
+        }
+        onMenuToggle();
+    };
 
     return (
         <div className="subject-row">
@@ -30,10 +46,18 @@ function SubjectRow({ subject, index}) {
                 </div>
             </div>
 
-            <div className="row-menu-container">
-                <button className="row-menu-button">
-                    <img src={TripleDots} alt="Options"/>
+            <div className="row-menu-container" onClick={(e) => e.stopPropagation()}>
+                <button className="row-menu-button" onClick={handleMenuClick}>
+                    <img src={TripleDots} alt="Options" />
                 </button>
+
+                {isMenuOpen && (
+                    <div className="row-dropdown-menu">
+                        <button onClick={() => handleMenuAction('Edit')}>Edit</button>
+                        <button onClick={() => handleMenuAction('Duplicate')}>Duplicate</button>
+                        <button onClick={() => handleMenuAction('Delete')}>Delete</button>
+                    </div>
+                )}
             </div>
         </div>
     );

@@ -13,6 +13,7 @@ function Dashboard() {
   const [selectedFilter, setSelectedFilter] = useState('all');
   const [filterOptions, setFilterOptions] = useState([]);
   const [viewMode, setViewMode] = useState('grid');
+  const [openMenuId, setOpenMenuId] = useState(null);
 
   useEffect(() => {
     fetch("http://127.0.0.1:5000/get_subjects")
@@ -72,6 +73,8 @@ function Dashboard() {
               key={index}
               subject={subject}
               index={index}
+              isMenuOpen={openMenuId === index}
+              onMenuToggle={() => setOpenMenuId(openMenuId === index ? null : index)}
             />
           ))}
         </div>
@@ -82,6 +85,8 @@ function Dashboard() {
               key={index}
               subject={subject}
               index={index}
+              isMenuOpen={openMenuId === `row-${index}`}
+              onMenuToggle={() => setOpenMenuId(openMenuId === `row-${index}` ? null : `row-${index}`)}
             />
           ))}
         </div>
