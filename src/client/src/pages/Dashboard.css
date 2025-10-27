@@ -1,0 +1,8 @@
+.subject-cards-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 30px;
+  padding: 5px 20px;
+  max-width: 1400px;
+  justify-items: start;
+}

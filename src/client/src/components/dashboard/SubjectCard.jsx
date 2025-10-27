@@ -1,0 +1,41 @@
+import React from 'react';
+import './SubjectCard.css';
+import TripleDots from '../../assets/TripleDots.svg';
+import SubjectIcon1 from '../../assets/SubjectIcon1.svg';
+import SubjectIcon2 from '../../assets/SubjectIcon2.svg';
+import SubjectIcon3 from '../../assets/SubjectIcon3.svg';
+import SubjectIcon4 from '../../assets/SubjectIcon4.svg';
+
+function SubjectCard({ subject, index}) {
+  const colors = ['#A51D22', '#2563EB', '#9333EA', '#16A34A', '#4F46E5', '#EC4899'];
+  const bgColor = colors[index % colors.length];
+
+  const icons = [SubjectIcon1, SubjectIcon2, SubjectIcon3, SubjectIcon4];
+  const icon = icons[index % icons.length];
+
+  return (
+    <div className="subject-card">
+      <div className="subject-card-header" style={{ backgroundColor: bgColor }}>
+        <h2 className="subject-code">{subject.course_code}</h2>
+        <p className="section-code">{subject.section_code}</p>
+        <p className="academic-info">
+          A.Y. {subject.academic_year} {subject.semester}
+        </p>
+      </div>
+
+      <div className="subject-card-body">
+        <div className="subject-icon-wrapper">
+          <img src={icon} alt="Subject" className="subject-icon" />
+        </div>
+
+        <div className="menu-container">
+          <button className="menu-button">
+            <img src={TripleDots} alt="Options" className="menu-icon" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default SubjectCard;
