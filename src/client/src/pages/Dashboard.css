@@ -6,3 +6,29 @@
   max-width: 1400px;
   justify-items: start;
 }
+
+.filter-container {
+  padding: 5px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 0;
+}
+
+.filter-container label {
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  font-size: 16px;
+  color: #333;
+}
+
+.filter-container select {
+  padding: 10px 15px;
+  border: 1.5px solid #d9d9d9;
+  border-radius: 8px;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  cursor: pointer;
+  background-color: #ffffff;
+  transition: border-color 0.3s;
+}

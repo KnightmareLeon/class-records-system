@@ -93,3 +93,22 @@
   height: 40px;
   object-fit: contain;
 }
+
+.menu-container {
+  position: absolute;
+  right: 10px;
+  bottom: 20px;
+}
+
+.menu-button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 5px;
+}
+
+.menu-button img {
+  width: 25px;
+  height: 25px;
+  object-fit: contain;
+}
