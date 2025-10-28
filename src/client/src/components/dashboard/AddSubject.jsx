@@ -1,21 +1,28 @@
 import React from 'react';
+import { useNavigate} from 'react-router-dom';
 import './AddSubject.css';
 import Union from '../../assets/Union.svg';
 
-function AddSubject({ onAddClick, variant = 'card' }) {
+function AddSubject({ variant = 'card' }) {
   const isCard = variant === 'card';
   const className = isCard ? 'add-subject-card' : 'add-subject-row';
+
+  const navigate = useNavigate();
+
+  const handleClick = () => {
+    navigate('/add-subject');
+  }
   
   if (isCard) {
     return (
-      <div className={className} onClick={onAddClick}>
+      <div className={className} onClick={handleClick}>
         <img src={Union} alt="Add" className="add-icon" />
       </div>
     );
   }
 
   return (
-    <div className={className} onClick={onAddClick}>
+    <div className={className} onClick={handleClick}>
       <div className="add-row-icon-wrapper">
         <img src={Union} alt="Add" className="add-row-icon" />
       </div>

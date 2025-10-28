@@ -10,6 +10,7 @@ import AddSubject from './pages/Addsubject.jsx'
 import Profile from './pages/Profile.jsx'
 import Signout from './pages/Signout.jsx'
 import SignInWithMyiit from './pages/SignInWithMyiit.jsx'
+import Subject from './pages/Subject.jsx'
 
 const router = createBrowserRouter([
   {
@@ -22,6 +23,7 @@ const router = createBrowserRouter([
       { path: "profile", element: <Profile /> },
       { path: "signout", element: <Signout /> },
       { path: "*", element: <SignInWithMyiit />}
+      { path: "subject", element: <Subject />},
     ],
   },
 ]);

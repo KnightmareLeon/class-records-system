@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import './SubjectRow.css';
 import TripleDots from '../../assets/TripleDots.svg';
 import SubjectIcon1 from '../../assets/SubjectIcon1.svg';
@@ -7,6 +8,8 @@ import SubjectIcon3 from '../../assets/SubjectIcon3.svg';
 import SubjectIcon4 from '../../assets/SubjectIcon4.svg';
 
 function SubjectRow({ subject, index, isMenuOpen, onMenuToggle }) {
+    const navigate = useNavigate();
+
     const icons = [SubjectIcon1, SubjectIcon2, SubjectIcon3, SubjectIcon4];
     const icon = icons[index % icons.length];
 
@@ -43,8 +46,12 @@ function SubjectRow({ subject, index, isMenuOpen, onMenuToggle }) {
         onMenuToggle();
     };
 
+    const handleRowClick = () => {
+        navigate('/subject');
+    }
+
     return (
-        <div className="subject-row">
+        <div className="subject-row" onClick={handleRowClick}>
             <div className="row-content">
                 <div className="row-item">
                     <img src={icon} alt="Subject" className="subject-icon" />
@@ -69,7 +76,7 @@ function SubjectRow({ subject, index, isMenuOpen, onMenuToggle }) {
                 </button>
 
                 {isMenuOpen && (
-                    <div className="row-dropdown-menu">
+                    <div className="row-dropdown-menu" onClick={(e) => e.stopPropagation()}>
                         <button onClick={() => handleMenuAction('Edit')}>Edit</button>
                         <button onClick={() => handleMenuAction('Duplicate')}>Duplicate</button>
                         <button onClick={() => handleMenuAction('Delete')}>Delete</button>

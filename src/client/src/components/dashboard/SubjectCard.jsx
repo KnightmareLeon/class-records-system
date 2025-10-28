@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import './SubjectCard.css';
 import TripleDots from '../../assets/TripleDots.svg';
 import SubjectIcon1 from '../../assets/SubjectIcon1.svg';
@@ -7,6 +8,7 @@ import SubjectIcon3 from '../../assets/SubjectIcon3.svg';
 import SubjectIcon4 from '../../assets/SubjectIcon4.svg';
 
 function SubjectCard({ subject, index, isMenuOpen, onMenuToggle }) {
+  const navigate = useNavigate();
   const colors = ['#A51D22', '#2563EB', '#9333EA', '#16A34A', '#4F46E5', '#EC4899'];
   const bgColor = colors[index % colors.length];
 
@@ -46,8 +48,12 @@ function SubjectCard({ subject, index, isMenuOpen, onMenuToggle }) {
     onMenuToggle();
   };
 
+  const handleCardClick = () => {
+    navigate('/subject');
+  };
+
   return (
-    <div className="subject-card">
+    <div className="subject-card" onClick={handleCardClick}>
       <div className="subject-card-header" style={{ backgroundColor: bgColor }}>
         <h2 className="subject-code">{subject.course_code}</h2>
         <p className="section-code">{subject.section_code}</p>
@@ -67,7 +73,7 @@ function SubjectCard({ subject, index, isMenuOpen, onMenuToggle }) {
           </button>
 
           {isMenuOpen && (
-            <div className="dropdown-menu">
+            <div className="dropdown-menu" onClick={(e) => e.stopPropagation()}>
               <button onClick={() => handleMenuAction('Edit')}>Edit</button>
               <button onClick={() => handleMenuAction('Duplicate')}>Duplicate</button>
               <button onClick={() => handleMenuAction('Delete')}>Delete</button>
