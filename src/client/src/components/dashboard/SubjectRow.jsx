@@ -58,7 +58,7 @@ function SubjectRow({ subject, index, isMenuOpen, onMenuToggle }) {
                 </div>
                 <div className="row-item">
                     <p className="row-label">Subject Code</p>
-                    <p className="row-value">{subject.course_code}</p>
+                    <p className="row-value">{subject.subject_code}</p>
                 </div>
                 <div className="row-item">
                     <p className="row-label">Section Code</p>

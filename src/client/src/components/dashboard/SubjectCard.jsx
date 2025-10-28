@@ -55,7 +55,7 @@ function SubjectCard({ subject, index, isMenuOpen, onMenuToggle }) {
   return (
     <div className="subject-card" onClick={handleCardClick}>
       <div className="subject-card-header" style={{ backgroundColor: bgColor }}>
-        <h2 className="subject-code">{subject.course_code}</h2>
+        <h2 className="subject-code">{subject.subject_code}</h2>
         <p className="section-code">{subject.section_code}</p>
         <p className="academic-info">
           A.Y. {subject.academic_year} {subject.semester}
