@@ -39,7 +39,7 @@ export default function Navbar({ toggleSidebar }) {
               <NavLink to="/profile" className={({ isActive }) => `modal-btn ${isActive ? "active" : ""}`}>
                 Profile
               </NavLink>
-              <NavLink to="/signout" className={({ isActive }) => `modal-btn ${isActive ? "active" : ""}`}>
+              <NavLink to="/login" className={({ isActive }) => `modal-btn ${isActive ? "active" : ""}`}>
                 Log out
               </NavLink>
             </div>

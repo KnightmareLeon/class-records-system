@@ -9,16 +9,19 @@ import Dashboard from './pages/Dashboard.jsx'
 import AddSubject from './pages/Addsubject.jsx'
 import Profile from './pages/Profile.jsx'
 import Signout from './pages/Signout.jsx'
+import SignInWithMyiit from './pages/SignInWithMyiit.jsx'
 
 const router = createBrowserRouter([
   {
     path: "/",
     element: <App />,   //App wraps all pages
     children: [
+      { path: "login", element: <SignInWithMyiit /> },
       { path: "dashboard", element: <Dashboard /> },
       { path: "add-subject", element: <AddSubject /> },
       { path: "profile", element: <Profile /> },
       { path: "signout", element: <Signout /> },
+      { path: "*", element: <SignInWithMyiit />}
     ],
   },
 ]);

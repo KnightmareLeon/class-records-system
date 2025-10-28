@@ -28,7 +28,7 @@ export default function Sidebar({ isOpen }) {
           </NavLink>
         </li>
         <li>
-          <NavLink to="/signout"className={({ isActive }) => (isActive ? "active" : "")}>
+          <NavLink to="/login" className={({ isActive }) => (isActive ? "active" : "")}>
             <img src={SignOutIcon} alt="sign out" />
             <span>Sign out</span>
           </NavLink>
