@@ -37,7 +37,7 @@ function SubjectRow({ subject, index, isMenuOpen, onMenuToggle }) {
 
     const handleMenuAction = (action) => {
         if (action === 'Edit') {
-            alert('Redirecting to subject form');
+            navigate('/edit-subject');
         } else if (action === 'Duplicate') {
             alert('Duplicating subject');
         } else if (action === 'Delete') {

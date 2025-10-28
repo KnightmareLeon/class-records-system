@@ -52,7 +52,19 @@ def get_subjects():
                   "course_code": "CSC104",
                   "section_code": "CS2",
                   "academic_year": "2022-2023",
+                  "semester": "Summer Term",
+              },
+              {
+                  "course_code": "CSC103",
+                  "section_code": "CS4",
+                  "academic_year": "2023-2024",
                   "semester": "2nd Semester",
+              },
+              {
+                  "course_code": "CSC103",
+                  "section_code": "CS4",
+                  "academic_year": "2023-2024",
+                  "semester": "Summer Term",
               }
               
           ]
