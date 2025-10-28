@@ -9,7 +9,7 @@ def start_server() -> Flask:
     from .student import std_bp
     from .auth import auth_bp
 
-    server.register_blueprint(subject_bp)
+    # server.register_blueprint(subject_bp)
     server.register_blueprint(asmt_bp)
     server.register_blueprint(sec_bp)
     server.register_blueprint(std_bp)
