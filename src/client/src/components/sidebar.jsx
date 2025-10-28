@@ -10,7 +10,7 @@ export default function Sidebar({ isOpen }) {
     <aside className={`sidebar ${isOpen ? "open" : ""}`}>
       <ul>
         <li>
-          <NavLink to="/dashboard"className={({ isActive }) => (isActive ? "active" : "")}>
+          <NavLink to="/"className={({ isActive }) => (isActive ? "active" : "")}>
             <img src={DashboardIcon} alt="dashboard" />
             <span>Dashboard</span>
           </NavLink>
