@@ -37,12 +37,13 @@
 }
 
 .subject-cards-container {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 30px;
   padding: 5px 20px;
-  max-width: 1400px;
-  justify-items: start;
+  width: 100%;
+  align-content: flex-start;
+  box-sizing: border-box;
 }
 
 .filter-container {
