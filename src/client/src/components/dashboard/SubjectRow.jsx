@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import './SubjectRow.css';
 import TripleDots from '../../assets/TripleDots.svg';
 import SubjectIcon1 from '../../assets/SubjectIcon1.svg';
@@ -9,6 +9,23 @@ import SubjectIcon4 from '../../assets/SubjectIcon4.svg';
 function SubjectRow({ subject, index, isMenuOpen, onMenuToggle }) {
     const icons = [SubjectIcon1, SubjectIcon2, SubjectIcon3, SubjectIcon4];
     const icon = icons[index % icons.length];
+
+    const menuRef = useRef(null);
+
+    useEffect(() => {
+        const handleClickOutside = (e) => {
+            if (menuRef.current && !menuRef.current.contains(e.target)) {
+                if (isMenuOpen) {
+                    onMenuToggle();
+                }
+            }
+        };
+
+        if (isMenuOpen) {
+            document.addEventListener('mousedown', handleClickOutside);
+            return () => document.removeEventListener('mousedown', handleClickOutside);
+        }
+    }, [isMenuOpen, onMenuToggle]);
 
     const handleMenuClick = (e) => {
         e.stopPropagation();
@@ -46,7 +63,7 @@ function SubjectRow({ subject, index, isMenuOpen, onMenuToggle }) {
                 </div>
             </div>
 
-            <div className="row-menu-container" onClick={(e) => e.stopPropagation()}>
+            <div className="row-menu-container" ref={menuRef}>
                 <button className="row-menu-button" onClick={handleMenuClick}>
                     <img src={TripleDots} alt="Options" />
                 </button>

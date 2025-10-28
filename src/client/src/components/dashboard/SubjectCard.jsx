@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import './SubjectCard.css';
 import TripleDots from '../../assets/TripleDots.svg';
 import SubjectIcon1 from '../../assets/SubjectIcon1.svg';
@@ -12,6 +12,23 @@ function SubjectCard({ subject, index, isMenuOpen, onMenuToggle }) {
 
   const icons = [SubjectIcon1, SubjectIcon2, SubjectIcon3, SubjectIcon4];
   const icon = icons[index % icons.length];
+
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) {
+        if (isMenuOpen) {
+          onMenuToggle();
+        }
+      }
+    };
+
+    if (isMenuOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => document.removeEventListener('mousedown', handleClickOutside);
+    }
+  }, [isMenuOpen, onMenuToggle]);
 
   const handleMenuClick = (e) => {
     e.stopPropagation();
@@ -44,7 +61,7 @@ function SubjectCard({ subject, index, isMenuOpen, onMenuToggle }) {
           <img src={icon} alt="Subject" className="subject-icon" />
         </div>
 
-        <div className="menu-container" onClick={(e) => e.stopPropagation()}>
+        <div className="menu-container" ref={menuRef}>
           <button className="menu-button" onClick={handleMenuClick}>
             <img src={TripleDots} alt="Options" className="menu-icon" />
           </button>
