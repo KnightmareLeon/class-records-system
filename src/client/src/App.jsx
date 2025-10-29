@@ -35,14 +35,14 @@ function App() {
       {!hideUI && authenticated && (
         <>
           <Sidebar isOpen={sidebarOpen} />
-          <div className="main-content">
-            <Navbar toggleSidebar={toggleSidebar} />
-          </div>
+          <Navbar toggleSidebar={toggleSidebar} />
         </>
       )}
-      <main className="page">
-        <Outlet />
-      </main>
+      <div className="main-content">
+        <main className="page">
+          <Outlet />
+        </main>
+      </div>
     </div>
   );
 }
