@@ -16,6 +16,7 @@ function Dashboard() {
   const [viewMode, setViewMode] = useState('grid');
   const [openMenuId, setOpenMenuId] = useState(null);
 
+  // Fetch API Route
   useEffect(() => {
     fetch("http://127.0.0.1:5000/get_subjects")
       .then((response) => response.json())
@@ -26,6 +27,7 @@ function Dashboard() {
       });
   }, []);
 
+  // Filter subjects to be displayed based on selection
   const filteredSubjects = selectedFilter === 'all'
     ? subjects
     : subjects.filter(subject => `${subject.academic_year} ${subject.semester}` === selectedFilter);

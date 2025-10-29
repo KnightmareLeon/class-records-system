@@ -15,6 +15,7 @@ function SubjectRow({ subject, index, isMenuOpen, onMenuToggle }) {
 
     const menuRef = useRef(null);
 
+    // Allows for menu to disappear when clicking anywhere else from the page
     useEffect(() => {
         const handleClickOutside = (e) => {
             if (menuRef.current && !menuRef.current.contains(e.target)) {
@@ -30,11 +31,14 @@ function SubjectRow({ subject, index, isMenuOpen, onMenuToggle }) {
         }
     }, [isMenuOpen, onMenuToggle]);
 
+    // Only a single menu instance to be shown
     const handleMenuClick = (e) => {
         e.stopPropagation();
         onMenuToggle();
     };
 
+    // Routes for menu options
+    // NOTE: Please add menu routes for DUPLICATE and DELETE operations
     const handleMenuAction = (action) => {
         if (action === 'Edit') {
             navigate('/edit-subject');
@@ -46,6 +50,8 @@ function SubjectRow({ subject, index, isMenuOpen, onMenuToggle }) {
         onMenuToggle();
     };
 
+    // Route for going to subject/class record page.
+    // NOTE: Please modify this to include the subject primary key from db
     const handleRowClick = () => {
         navigate('/subject');
     }
