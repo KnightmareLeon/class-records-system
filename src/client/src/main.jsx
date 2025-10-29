@@ -24,7 +24,7 @@ const router = createBrowserRouter([
       { path: "edit-subject", element: <EditSubject />},
       { path: "profile", element: <Profile /> },
       { path: "signout", element: <Signout /> },
-      { path: "*", element: <SignInWithMyiit />}
+      { path: "*", element: <SignInWithMyiit />},
       { path: "subject", element: <Subject />},
     ],
   },
