@@ -26,10 +26,6 @@ function Dashboard() {
       });
   }, []);
 
-  const handleAddSubject = () => {
-    alert("Redirecting to subject form");
-  };
-
   const filteredSubjects = selectedFilter === 'all'
     ? subjects
     : subjects.filter(subject => `${subject.academic_year} ${subject.semester}` === selectedFilter);
@@ -74,7 +70,7 @@ function Dashboard() {
 
       {viewMode === 'grid' ? (
         <div className="subject-cards-container">
-          <AddSubject onAddClick={handleAddSubject} variant="card" />
+          <AddSubject variant="card" />
           {filteredSubjects.map((subject, index) => (
             <SubjectCard
               key={index}
@@ -87,7 +83,7 @@ function Dashboard() {
         </div>
       ) : (
         <div className="subject-list-container">
-          <AddSubject onAddClick={handleAddSubject} variant="row" />
+          <AddSubject variant="row" />
           {filteredSubjects.map((subject, index) => (
             <SubjectRow
               key={index}
