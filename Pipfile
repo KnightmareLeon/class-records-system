@@ -4,9 +4,12 @@ verify_ssl = true
 name = "pypi"
 
 [packages]
-flask = "*"
-python-dotenv = "*"
 psycopg2-binary = "*"
+flask = "*"
+google-auth = "*"
+pyjwt = "*"
+requests = "*"
+python-dotenv = "*"
 
 [dev-packages]
 

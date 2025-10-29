@@ -1,8 +1,2 @@
-from flask import render_template
+from flask import request, jsonify, make_response
 from . import user_bp
-from .model import *
-
-
-@user_bp.route('/profile')
-def profile():
-  pass
