@@ -25,7 +25,7 @@ function App() {
       }
     };
     verify();
-  }, [location.pathname, navigate]);
+  }, [navigate]);
 
   const hideUI = location.pathname === "/login";
   const toggleSidebar = () => setSidebarOpen(!sidebarOpen);

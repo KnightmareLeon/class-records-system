@@ -18,13 +18,13 @@ const router = createBrowserRouter([
     path: "/",
     element: <App />,   //App wraps all pages
     children: [
+      { path: "*", element: <SignInWithMyiit />},
       { path: "login", element: <SignInWithMyiit /> },
       { path: "dashboard", element: <Dashboard /> },
       { path: "add-subject", element: <AddSubject /> },
       { path: "edit-subject", element: <EditSubject />},
       { path: "profile", element: <Profile /> },
       { path: "signout", element: <Signout /> },
-      { path: "*", element: <SignInWithMyiit />},
       { path: "subject", element: <Subject />},
     ],
   },

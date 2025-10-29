@@ -7,7 +7,7 @@
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  background-color: #e5e7eb; /* matches your login-container background */
+  background-color: #e5e7eb;
 }
 
 /* Hide navbar and sidebar in login mode */
@@ -26,6 +26,11 @@
   padding: 0;
 }
 
+.app {
+  display: flex;
+  height: 100vh;
+  font-family: Arial, sans-serif;
+}
 .main-content {
   margin-left: 80px;
   transition: margin-left 0.3s ease;
@@ -40,12 +45,13 @@
   width: calc(100% - 250px);
 }
 .page {
-  padding-top: 100px;
-  text-align: center;
+  padding-top: 80px;
   flex: 1;
   display: flex;
   flex-direction: column;
   overflow: auto;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 /* Navbar */

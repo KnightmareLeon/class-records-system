@@ -10,19 +10,19 @@ export default function Sidebar({ isOpen }) {
     <aside className={`sidebar ${isOpen ? "open" : ""}`}>
       <ul>
         <li>
-          <NavLink to="/"className={({ isActive }) => (isActive ? "active" : "")}>
+          <NavLink to="/dashboard" className={({ isActive }) => (isActive ? "active" : "")}>
             <img src={DashboardIcon} alt="dashboard" />
             <span>Dashboard</span>
           </NavLink>
         </li>
         <li>
-          <NavLink to="/add-subject"className={({ isActive }) => (isActive ? "active" : "")}>
+          <NavLink to="/add-subject" className={({ isActive }) => (isActive ? "active" : "")}>
             <img src={AddSubjectIcon} alt="add subject" />
             <span>Add Subject</span>
           </NavLink>
         </li>
         <li>
-          <NavLink to="/profile"className={({ isActive }) => (isActive ? "active" : "")}>
+          <NavLink to="/profile" className={({ isActive }) => (isActive ? "active" : "")}>
             <img src={ProfileIcon} alt="profile" />
             <span>Profile</span>
           </NavLink>
