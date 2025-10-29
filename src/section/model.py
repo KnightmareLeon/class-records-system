@@ -8,9 +8,9 @@ def get_all_sections(faculty_id):
         query = """
             SELECT subject_code, section_code, academic_year, 
                    CASE semester
-                       WHEN 1 THEN '1st semester'
-                       WHEN 2 THEN '2nd semester'
-                       WHEN 3 THEN 'summer term'
+                       WHEN 1 THEN '1st Semester'
+                       WHEN 2 THEN '2nd Semester'
+                       WHEN 3 THEN 'Summer Term'
                    END AS semester
             FROM section 
             WHERE faculty_id=%s

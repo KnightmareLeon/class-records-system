@@ -3,9 +3,23 @@ import DashboardIcon from "../assets/home.svg";
 import AddSubjectIcon from "../assets/addsubj.svg";
 import ProfileIcon from "../assets/profile.svg";
 import SignOutIcon from "../assets/signout.svg";
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 
 export default function Sidebar({ isOpen }) {
+  const navigate = useNavigate();
+
+  // Calls signout route to clear cookie server-side
+  const handleSignOut = async (e) => {
+    e.preventDefault();
+    try {
+      await fetch("/api/auth/signout", { method: "POST" });
+      navigate("/login", { replace: true });
+    } catch (error) {
+      console.error("Sign out failed:", error);
+      navigate("/login", { replace: true });
+    }
+  };
+
   return (
     <aside className={`sidebar ${isOpen ? "open" : ""}`}>
       <ul>
@@ -28,10 +42,10 @@ export default function Sidebar({ isOpen }) {
           </NavLink>
         </li>
         <li>
-          <NavLink to="/login" className={({ isActive }) => (isActive ? "active" : "")}>
+          <a href="#" onClick={handleSignOut}>
             <img src={SignOutIcon} alt="sign out" />
             <span>Sign out</span>
-          </NavLink>
+          </a>
         </li>
       </ul>
     </aside>
