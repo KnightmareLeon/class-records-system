@@ -7,21 +7,25 @@ import {createBrowserRouter, RouterProvider} from "react-router-dom"
 //Import pages
 import Dashboard from './pages/Dashboard.jsx'
 import AddSubject from './pages/Addsubject.jsx'
+import EditSubject from './pages/EditSubject.jsx'
 import Profile from './pages/Profile.jsx'
 import Signout from './pages/Signout.jsx'
 import SignInWithMyiit from './pages/SignInWithMyiit.jsx'
+import Subject from './pages/Subject.jsx'
 
 const router = createBrowserRouter([
   {
     path: "/",
     element: <App />,   //App wraps all pages
     children: [
+      { path: "*", element: <SignInWithMyiit />},
       { path: "login", element: <SignInWithMyiit /> },
       { path: "dashboard", element: <Dashboard /> },
       { path: "add-subject", element: <AddSubject /> },
+      { path: "edit-subject", element: <EditSubject />},
       { path: "profile", element: <Profile /> },
       { path: "signout", element: <Signout /> },
-      { path: "*", element: <SignInWithMyiit />}
+      { path: "subject", element: <Subject />},
     ],
   },
 ]);

@@ -1,4 +1,4 @@
-from flask import render_template
+from flask import render_template, jsonify
 from . import subject_bp
 from .model import *
 
