@@ -2,11 +2,13 @@ import React, { useState, useRef, useEffect } from "react";
 import SidebarIcon from "../assets/sidebar.svg";
 import DefaultProfile from "../assets/defaultuserpic.svg"
 import { NavLink } from "react-router-dom";
+import { useTitle } from "../context/TitleContext";
 
 export default function Navbar({ toggleSidebar }) {
 
   const [isMenuOpen, setIsMenuOpen] = useState(false); 
   const menuRef = useRef(null);
+  const { title } = useTitle();
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -20,10 +22,12 @@ export default function Navbar({ toggleSidebar }) {
 
   return (
     <nav className="navbar">
-      <button className="menu-btn" onClick={toggleSidebar}>
-        <img src={SidebarIcon} alt="sidebar" className="sidebar-icon" />
-      </button>
-
+      <div className="navbar-left">
+        <button className="menu-btn" onClick={toggleSidebar}>
+          <img src={SidebarIcon} alt="sidebar" className="sidebar-icon" />
+        </button>
+        <h1 className="navbar-title">{title}</h1>
+      </div>
       <div className="navbar-right" ref={menuRef}>
         <img src={DefaultProfile} alt="User profile" className="user-pic" onClick={() => setIsMenuOpen((prev) => !prev)} />
       </div>

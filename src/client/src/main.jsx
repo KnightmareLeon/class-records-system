@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
 import {createBrowserRouter, RouterProvider} from "react-router-dom"
+import { TitleProvider } from "./context/TitleContext";
 
 //Import pages
 import Dashboard from './pages/Dashboard.jsx'
@@ -32,6 +33,8 @@ const router = createBrowserRouter([
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <RouterProvider router={router}/>
+    <TitleProvider>
+      <RouterProvider router={router}/>
+    </TitleProvider>
   </StrictMode>,
 )

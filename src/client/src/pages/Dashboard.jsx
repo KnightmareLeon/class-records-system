@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { useTitle } from "../context/TitleContext";
 
 import SubjectCard from "../components/dashboard/SubjectCard.jsx";
 import SubjectRow from "../components/dashboard/SubjectRow.jsx";
@@ -15,6 +16,11 @@ function Dashboard() {
   const [filterOptions, setFilterOptions] = useState([]);
   const [viewMode, setViewMode] = useState('grid');
   const [openMenuId, setOpenMenuId] = useState(null);
+  const { setTitle } = useTitle();
+  
+  useEffect(() => {
+    setTitle("Dashboard");
+  }, []);
 
   // Fetch API Route
   useEffect(() => {

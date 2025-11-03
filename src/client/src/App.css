@@ -84,9 +84,13 @@
 .menu-btn:hover {
   opacity: 0.8;
 }
+.navbar-left {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 .navbar-title {
-  font-size: 18px;
-  font-weight: bold;
+  padding-left: 15px;
 }
 .navbar-right .user-pic{
   width: 60px;
