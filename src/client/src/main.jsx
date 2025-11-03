@@ -11,7 +11,7 @@ import EditSubject from './pages/EditSubject.jsx'
 import Profile from './pages/Profile.jsx'
 import Signout from './pages/Signout.jsx'
 import SignInWithMyiit from './pages/SignInWithMyiit.jsx'
-import Subject from './pages/Subject.jsx'
+import Section from './pages/Section.jsx'
 
 const router = createBrowserRouter([
   {
@@ -25,7 +25,7 @@ const router = createBrowserRouter([
       { path: "edit-subject", element: <EditSubject />},
       { path: "profile", element: <Profile /> },
       { path: "signout", element: <Signout /> },
-      { path: "subject", element: <Subject />},
+      { path: "section/:academic_year/:semester/:section_code", element: <Section />},
     ],
   },
 ]);
