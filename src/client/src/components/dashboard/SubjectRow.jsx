@@ -53,7 +53,7 @@ function SubjectRow({ subject, index, isMenuOpen, onMenuToggle }) {
     // Route for going to subject/class record page.
     // NOTE: Please modify this to include the subject primary key from db
     const handleRowClick = () => {
-        navigate('/subject');
+        navigate(`/section/${subject.academic_year}/${subject.semester}/${encodeURIComponent(subject.section_code)}`);
     }
 
     return (
