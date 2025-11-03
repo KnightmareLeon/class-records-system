@@ -20,12 +20,53 @@ def get_section_students(sec_code, a_year, sem):
     cursor.close()
     release_connection(db)
 
+#Basically Delete student from section
+#Will not delete student from student table
 def unenroll_student(student_id):
   try:
     db = get_connection()
     cursor = db.cursor()
     query = "DELETE FROM enrolls WHERE student_id = %s"
     cursor.execute(query, (student_id,))
+    db.commit()
+  except Exception as e:
+    print(f"Error: {e}")
+  finally:
+    cursor.close()
+    release_connection(db)
+
+#Add student to current section
+#Will not add student to the student Table
+def enroll_student(student_id, section_code, a_year, sem, grade=5):
+  try:
+    db = get_connection()
+    cursor = db.cursor()
+    query = "INSERT INTO enrolls VALUES (%s, %s, %s, %s, %s)"
+    cursor.execute(query, (student_id, section_code, a_year, sem, grade))
+    db.commit()
+  except Exception as e:
+    print(f"Error: {e}")
+  finally:
+    cursor.close()
+    release_connection(db)
+
+#Will edit the student in the student table
+#Pass List as an argument
+def edit_student(student):
+  try:
+    db = get_connection()
+    cursor = db.cursor()
+    query = """
+            UPDATE students SET 
+            student_id = %s,
+            first_name = %s,
+            last_name = %s,
+            year_level = %s,
+            program_code = %s,
+            email = %s
+            WHERE student_id = %s
+            """
+    cursor.execute(query, student)
     db.commit()
   except Exception as e:
     print(f"Error: {e}")
