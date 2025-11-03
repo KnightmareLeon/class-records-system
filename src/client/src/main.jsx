@@ -12,7 +12,7 @@ import EditSubject from './pages/EditSubject.jsx'
 import Profile from './pages/Profile.jsx'
 import Signout from './pages/Signout.jsx'
 import SignInWithMyiit from './pages/SignInWithMyiit.jsx'
-import Section from './pages/Section.jsx'
+import Section from './pages/section/Section.jsx'
 
 const router = createBrowserRouter([
   {
