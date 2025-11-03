@@ -19,3 +19,16 @@ def get_section_students(sec_code, a_year, sem):
   finally:
     cursor.close()
     release_connection(db)
+
+def unenroll_student(student_id):
+  try:
+    db = get_connection()
+    cursor = db.cursor()
+    query = "DELETE FROM enrolls WHERE student_id = %s"
+    cursor.execute(query, (student_id,))
+    db.commit()
+  except Exception as e:
+    print(f"Error: {e}")
+  finally:
+    cursor.close()
+    release_connection(db)
