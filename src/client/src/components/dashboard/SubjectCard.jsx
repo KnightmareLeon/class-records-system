@@ -43,7 +43,7 @@ function SubjectCard({ subject, index, isMenuOpen, onMenuToggle }) {
   // NOTE: Please add menu routes for DUPLICATE and DELETE operations
   const handleMenuAction = (action) => {
     if (action === 'Edit') {
-      navigate('/edit-subject');
+      navigate(`/section-form/edit/${subject.academic_year}/${subject.semester}/${encodeURIComponent(subject.section_code)}`);
     } else if (action === 'Duplicate') {
       alert('Duplicating subject');
     } else if (action === 'Delete') {
