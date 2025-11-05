@@ -1,7 +1,15 @@
 from psycopg2 import pool
+from psycopg2.extras import RealDictCursor, RealDictRow
 from config import HOST, USER, PASSWORD, DATABASE
 
-_connection_pool = None
+from enum import Enum
+
+class FetchMode(Enum):
+    NONE = 'none'
+    ONE = 'one'
+    ALL = 'all'
+
+_connection_pool : pool.SimpleConnectionPool = None
 
 def start_pool():
     global _connection_pool
@@ -33,3 +41,34 @@ def close_pool():
     if _connection_pool:
         _connection_pool.closeall()
         _connection_pool = None
+
+def execute_query(
+        query : str,
+        params : tuple | None = None,
+        fetch : FetchMode = FetchMode.NONE,
+        as_dict : bool = False
+    ) -> list[tuple] | list[RealDictRow] | None:
+    try:
+        db = get_connection()
+        if as_dict:
+            cursor = db.cursor(cursor_factory=RealDictCursor)
+        else:
+            cursor = db.cursor()
+
+        cursor.execute(query, params or ())
+
+        result = None
+        if fetch == FetchMode.ONE:
+            result = cursor.fetchone()
+        elif fetch == FetchMode.ALL:
+            result = cursor.fetchall()
+
+        return result
+
+    except Exception as e:
+        print(f"Error: {e}")
+        return None
+
+    finally:
+        cursor.close()
+        release_connection(db)
