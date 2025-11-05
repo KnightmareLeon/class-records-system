@@ -1,0 +1,148 @@
+.assessment-table-container {
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.search-bar-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.search-bar-container label {
+  font-weight: 500;
+  color: #374151;
+}
+
+.search-input {
+  padding: 8px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: inherit;
+  width: 250px;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: #991b1b;
+  box-shadow: 0 0 0 2px rgba(153, 27, 27, 0.1);
+}
+
+.table-wrapper {
+  overflow-x: auto;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+}
+
+.assessment-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.table-header {
+  background-color: #a51d22;
+  color: white;
+}
+
+.table-header th {
+  padding: 12px;
+  text-align: left;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.assessment-table tbody tr {
+  border-bottom: 1px solid #d1d5db;
+}
+
+.table-row-white {
+  background-color: white;
+}
+
+.table-row-gray {
+  background-color: #f3f4f6;
+}
+
+.assessment-table td {
+  padding: 12px;
+  text-align: left;
+  color: #374151;
+}
+
+.actions-cell {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.action-btn {
+  background: none;
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 4px 8px;
+  transition: opacity 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.action-btn:hover {
+  opacity: 0.7;
+}
+
+.edit-btn {
+  color: #374151;
+}
+
+.delete-btn {
+  color: #dc2626;
+}
+
+.button-container {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.btn-add-assessment {
+  background-color: #991b1b;
+  color: white;
+  padding: 10px 24px;
+  border-radius: 20px;
+  border: none;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.btn-add-assessment:hover {
+  background-color: #7f1d1d;
+}
+
+@media (max-width: 768px) {
+  .assessment-table-container {
+    padding: 16px;
+  }
+
+  .search-input {
+    width: 100%;
+    max-width: 250px;
+  }
+
+  .table-header th {
+    padding: 8px;
+    font-size: 12px;
+  }
+
+  .assessment-table td {
+    padding: 8px;
+    font-size: 12px;
+  }
+}
