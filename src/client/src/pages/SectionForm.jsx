@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState} from "react";
 import { useParams } from 'react-router-dom';
 import { useTitle } from "../context/TitleContext";
 
@@ -14,8 +14,17 @@ export default function SectionForm() {
     'copy' : `Duplicate ${section_code}, A.Y. ${academic_year} ${semester}`
   };
 
+  const [academicYears, setAcademicYears] = useState([])
+
   useEffect(() => {
     setTitle(titles[action] ?? "Error");
+  }, []);
+
+  useEffect(() => {
+    fetch("http://127.0.0.1:5000/api/section/get_academic_years")
+      .then(response => response.json())
+      .then(data => setAcademicYears(data.academic_years))
+      .catch(error => console.error("Error:", error));
   }, []);
 
   const learning_outcomes = [];
@@ -47,7 +56,7 @@ export default function SectionForm() {
               <label htmlFor="subject_name">Subject Name</label>
               <input type="text" id="subject_name" name="subject_name"></input>
             </div>
-           </div>
+          </div>
         </div>
         <div className="form-section">
           <div className="margin-20 content">
@@ -56,9 +65,9 @@ export default function SectionForm() {
                 <div className="form-rowcolumn">
                   <label htmlFor="academic_year">Academic Year</label>
                   <select id="academic_year">
-                    <option value="1">A.Y. 2025-2026</option>
-                    <option value="2">A.Y. 2024-2025</option>
-                    <option value="3">A.Y. 2023-2024</option>
+                    {academicYears.map(ay => (
+                      <option value={ay}>A.Y. {ay}</option>
+                    ))}
                   </select>
                 </div>
                 <div className="form-rowcolumn">
