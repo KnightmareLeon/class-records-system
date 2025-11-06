@@ -21,10 +21,10 @@ const router = createBrowserRouter([
       { path: "*", element: <SignInWithMyiit />},
       { path: "login", element: <SignInWithMyiit /> },
       { path: "dashboard", element: <Dashboard /> },
-      { path: "section-form/:action/:academic_year/:semester/:section_code", element: <SectionForm />},
+      { path: "section/:action/:academic_year/:semester/:section_code/:subject_code", element: <SectionForm />},
       { path: "profile", element: <Profile /> },
       { path: "signout", element: <Signout /> },
-      { path: "section/:academic_year/:semester/:section_code", element: <Section />},
+      { path: "section/:academic_year/:semester/:section_code/:subject_code", element: <Section />},
     ],
   },
 ]);

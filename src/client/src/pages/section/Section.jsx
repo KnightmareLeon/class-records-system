@@ -12,10 +12,10 @@ import StudentsTab from "./tabs/StudentsTab";
 
 export default function Section() {
   const { setTitle } = useTitle();
-  const { academic_year, semester, section_code } = useParams();
+  const { academic_year, semester, section_code, subject_code } = useParams();
 
   useEffect(() => {
-    setTitle(`${section_code}, A.Y. ${academic_year} ${semester}`);
+    setTitle(`${subject_code} ${section_code}, A.Y. ${academic_year} ${semester}`);
   }, []);
 
   return (
@@ -31,19 +31,24 @@ export default function Section() {
           academic_year={academic_year}
           semester={semester}
           section_code={section_code}
+          subject_code={subject_code}
         />
       </TabPanel>
       <TabPanel>
         <AssessmentsTab 
           academic_year={academic_year}
           semester={semester}
-          section_code={section_code}/>
+          section_code={section_code}
+          subject_code={subject_code}
+        />
       </TabPanel>
       <TabPanel>
         <StudentsTab 
           academic_year={academic_year}
           semester={semester}
-          section_code={section_code}/>
+          section_code={section_code}
+          subject_code={subject_code}
+        />
       </TabPanel>
     </Tabs>
   );
