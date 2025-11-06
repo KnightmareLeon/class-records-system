@@ -1,10 +1,11 @@
 import { useEffect, useState} from "react";
 import { useParams } from 'react-router-dom';
 import { useTitle } from "../context/TitleContext";
-
+import { useNavigate } from "react-router-dom";
 import './SectionForm.css'
 
 export default function SectionForm() {
+  const navigate = useNavigate();
   const { setTitle } = useTitle();
   const { action, academic_year, semester, section_code, subject_code } = useParams();
 
@@ -41,6 +42,29 @@ export default function SectionForm() {
 
   const handleSubmit = (event) => {
     event.preventDefault();
+
+    if(action === 'add'){
+      fetch("http://127.0.0.1:5000/api/section/add", {
+        method: 'POST',
+        headers: {'Content-Type': "application/json"},
+        body: JSON.stringify({
+          academicYearValue,
+          semesterValue,
+          sectionCodeValue,
+          subjectCodeValue,
+          subjectNameValue,
+          learningOutcomeValues
+        })
+      })
+      .then(async (response) => {
+        const data = await response.json();
+        alert(data.message)
+        if (response.status === 201) {
+          setTimeout(() => navigate("/dashboard"), 0);
+        }
+      })
+    }
+
   };
 
   return (
@@ -55,7 +79,9 @@ export default function SectionForm() {
                 type="text"
                 id="section_code"
                 name="section_code"
-                value={sectionCodeValue}>
+                value={sectionCodeValue}
+                onChange={e => setSectionCodeValue(e.target.value)}
+                required>
               </input>
             </div>
             <div className="form-row">
@@ -64,7 +90,9 @@ export default function SectionForm() {
                 type="text"
                 id="subject_code"
                 name="subject_code"
-                value={subjectCodeValue}>
+                value={subjectCodeValue}
+                onChange={e => setSubjectCodeValue(e.target.value)}
+                required>
               </input>
             </div>
             <div className="form-row">
@@ -73,7 +101,9 @@ export default function SectionForm() {
                 type="text"
                 id="subject_name"
                 name="subject_name"
-                value={subjectNameValue}>
+                value={subjectNameValue}
+                onChange={e => setSubjectNameValue(e.target.value)}
+                required>
                 </input>
             </div>
           </div>
@@ -86,7 +116,9 @@ export default function SectionForm() {
                   <label htmlFor="academic_year">Academic Year</label>
                   <select
                     id="academic_year"
-                    defaultValue={academicYearValue}>
+                    defaultValue={academicYearValue}
+                    onChange={e => setAcademicYearValue(e.target.value)}
+                    required>
                     {academicYears.map(ay => (
                       <option value={ay}>A.Y. {ay}</option>
                     ))}
@@ -96,7 +128,9 @@ export default function SectionForm() {
                   <label htmlFor="semester">Semester</label>
                   <select
                     id="semester"
-                    defaultValue={semesterValue}>
+                    defaultValue={semesterValue}
+                    onChange={e => setSemesterValue(e.target.value)}
+                    required>
                     <option value="1">1st Semester</option>
                     <option value="2">2nd Semester</option>
                     <option value="3">Summer Semester</option>
@@ -118,7 +152,13 @@ export default function SectionForm() {
                     type="text"
                     id={id}
                     value={loutc}
-                    name={id}>
+                    name={id}
+                    onChange={(e) => {
+                      const newLearningOutcomes = [...learningOutcomeValues];
+                      newLearningOutcomes[index] = e.target.value;
+                      setLearningOutcomeValues(newLearningOutcomes);
+                    }}
+                    required>
                   </input>
                 </div>
               )
@@ -127,7 +167,7 @@ export default function SectionForm() {
         </div>
         <div className="section-form-buttons">
           <button type="submit" className="submit">Submit</button>
-          <button className="cancel">Cancel</button>
+          <button className="cancel" onClick={() => setTimeout(() => navigate("/dashboard"), 0)}>Cancel</button>
         </div>
       </form>
     </div>

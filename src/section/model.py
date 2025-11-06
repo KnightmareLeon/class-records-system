@@ -1,5 +1,12 @@
 from ..database import get_connection, release_connection, execute_query, FetchMode
 from psycopg2.extras import RealDictCursor
+from psycopg2.errors import UniqueViolation
+
+_semester_value_map : dict[str,str] = {
+    '1': '1st Semester',
+    '2': '2nd Semester',
+    '3': 'Summer Term'
+}
 
 def get_all_sections(faculty_id):
     try:
@@ -42,3 +49,42 @@ def get_semesters(academic_year : str) -> list[int]:
         params=(academic_year,),
         fetch=FetchMode.ALL
         )
+
+def add_section_db(
+        section_code : str,
+        academic_year : str,
+        semester : str,
+        subject_code : str,
+        subject_name : str,
+        learning_outcomes : list[str],
+        faculty_id : str
+    ) -> tuple[str,int]:
+
+    try:
+        execute_query(
+            query=(
+                "INSERT INTO section (section_code,academic_year,semester,subject_code,subject_name,faculty_id) "
+                "VALUES (%s, %s, %s, %s, %s, %s) "
+                ),
+            params=(section_code,academic_year,semester,subject_code,subject_name,faculty_id)
+        )
+        param_values = []
+        query_values = []
+        index = 1   
+        for learning_outcome in learning_outcomes:
+            param_values = param_values + [str(index),section_code,academic_year,semester,subject_code,learning_outcome]
+            query_values.append("(%s, %s, %s, %s, %s, %s)")
+            index = index + 1
+        query_values_str = ",".join(query_values)
+        execute_query(
+            query=(
+                "INSERT INTO learning_outcome (code,section_code,academic_year,semester,subject_code,description) VALUES "
+                f"{query_values_str}"
+                ),
+            params=tuple(param_values)
+        )
+        return (f"Section {subject_code} {section_code}, A.Y. {academic_year} {_semester_value_map[semester]} added successfully!", 201)
+    except UniqueViolation as e:
+        return (f"Section {subject_code} {section_code}, A.Y. {academic_year} {_semester_value_map[semester]} already exists!", 409)
+    except Exception as e:
+        return (f"Internal server error", 500)

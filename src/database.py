@@ -1,5 +1,7 @@
 from psycopg2 import pool
 from psycopg2.extras import RealDictCursor, RealDictRow
+from psycopg2 import errors
+
 from config import HOST, USER, PASSWORD, DATABASE
 
 from enum import Enum
@@ -48,6 +50,17 @@ def execute_query(
         fetch : FetchMode = FetchMode.NONE,
         as_dict : bool = False
     ) -> list[tuple] | list[RealDictRow] | None:
+    """
+    Helper function for executing database queries. \n
+    The parameters are as follows:
+    - query (required) : str - the query that will be executed
+    - params (default: None): tuple | None  - the parameters that will be formatted into the query
+    - fetch (default: FetchMode.NONE): FetchMode - how the results will be fetched
+    - as_dict (default: False): bool - returns fetch results as a list of dictionaries instead of tuples
+    
+    The function will either return a list of tuples or dictionaries, or none, depending on the
+    provided arguments.
+    """
     try:
         db = get_connection()
         if as_dict:
@@ -62,11 +75,16 @@ def execute_query(
             result = cursor.fetchone()
         elif fetch == FetchMode.ALL:
             result = cursor.fetchall()
-
+        db.commit()
         return result
 
+    except errors.UniqueViolation as e:
+        print(f"Error: {e}")
+        db.rollback()
+        raise e
     except Exception as e:
         print(f"Error: {e}")
+        db.rollback()
         return None
 
     finally:

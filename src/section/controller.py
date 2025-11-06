@@ -1,4 +1,4 @@
-from flask import Flask, jsonify
+from flask import jsonify, request
 from . import sec_bp
 from .model import *
 
@@ -8,7 +8,27 @@ def subjects():
     subject_list = get_all_sections('2022-0001') # Please modify to use the faculty_id param
     return jsonify({"subjects":subject_list})
 
-@sec_bp.route("/api/section/get_academic_years", methods=['GET'])
+@sec_bp.route("/api/section/academic_years", methods=['GET'])
 def academic_years():
     academic_yrs = get_academic_years()
     return jsonify({"academic_years":academic_yrs})
+
+@sec_bp.route("/api/section/add", methods=["POST"])
+def add_section():
+    data = request.get_json()
+    section_code = data['sectionCodeValue']
+    subject_code = data['subjectCodeValue']
+    subject_name = data['subjectNameValue']
+    academic_year = data['academicYearValue']
+    semester = data['semesterValue']
+    learning_outcomes = data['learningOutcomeValues']
+    status = add_section_db(
+        section_code=section_code,
+        academic_year=academic_year,
+        semester=semester,
+        subject_code=subject_code,
+        subject_name=subject_name,
+        learning_outcomes=learning_outcomes,
+        faculty_id='2022-0001'  #Faculty ID Placeholder
+    )
+    return jsonify({"message": status[0]}), status[1]
