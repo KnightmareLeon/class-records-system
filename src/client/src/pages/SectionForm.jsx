@@ -8,6 +8,14 @@ export default function SectionForm() {
   const { setTitle } = useTitle();
   const { action, academic_year, semester, section_code } = useParams();
 
+  //Variables for storing form's values
+  const [academicYearValue, setAcademicYearValue] = useState("");
+  const [semesterValue, setSemesterValue] = useState("1");
+  const [sectionCodeValue, setSectionCodeValue] = useState("");
+  const [subjectCodeValue, setSubjectCodeValue] = useState("");
+  const [subjectNameValue, setSubjectNameValue] = useState("");
+  const [learningOutcomeValues, setLearningOutcomeValues] = useState(["","","",""])
+
   const titles = {
     'add' : 'Add Section',
     'edit' : `Edit ${section_code}, A.Y. ${academic_year} ${semester}`,
@@ -21,18 +29,15 @@ export default function SectionForm() {
   }, []);
 
   useEffect(() => {
-    fetch("http://127.0.0.1:5000/api/section/get_academic_years")
+    fetch("http://127.0.0.1:5000/api/section/academic_years")
       .then(response => response.json())
-      .then(data => setAcademicYears(data.academic_years))
+      .then(
+        data => {
+          setAcademicYears(data.academic_years);
+          setAcademicYearValue(data.academic_years[0]);
+      })
       .catch(error => console.error("Error:", error));
   }, []);
-
-  const learning_outcomes = [];
-  for(let i = 1; i < 5; i++){
-    learning_outcomes.push(
-        {id: `l${i}`, label: `L0${i}`}
-    );
-  }
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -46,15 +51,30 @@ export default function SectionForm() {
             <span className="form-section-title">Course Details</span>
             <div className="form-row">
               <label htmlFor="section_code">Section Code</label>
-              <input type="text" id="section_code" name="section_code"></input>
+              <input
+                type="text"
+                id="section_code"
+                name="section_code"
+                value={sectionCodeValue}>
+              </input>
             </div>
             <div className="form-row">
               <label htmlFor="subject_code">Subject Code</label>
-              <input type="text" id="subject_code" name="subject_code"></input>
+              <input
+                type="text"
+                id="subject_code"
+                name="subject_code"
+                value={subjectCodeValue}>
+              </input>
             </div>
             <div className="form-row">
               <label htmlFor="subject_name">Subject Name</label>
-              <input type="text" id="subject_name" name="subject_name"></input>
+              <input
+                type="text"
+                id="subject_name"
+                name="subject_name"
+                value={subjectNameValue}>
+                </input>
             </div>
           </div>
         </div>
@@ -64,7 +84,9 @@ export default function SectionForm() {
             <div className="form-row justify-content-space-around">
                 <div className="form-rowcolumn">
                   <label htmlFor="academic_year">Academic Year</label>
-                  <select id="academic_year">
+                  <select
+                    id="academic_year"
+                    defaultValue={academicYearValue}>
                     {academicYears.map(ay => (
                       <option value={ay}>A.Y. {ay}</option>
                     ))}
@@ -72,7 +94,9 @@ export default function SectionForm() {
                 </div>
                 <div className="form-rowcolumn">
                   <label htmlFor="semester">Semester</label>
-                  <select id="semester">
+                  <select
+                    id="semester"
+                    defaultValue={semesterValue}>
                     <option value="1">1st Semester</option>
                     <option value="2">2nd Semester</option>
                     <option value="3">Summer Semester</option>
@@ -84,12 +108,21 @@ export default function SectionForm() {
         <div className="form-section">
           <div className="margin-20 content">
             <span className="form-section-title">Learning Outcomes</span>
-            {learning_outcomes.map((loc) => (
+            {learningOutcomeValues.map((loutc, index) => {
+              const id = `l${index + 1}`
+              const label = `L0${index + 1}`
+              return (
                 <div className="form-row">
-                  <label htmlFor={loc.id}>{loc.label}</label>
-                  <input type="text" id={loc.id} name={loc.id}></input>
+                  <label htmlFor={id}>{label}</label>
+                  <input
+                    type="text"
+                    id={id}
+                    value={loutc}
+                    name={id}>
+                  </input>
                 </div>
-            ))}
+              )
+            })}
           </div>
         </div>
         <div className="section-form-buttons">
