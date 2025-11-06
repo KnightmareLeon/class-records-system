@@ -29,5 +29,23 @@ def edit_assessment():
     pass
 
 @asmt_bp.route("/delete-assessment", methods=['POST'])
-def delete_assessment():
-    pass
+def delete_assessment_route():
+    try:
+        data = request.get_json()
+        title = data.get('title')
+        section_code = data.get('section_code')
+        academic_year = data.get('academic_year')
+        semester = data.get('semester')
+        
+        if not all([title, section_code, academic_year, semester]):
+            return jsonify({'message': 'Missing required fields'}), 400
+        
+        result = delete_assessment_by_id(title, section_code, academic_year, semester)
+        
+        if result:
+            return jsonify({'message': 'Assessment deleted successfully'}), 200
+        else:
+            return jsonify({'message': 'Assessment not found'}), 404
+    except Exception as e:
+        print(f"Error in delete route: {e}")
+        return jsonify({'message': str(e)}), 500

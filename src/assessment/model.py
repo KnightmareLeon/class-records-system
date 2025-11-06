@@ -35,3 +35,30 @@ def get_all_assessments(section_code=None, academic_year=None, semester=None):
     finally:
         cursor.close()
         release_connection(db)
+
+def delete_assessment_by_id(title, section_code, academic_year, semester):
+    try:
+        db = get_connection()
+        cursor = db.cursor()
+        
+        query = """
+            DELETE FROM assessment
+            WHERE title = %s 
+            AND section_code = %s 
+            AND academic_year = %s
+            AND semester = %s
+        """
+        
+        cursor.execute(query, (title, section_code, academic_year, semester))
+        db.commit()
+        
+        deleted_rows = cursor.rowcount
+        
+        return deleted_rows > 0
+    except Exception as e:
+        print(f"Error deleting assessment: {e}")
+        db.rollback()
+        raise
+    finally:
+        cursor.close()
+        release_connection(db)
