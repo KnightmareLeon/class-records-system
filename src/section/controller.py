@@ -32,3 +32,19 @@ def add_section():
         faculty_id='2022-0001'  #Faculty ID Placeholder
     )
     return jsonify({"message": status[0]}), status[1]
+
+@sec_bp.route("/api/section/details", methods=["GET"])
+def section_details():
+    academic_year = request.args.get("academic_year")
+    semester = request.args.get("semester")
+    section_code = request.args.get("section_code")
+    subject_code = request.args.get("subject_code")
+    section = get_section(
+        section_code=section_code,
+        subject_code=subject_code,
+        academic_year=academic_year,
+        semester=semester,
+        faculty_id='2022-0001'
+    )
+
+    return jsonify(section), 200

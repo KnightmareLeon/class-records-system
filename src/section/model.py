@@ -2,10 +2,15 @@ from ..database import get_connection, release_connection, execute_query, FetchM
 from psycopg2.extras import RealDictCursor
 from psycopg2.errors import UniqueViolation
 
+from typing import Any
+
 _semester_value_map : dict[str,str] = {
     '1': '1st Semester',
     '2': '2nd Semester',
-    '3': 'Summer Term'
+    '3': 'Summer Term',
+    '1st Semester': '1',
+    '2nd Semester': '2',
+    'Summer Term': '3'
 }
 
 def get_all_sections(faculty_id):
@@ -88,3 +93,46 @@ def add_section_db(
         return (f"Section {subject_code} {section_code}, A.Y. {academic_year} {_semester_value_map[semester]} already exists!", 409)
     except Exception as e:
         return (f"Internal server error", 500)
+
+def get_section(
+        section_code : str,
+        academic_year : str,
+        semester : str,
+        subject_code : str,
+        faculty_id : str   
+    ) -> dict[Any]:
+
+    section_details = execute_query(
+        query=(
+            "SELECT subject_name FROM section "
+            "WHERE "
+            "section_code = %s AND "
+            "subject_code = %s AND "
+            "academic_year = %s AND "
+            "semester = %s AND "
+            "faculty_id = %s"
+        ),
+        params=(section_code,subject_code,academic_year,_semester_value_map[semester],faculty_id),
+        fetch=FetchMode.ONE,
+        as_dict=True
+    )
+
+    learning_outcomes = execute_query(
+        query= (
+            "SELECT description FROM learning_outcome "
+            "WHERE "
+            "section_code = %s AND "
+            "subject_code = %s AND "
+            "academic_year = %s AND "
+            "semester = %s "
+            "ORDER BY code ASC"
+        ),
+        params=(section_code,subject_code,academic_year,_semester_value_map[semester]),
+        fetch=FetchMode.ALL
+    )
+
+    learning_outcomes = [l[0] for l in learning_outcomes]
+
+    section_details["learning_outcomes"] = learning_outcomes
+
+    return section_details

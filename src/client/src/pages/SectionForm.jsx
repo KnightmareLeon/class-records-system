@@ -23,21 +23,45 @@ export default function SectionForm() {
     'copy' : `Duplicate ${subject_code} ${section_code}, A.Y. ${academic_year} ${semester}`
   };
 
+  const semesterMap = {
+    '1st Semester' : '1',
+    '2nd Semester' : '2',
+    'Summer Term' : '3'
+  };
+
   const [academicYears, setAcademicYears] = useState([])
 
   useEffect(() => {
     setTitle(titles[action] ?? "Error");
-  }, []);
-
-  useEffect(() => {
     fetch("http://127.0.0.1:5000/api/section/academic_years")
       .then(response => response.json())
       .then(
         data => {
           setAcademicYears(data.academic_years);
-          setAcademicYearValue(data.academic_years[0]);
       })
       .catch(error => console.error("Error:", error));
+
+    if(action === 'edit'){
+      const params = new URLSearchParams({
+        section_code,
+        subject_code,
+        academic_year,
+        semester
+      });
+      fetch(`http://127.0.0.1:5000/api/section/details?${params.toString()}`)
+        .then(response => response.json())
+        .then(
+            data => {
+              setSubjectNameValue(data.subject_name);
+              setLearningOutcomeValues(data.learning_outcomes)
+        })
+        .catch(error => console.error("Error:", error));
+      
+      setSectionCodeValue(section_code);
+      setSubjectCodeValue(subject_code);
+      setAcademicYearValue(academic_year);
+      setSemesterValue(semesterMap[semester])
+    }
   }, []);
 
   const handleSubmit = (event) => {
@@ -116,7 +140,7 @@ export default function SectionForm() {
                   <label htmlFor="academic_year">Academic Year</label>
                   <select
                     id="academic_year"
-                    defaultValue={academicYearValue}
+                    value={academicYearValue}
                     onChange={e => setAcademicYearValue(e.target.value)}
                     required>
                     {academicYears.map(ay => (
@@ -128,7 +152,7 @@ export default function SectionForm() {
                   <label htmlFor="semester">Semester</label>
                   <select
                     id="semester"
-                    defaultValue={semesterValue}
+                    value={semesterValue}
                     onChange={e => setSemesterValue(e.target.value)}
                     required>
                     <option value="1">1st Semester</option>
