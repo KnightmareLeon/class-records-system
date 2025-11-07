@@ -88,6 +88,31 @@ export default function SectionForm() {
         }
       })
     }
+    else if (action === 'edit') {
+      fetch("http://127.0.0.1:5000/api/section/edit", {
+        method: 'PUT',
+        headers: {'Content-Type': "application/json"},
+        body: JSON.stringify({
+          academic_year,
+          semester,
+          section_code,
+          subject_code,
+          academicYearValue,
+          semesterValue,
+          sectionCodeValue,
+          subjectCodeValue,
+          subjectNameValue,
+          learningOutcomeValues
+        })
+      })
+      .then(async (response) => {
+        const data = await response.json();
+        alert(data.message)
+        if (response.status === 200) {
+          setTimeout(() => navigate("/dashboard"), 0);
+        }
+      })
+    }
 
   };
 
@@ -191,7 +216,13 @@ export default function SectionForm() {
         </div>
         <div className="section-form-buttons">
           <button type="submit" className="submit">Submit</button>
-          <button className="cancel" onClick={() => setTimeout(() => navigate("/dashboard"), 0)}>Cancel</button>
+          <button 
+            type="button"
+            className="cancel" 
+            onClick={() => setTimeout(() => navigate("/dashboard"), 0)}
+          >
+            Cancel
+          </button>
         </div>
       </form>
     </div>

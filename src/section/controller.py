@@ -48,3 +48,33 @@ def section_details():
     )
 
     return jsonify(section), 200
+
+@sec_bp.route("/api/section/edit", methods=["PUT"])
+def edit_section():
+    data = request.get_json()
+    print(data)
+    orig_section_code = data['section_code']
+    orig_subject_code = data['subject_code']
+    orig_academic_year = data['academic_year']
+    orig_semester = data['semester']
+    section_code = data['sectionCodeValue']
+    subject_code = data['subjectCodeValue']
+    subject_name = data['subjectNameValue']
+    academic_year = data['academicYearValue']
+    semester = data['semesterValue']
+    learning_outcomes = data['learningOutcomeValues']
+    status = edit_section_db(
+        orig_section_code=orig_section_code,
+        orig_subject_code=orig_subject_code,
+        orig_academic_year=orig_academic_year,
+        orig_semester=orig_semester,
+        section_code=section_code,
+        subject_code=subject_code,
+        subject_name=subject_name,
+        academic_year=academic_year,
+        semester=semester,
+        learning_outcomes=learning_outcomes,
+        faculty_id='2022-0001'
+    )
+
+    return jsonify({'message' : status[0]}), status[1]

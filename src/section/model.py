@@ -136,3 +136,77 @@ def get_section(
     section_details["learning_outcomes"] = learning_outcomes
 
     return section_details
+
+def edit_section_db(
+        orig_section_code : str,
+        orig_academic_year : str,
+        orig_semester : str,
+        orig_subject_code : str,
+        section_code : str,
+        academic_year : str,
+        semester : str,
+        subject_code : str,
+        subject_name : str,
+        learning_outcomes : list[str],
+        faculty_id : str
+    ) -> tuple[str,int]:
+    orig_semester = _semester_value_map[orig_semester]
+    try:
+        execute_query(
+            query=(
+                "UPDATE section  "
+                "SET "
+                "section_code = %s, "
+                "subject_code = %s, "
+                "subject_name = %s, "
+                "academic_year = %s, "
+                "semester = %s "
+                "WHERE "
+                "section_code = %s AND "
+                "subject_code = %s AND "
+                "academic_year = %s AND "
+                "semester = %s AND "
+                "faculty_id = %s"
+                ),
+            params=(
+                section_code,
+                subject_code,
+                subject_name,
+                academic_year,
+                semester,
+                orig_section_code,
+                orig_subject_code,
+                orig_academic_year,
+                orig_semester,
+                faculty_id
+                )
+        )
+        index = 1   
+        for learning_outcome in learning_outcomes:
+            execute_query(
+                query=(
+                    "UPDATE learning_outcome "
+                    "SET "
+                    "description = %s "
+                    "WHERE "
+                    "code = %s AND "
+                    "section_code = %s AND "
+                    "subject_code = %s AND "
+                    "academic_year = %s AND "
+                    "semester = %s"
+                    ),
+                params=(
+                    learning_outcome,
+                    index,
+                    section_code,
+                    subject_code,
+                    academic_year,
+                    semester
+                )
+            )
+            index = index + 1
+        return (f"Section {subject_code} {section_code}, A.Y. {academic_year} {_semester_value_map[semester]} updated successfully!", 200)
+    except UniqueViolation as e:
+        return (f"Section {subject_code} {section_code}, A.Y. {academic_year} {_semester_value_map[semester]} already exists!", 409)
+    except Exception as e:
+        return (f"Internal server error", 500)
