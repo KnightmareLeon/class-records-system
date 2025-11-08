@@ -9,6 +9,14 @@ export default function AssessmentTab() {
     const [searchTerm, setSearchTerm] = useState('');
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [assessmentToDelete, setAssessmentToDelete] = useState(null);
+    const [showAddModal, setShowAddModal] = useState(false);
+    const [formData, setFormData] = useState({
+        title: '',
+        description: '',
+        max_score: '',
+        type: '',
+        group_title: ''
+    });
 
     // Fetch assessments from database
     useEffect(() => {
@@ -37,6 +45,64 @@ export default function AssessmentTab() {
         setAssessments(data);
     };
 
+    // ADD Assessmeent Modal
+    const openAddModal = () => {
+        setShowAddModal(true);
+    };
+
+    const closeAddModal = () => {
+        setShowAddModal(false);
+        setFormData({
+            title: '',
+            description: '',
+            max_score: '',
+            type: '',
+            group_title: ''
+        });
+    };
+
+    const handleFormChange = (e) => {
+        const { name, value } = e.target;
+        setFormData(prev => ({
+            ...prev,
+            [name]: value
+        }));
+    };
+
+    const handleAddAssessment = async () => {
+        if (!formData.title || !formData.description || !formData.max_score || !formData.type || !formData.group_title) {
+            alert('Please fill in all fields');
+            return;
+        }
+
+        const response = await fetch('http://127.0.0.1:5000/add-assessment', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                title: formData.title,
+                description: formData.description,
+                max_score: parseInt(formData.max_score),
+                type: formData.type,
+                group_title: formData.group_title,
+                section_code: 'CS3',
+                academic_year: '2024-2025',
+                semester: 1
+            })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            closeAddModal();
+            fetchAssessments();
+        } else {
+            alert(`Error: ${data.message}`);
+        }
+    };
+
+    // Delete Modal
     const openDeleteModal = (assessment) => {
         setAssessmentToDelete(assessment);
         setShowDeleteModal(true);
@@ -157,7 +223,7 @@ export default function AssessmentTab() {
 
             {/* Add Assessment Button */}
             <div className="button-container">
-                <button className="btn-add-assessment">
+                <button className="btn-add-assessment" onClick={openAddModal}>
                     Add Assessment
                 </button>
             </div>
@@ -176,6 +242,86 @@ export default function AssessmentTab() {
                                 Delete
                             </button>
                             <button className="btn-cancel" onClick={closeDeleteModal}>
+                                Cancel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Add Assessment Modal */}
+            {showAddModal && (
+                <div className="modal-overlay">
+                    <div className="modal-content modal-add">
+                        <button className="modal-close" onClick={closeAddModal}>✕</button>
+                        <h2>Add an assessment</h2>
+                        
+                        <div className="form-section">
+                            <h3>Assessment details</h3>
+                            
+                            <div className="form-group">
+                                <label>Title</label>
+                                <input
+                                    type="text"
+                                    name="title"
+                                    value={formData.title}
+                                    onChange={handleFormChange}
+                                    placeholder=""
+                                />
+                            </div>
+
+                            <div className="form-row">
+                                <div className="form-group">
+                                    <label>Description</label>
+                                    <input
+                                        type="text"
+                                        name="description"
+                                        value={formData.description}
+                                        onChange={handleFormChange}
+                                        placeholder=""
+                                    />
+                                </div>
+                                <div className="form-group">
+                                    <label>Max score</label>
+                                    <input
+                                        type="number"
+                                        name="max_score"
+                                        value={formData.max_score}
+                                        onChange={handleFormChange}
+                                        placeholder=""
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="form-row">
+                                <div className="form-group">
+                                    <label>Type</label>
+                                    <input
+                                        type="text"
+                                        name="type"
+                                        value={formData.type}
+                                        onChange={handleFormChange}
+                                        placeholder=""
+                                    />
+                                </div>
+                                <div className="form-group">
+                                    <label>Assessment Group</label>
+                                    <input
+                                        type="text"
+                                        name="group_title"
+                                        value={formData.group_title}
+                                        onChange={handleFormChange}
+                                        placeholder=""
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="modal-buttons">
+                            <button className="btn-done" onClick={handleAddAssessment}>
+                                Done
+                            </button>
+                            <button className="btn-cancel" onClick={closeAddModal}>
                                 Cancel
                             </button>
                         </div>
