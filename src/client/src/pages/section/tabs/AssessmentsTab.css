@@ -126,6 +126,17 @@
   background-color: #7f1d1d;
 }
 
+.checkbox-cell {
+    text-align: center;
+}
+
+.checkbox-cell input[type="checkbox"] {
+    cursor: not-allowed;
+    width: 18px;
+    height: 18px;
+    accent-color: #8b3a3a;
+}
+
 @media (max-width: 768px) {
   .assessment-table-container {
     padding: 16px;

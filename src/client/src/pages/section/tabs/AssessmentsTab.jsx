@@ -6,6 +6,7 @@ import EditIcon from "../../../assets/EditIcon.svg";
 
 export default function AssessmentsTab({academic_year, semester, section_code, subject_code}) {
     const [assessments, setAssessments] = useState([]);
+    const [learningOutcomes, setLearningOutcomes] = useState([]);
     const [searchTerm, setSearchTerm] = useState('');
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [assessmentToDelete, setAssessmentToDelete] = useState(null);
@@ -53,8 +54,9 @@ export default function AssessmentsTab({academic_year, semester, section_code, s
             }
 
             const data = await response.json();
-            console.log('Fetched assessments:', data);
-            setAssessments(data);
+            console.log('Fetched data:', data);
+            setAssessments(data.assessments);
+            setLearningOutcomes(data.learning_outcomes);
         } catch (error) {
             console.error('Error fetching assessments:', error);
         }
@@ -204,13 +206,14 @@ export default function AssessmentsTab({academic_year, semester, section_code, s
                     <thead>
                         <tr className="table-header">
                             <th>TITLE</th>
-                            <th>DESCRIPTION</th>
-                            <th>SUBJECT CODE</th>
                             <th>ASSESSMENT TYPE</th>
+                            <th>DESCRIPTION</th>
                             <th>GROUP TITLE</th>
                             <th>MAX SCORE</th>
-                            <th>BENCHMARK</th>
-                            <th>DATE TAKEN</th>
+                            {learningOutcomes.map(lo => (
+                                <th key={lo}>LO{lo}</th>
+                            ))}
+                            <th>DATE HELD</th>
                             <th>ACTIONS</th>
                         </tr>
                     </thead>
@@ -222,12 +225,19 @@ export default function AssessmentsTab({academic_year, semester, section_code, s
                                     className={index % 2 === 0 ? 'table-row-white' : 'table-row-gray'}
                                 >
                                     <td>{assessment.title}</td>
-                                    <td>{assessment.description}</td>
-                                    <td>{assessment.subject_code}</td>
                                     <td>{assessment.type}</td>
+                                    <td>{assessment.description}</td>
                                     <td>{assessment.group_title}</td>
                                     <td>{assessment.max_score}</td>
-                                    <td>{assessment.benchmark || '-'}</td>
+                                    {learningOutcomes.map(lo => (
+                                        <td key={lo} className="checkbox-cell">
+                                            <input
+                                                type="checkbox"
+                                                checked={(assessment.linked_outcomes || []).includes(lo)}
+                                                disabled
+                                            />
+                                        </td>
+                                    ))}
                                     <td>{new Date(assessment.date_taken).toLocaleDateString()}</td>
                                     <td className="actions-cell">
                                         <button
@@ -248,7 +258,7 @@ export default function AssessmentsTab({academic_year, semester, section_code, s
                             ))
                         ) : (
                             <tr>
-                                <td colSpan="9" className="no-data">
+                                <td colSpan={8 + learningOutcomes.length} className="no-data">
                                     No assessments found
                                 </td>
                             </tr>

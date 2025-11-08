@@ -13,10 +13,9 @@ def assessment():
         if semester:
             semester = int(semester)
         
-        assessments = get_all_assessments(section_code, academic_year, semester, subject_code)
-        print(f"Assessments found: {len(assessments)}")
+        result = get_all_assessments(section_code, academic_year, semester, subject_code)
         
-        return jsonify(assessments), 200
+        return jsonify(result), 200
     except Exception as e:
         print(f"Error in route: {e}")
         return jsonify({'message': str(e)}), 500
@@ -37,11 +36,12 @@ def delete_assessment_route():
         section_code = data.get('section_code')
         academic_year = data.get('academic_year')
         semester = data.get('semester')
+        subject_code = data.get('subject_code')
         
-        if not all([title, section_code, academic_year, semester]):
+        if not all([title, section_code, academic_year, semester, subject_code]):
             return jsonify({'message': 'Missing required fields'}), 400
         
-        result = delete_assessment_by_id(title, section_code, academic_year, semester)
+        result = delete_assessment_by_id(title, section_code, academic_year, semester, subject_code)
         
         if result:
             return jsonify({'message': 'Assessment deleted successfully'}), 200
