@@ -14,4 +14,11 @@
 .students-table td{
   border: 2px solid black;
   padding: 10px;
+  text-align: center;
+}
+
+.students-table button{
+  border: none;
+  background-color: white;
+  gap: 5px;
 }
