@@ -137,8 +137,8 @@ def delete_assessment_by_id(title, section_code, academic_year, semester, subjec
         cursor.close()
         release_connection(db)
 
-def add_new_assessment(title, description, max_score, type_val, group_title, 
-                       section_code, academic_year, semester, subject_code):
+def add_new_assessment(title, date_held, description, max_score, benchmark, type_val, 
+                       group_title, section_code, academic_year, semester, subject_code):
     try:
         db = get_connection()
         cursor = db.cursor()
@@ -147,11 +147,12 @@ def add_new_assessment(title, description, max_score, type_val, group_title,
             INSERT INTO assessment 
             (title, description, max_score, type, group_title, section_code, 
              academic_year, semester, subject_code, date_taken, benchmark)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, CURRENT_DATE, 0)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
         """
         
         cursor.execute(query, (title, description, max_score, type_val, group_title, 
-                              section_code, academic_year, semester, subject_code))
+                              section_code, academic_year, semester, subject_code, 
+                              date_held, benchmark))
         db.commit()
         
         return True
@@ -162,7 +163,6 @@ def add_new_assessment(title, description, max_score, type_val, group_title,
     finally:
         cursor.close()
         release_connection(db)
-
 
 def add_assessment_learning_outcomes(title, section_code, academic_year, 
                                      semester, subject_code, learning_outcome_codes):

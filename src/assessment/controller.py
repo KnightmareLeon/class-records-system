@@ -15,6 +15,10 @@ def assessment():
         
         result = get_all_assessments(section_code, academic_year, semester, subject_code)
         
+        for assessment in result['assessments']:
+            if assessment.get('date_taken'):
+                assessment['date_taken'] = assessment['date_taken'].isoformat()
+        
         return jsonify(result), 200
     except Exception as e:
         print(f"Error in route: {e}")
@@ -25,8 +29,10 @@ def add_assessment_route():
     try:
         data = request.get_json()
         title = data.get('title')
+        date_held = data.get('date_held')
         description = data.get('description')
         max_score = data.get('max_score')
+        benchmark = data.get('benchmark')
         assessment_type = data.get('type')
         group_title = data.get('group_title')
         section_code = data.get('section_code')
@@ -35,9 +41,9 @@ def add_assessment_route():
         subject_code = data.get('subject_code')
         selected_outcomes = data.get('selectedOutcomes', [])
         
-        result = add_new_assessment(title, description, max_score, assessment_type, 
-                                   group_title, section_code, academic_year, 
-                                   semester, subject_code)
+        result = add_new_assessment(title, date_held, description, max_score, 
+                                   benchmark, assessment_type, group_title, 
+                                   section_code, academic_year, semester, subject_code)
         
         if result and selected_outcomes:
             add_assessment_learning_outcomes(title, section_code, academic_year, 
