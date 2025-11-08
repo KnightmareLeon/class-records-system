@@ -56,7 +56,33 @@ def add_assessment_route():
 
 @asmt_bp.route("/edit-assessment", methods=['POST'])
 def edit_assessment():
-    pass
+    try:
+        data = request.get_json()
+        old_title = data.get('old_title')
+        new_title = data.get('title')
+        date_held = data.get('date_held')
+        description = data.get('description')
+        max_score = data.get('max_score')
+        benchmark = data.get('benchmark')
+        assessment_type = data.get('type')
+        group_title = data.get('group_title')
+        section_code = data.get('section_code')
+        academic_year = data.get('academic_year')
+        semester = data.get('semester')
+        subject_code = data.get('subject_code')
+        selected_outcomes = data.get('selectedOutcomes', [])
+        
+        result = update_assessment(old_title, new_title, date_held, description, max_score, 
+                                  benchmark, assessment_type, group_title, section_code, 
+                                  academic_year, semester, subject_code, selected_outcomes)
+        
+        if result:
+            return jsonify({'message': 'Assessment updated successfully'}), 200
+        else:
+            return jsonify({'message': 'Assessment not found'}), 404
+    except Exception as e:
+        print(f"Error in edit assessment route: {e}")
+        return jsonify({'message': str(e)}), 500
 
 @asmt_bp.route("/delete-assessment", methods=['POST'])
 def delete_assessment_route():

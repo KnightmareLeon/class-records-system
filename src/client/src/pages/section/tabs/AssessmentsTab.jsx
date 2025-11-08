@@ -3,6 +3,8 @@ import './AssessmentsTab.css';
 
 import TrashIcon from "../../../assets/TrashIcon.svg";
 import EditIcon from "../../../assets/EditIcon.svg";
+import CheckIcon from "../../../assets/checkbox.svg";
+import EmptyIcon from "../../../assets/unchecked.svg";
 
 export default function AssessmentsTab({ academic_year, semester, section_code, subject_code }) {
     const [assessments, setAssessments] = useState([]);
@@ -12,6 +14,8 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [assessmentToDelete, setAssessmentToDelete] = useState(null);
     const [showAddModal, setShowAddModal] = useState(false);
+    const [showEditModal, setShowEditModal] = useState(false);
+    const [assessmentToEdit, setAssessmentToEdit] = useState(null);
     const [formData, setFormData] = useState({
         title: '',
         date_held: '',
@@ -122,7 +126,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                     date_held: formData.date_held,
                     description: formData.description,
                     max_score: parseInt(formData.max_score),
-                    benchmark: parseInt(formData.benchmark),
+                    benchmark: parseFloat(formData.benchmark),
                     type: formData.type,
                     group_title: formData.group_title,
                     section_code: section_code,
@@ -200,6 +204,78 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
         }
     };
 
+    // EDIT Assessment Modal
+    const openEditModal = (assessment) => {
+        setAssessmentToEdit(assessment);
+        setFormData({
+            title: assessment.title,
+            date_held: assessment.date_taken,
+            max_score: assessment.max_score,
+            benchmark: assessment.benchmark,
+            type: assessment.type,
+            group_title: assessment.group_title,
+            description: assessment.description,
+            selectedOutcomes: assessment.linked_outcomes || []
+        });
+        setShowEditModal(true);
+    };
+
+    const closeEditModal = () => {
+        setShowEditModal(false);
+        setAssessmentToEdit(null);
+        setFormData({
+            title: '',
+            date_held: '',
+            max_score: '',
+            benchmark: '',
+            type: '',
+            group_title: '',
+            description: '',
+            selectedOutcomes: []
+        });
+    };
+
+    const handleEditAssessment = async () => {
+        try {
+            const semesterNumber = getSemesterNumber(semester);
+
+            const response = await fetch('http://127.0.0.1:5000/edit-assessment', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    old_title: assessmentToEdit.title,
+                    title: formData.title,
+                    date_held: formData.date_held,
+                    description: formData.description,
+                    max_score: parseInt(formData.max_score),
+                    benchmark: parseFloat(formData.benchmark),
+                    type: formData.type,
+                    group_title: formData.group_title,
+                    section_code: section_code,
+                    academic_year: academic_year,
+                    semester: semesterNumber,
+                    subject_code: subject_code,
+                    selectedOutcomes: formData.selectedOutcomes
+                })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                closeEditModal();
+                fetchAssessments();
+                alert('Assessment updated successfully');
+            } else {
+                alert(`Error: ${data.message}`);
+            }
+        } catch (error) {
+            console.error('Error editing assessment:', error);
+            alert('Failed to edit assessment');
+        }
+    };
+
     const filteredAssessments = assessments.filter(a =>
         a.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
         a.description.toLowerCase().includes(searchTerm.toLowerCase())
@@ -230,6 +306,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                             <th>DESCRIPTION</th>
                             <th>ASSESSMENT GROUP</th>
                             <th>MAX SCORE</th>
+                            <th>BENCHMARK</th>
                             <th>DATE HELD</th>
                             {learningOutcomes.map(lo => (
                                 <th key={lo.code}>LO{lo.code}</th>
@@ -249,19 +326,20 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                                     <td>{assessment.description}</td>
                                     <td>{assessment.group_title}</td>
                                     <td>{assessment.max_score}</td>
+                                    <td>{assessment.benchmark}</td>
                                     <td>{new Date(assessment.date_taken).toLocaleDateString()}</td>
                                     {learningOutcomes.map(lo => (
                                         <td key={lo.code} className="checkbox-cell">
-                                            <input
-                                                type="checkbox"
-                                                checked={(assessment.linked_outcomes || []).includes(lo.code)}
-                                                disabled
-                                            />
+                                            {(assessment.linked_outcomes || []).includes(lo.code) ? (
+                                                <img src={CheckIcon} alt="Checked" className="check-icon" />
+                                            ) : (
+                                                <img src={EmptyIcon} alt="Unchecked" className="empty-icon" />
+                                            )}
                                         </td>
                                     ))}
                                     <td>
                                         <div className="actions-cell">
-                                            <button className="action-btn edit-btn" title="Edit">
+                                            <button className="action-btn edit-btn" title="Edit" onClick={() => openEditModal(assessment)}>
                                                 <img src={EditIcon} alt="Edit" />
                                             </button>
                                             <button className="action-btn delete-btn" title="Delete" onClick={() => openDeleteModal(assessment)}>
@@ -329,6 +407,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                                         value={formData.title}
                                         onChange={handleFormChange}
                                         placeholder=""
+                                        required
                                     />
                                 </div>
                                 <div className="form-group">
@@ -339,6 +418,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                                         value={formData.date_held}
                                         onChange={handleFormChange}
                                         placeholder=""
+                                        required
                                     />
                                 </div>
                             </div>
@@ -352,6 +432,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                                         value={formData.max_score}
                                         onChange={handleFormChange}
                                         placeholder=""
+                                        required
                                     />
                                 </div>
                                 <div className="form-group">
@@ -362,6 +443,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                                         value={formData.benchmark}
                                         onChange={handleFormChange}
                                         placeholder=""
+                                        required
                                     />
                                 </div>
                             </div>
@@ -375,6 +457,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                                         value={formData.type}
                                         onChange={handleFormChange}
                                         placeholder=""
+                                        required
                                     />
                                 </div>
                                 <div className="form-group">
@@ -383,7 +466,8 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                                         name="group_title"
                                         value={formData.group_title}
                                         onChange={handleFormChange}
-                                        className="form-select">
+                                        className="form-select"
+                                        required>
                                         <option value="">Select a group</option>
                                         {assessmentGroups.map(group => (
                                             <option key={group.group_title} value={group.group_title}>
@@ -402,6 +486,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                                     value={formData.description}
                                     onChange={handleFormChange}
                                     placeholder=""
+                                    required
                                 />
                             </div>
                         </div>
@@ -418,6 +503,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                                         checked={formData.selectedOutcomes.includes(lo.code)}
                                         onChange={() => handleOutcomeChange(lo.code)}
                                         className="outcome-checkbox"
+                                        required
                                     />
                                 </div>
                             ))}
@@ -428,6 +514,139 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                                 Done
                             </button>
                             <button className="btn-cancel" onClick={closeAddModal}>
+                                Cancel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Edit Assessment Modal */}
+            {showEditModal && (
+                <div className="modal-overlay">
+                    <div className="modal-content modal-add">
+                        <button className="modal-close" onClick={closeEditModal}>✕</button>
+                        <h2>Edit assessment</h2>
+
+                        <div className="form-section">
+                            <h3>Assessment details</h3>
+
+                            <div className="form-row">
+                                <div className="form-group">
+                                    <label>Title</label>
+                                    <input
+                                        type="text"
+                                        name="title"
+                                        value={formData.title}
+                                        onChange={handleFormChange}
+                                        placeholder=""
+                                        required
+                                    />
+                                </div>
+                                <div className="form-group">
+                                    <label>Date Held</label>
+                                    <input
+                                        type="date"
+                                        name="date_held"
+                                        value={formData.date_held}
+                                        onChange={handleFormChange}
+                                        placeholder=""
+                                        required
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="form-row">
+                                <div className="form-group">
+                                    <label>Max Score</label>
+                                    <input
+                                        type="number"
+                                        name="max_score"
+                                        value={formData.max_score}
+                                        onChange={handleFormChange}
+                                        placeholder=""
+                                        required
+                                    />
+                                </div>
+                                <div className="form-group">
+                                    <label>Benchmark</label>
+                                    <input
+                                        type="number"
+                                        name="benchmark"
+                                        value={formData.benchmark}
+                                        onChange={handleFormChange}
+                                        placeholder=""
+                                        required
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="form-row">
+                                <div className="form-group">
+                                    <label>Type</label>
+                                    <input
+                                        type="text"
+                                        name="type"
+                                        value={formData.type}
+                                        onChange={handleFormChange}
+                                        placeholder=""
+                                        required
+                                    />
+                                </div>
+                                <div className="form-group">
+                                    <label>Assessment Group</label>
+                                    <select
+                                        name="group_title"
+                                        value={formData.group_title}
+                                        onChange={handleFormChange}
+                                        className="form-select"
+                                        required>
+                                        <option value="">Select a group</option>
+                                        {assessmentGroups.map(group => (
+                                            <option key={group.group_title} value={group.group_title}>
+                                                {group.group_title} ({group.weight}%)
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div className="form-group">
+                                <label>Description</label>
+                                <input
+                                    type="text"
+                                    name="description"
+                                    value={formData.description}
+                                    onChange={handleFormChange}
+                                    placeholder=""
+                                    required
+                                />
+                            </div>
+                        </div>
+
+                        <div className="form-section">
+                            <h3>Learning outcomes</h3>
+                            {learningOutcomes.map(lo => (
+                                <div key={lo.code} className="outcome-item">
+                                    <label className="outcome-label">
+                                        <strong>LO{lo.code}:</strong> {lo.description}
+                                    </label>
+                                    <input
+                                        type="checkbox"
+                                        checked={formData.selectedOutcomes.includes(lo.code)}
+                                        onChange={() => handleOutcomeChange(lo.code)}
+                                        className="outcome-checkbox"
+                                        required
+                                    />
+                                </div>
+                            ))}
+                        </div>
+
+                        <div className="modal-buttons">
+                            <button className="btn-done" onClick={handleEditAssessment}>
+                                Update
+                            </button>
+                            <button className="btn-cancel" onClick={closeEditModal}>
                                 Cancel
                             </button>
                         </div>
