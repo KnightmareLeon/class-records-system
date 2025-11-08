@@ -6,35 +6,60 @@ def get_all_assessments(section_code=None, academic_year=None, semester=None, su
         db = get_connection()
         cursor = db.cursor(cursor_factory=RealDictCursor)
         
-        # First, get all unique learning outcomes for this section/subject
         lo_query = """
-            SELECT DISTINCT lo.code
-            FROM learning_outcome lo
+            SELECT code, description
+            FROM learning_outcome
             WHERE 1=1
         """
         lo_params = []
         
         if section_code:
-            lo_query += " AND lo.section_code = %s"
+            lo_query += " AND section_code = %s"
             lo_params.append(section_code)
         
         if academic_year:
-            lo_query += " AND lo.academic_year = %s"
+            lo_query += " AND academic_year = %s"
             lo_params.append(academic_year)
         
         if semester:
-            lo_query += " AND lo.semester = %s"
+            lo_query += " AND semester = %s"
             lo_params.append(semester)
         
         if subject_code:
-            lo_query += " AND lo.subject_code = %s"
+            lo_query += " AND subject_code = %s"
             lo_params.append(subject_code)
         
-        lo_query += " ORDER BY lo.code"
+        lo_query += " ORDER BY code"
         cursor.execute(lo_query, lo_params)
-        learning_outcomes = [row['code'] for row in cursor.fetchall()]
+        learning_outcomes = cursor.fetchall()
         
-        # Now get assessments with their linked learning outcomes
+        ag_query = """
+            SELECT DISTINCT group_title, weight
+            FROM assessment_group
+            WHERE 1=1
+        """
+        ag_params = []
+
+        if section_code:
+            ag_query += " AND section_code = %s"
+            ag_params.append(section_code)
+
+        if academic_year:
+            ag_query += " AND academic_year = %s"
+            ag_params.append(academic_year)
+
+        if semester:
+            ag_query += " AND semester = %s"
+            ag_params.append(semester)
+
+        if subject_code:
+            ag_query += " AND subject_code = %s"
+            ag_params.append(subject_code)
+
+        ag_query += " ORDER BY group_title"
+        cursor.execute(ag_query, ag_params)
+        assessment_groups = cursor.fetchall()
+        
         query = """
             SELECT 
                 a.*,
@@ -74,7 +99,8 @@ def get_all_assessments(section_code=None, academic_year=None, semester=None, su
         
         return {
             'assessments': assessments,
-            'learning_outcomes': learning_outcomes
+            'learning_outcomes': learning_outcomes,
+            'assessment_groups': assessment_groups
         }
     except Exception as e:
         print(f"Error: {e}")
@@ -105,6 +131,59 @@ def delete_assessment_by_id(title, section_code, academic_year, semester, subjec
         return deleted_rows > 0
     except Exception as e:
         print(f"Error deleting assessment: {e}")
+        db.rollback()
+        raise
+    finally:
+        cursor.close()
+        release_connection(db)
+
+def add_new_assessment(title, description, max_score, type_val, group_title, 
+                       section_code, academic_year, semester, subject_code):
+    try:
+        db = get_connection()
+        cursor = db.cursor()
+        
+        query = """
+            INSERT INTO assessment 
+            (title, description, max_score, type, group_title, section_code, 
+             academic_year, semester, subject_code, date_taken, benchmark)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, CURRENT_DATE, 0)
+        """
+        
+        cursor.execute(query, (title, description, max_score, type_val, group_title, 
+                              section_code, academic_year, semester, subject_code))
+        db.commit()
+        
+        return True
+    except Exception as e:
+        print(f"Error adding assessment: {e}")
+        db.rollback()
+        raise
+    finally:
+        cursor.close()
+        release_connection(db)
+
+
+def add_assessment_learning_outcomes(title, section_code, academic_year, 
+                                     semester, subject_code, learning_outcome_codes):
+    try:
+        db = get_connection()
+        cursor = db.cursor()
+        
+        for outcome_code in learning_outcome_codes:
+            query = """
+                INSERT INTO assessment_learning_outcome 
+                (title, section_code, academic_year, semester, subject_code, learning_outcome_code)
+                VALUES (%s, %s, %s, %s, %s, %s)
+            """
+            
+            cursor.execute(query, (title, section_code, academic_year, semester, 
+                                  subject_code, outcome_code))
+        
+        db.commit()
+        return True
+    except Exception as e:
+        print(f"Error adding assessment learning outcomes: {e}")
         db.rollback()
         raise
     finally:

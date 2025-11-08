@@ -21,8 +21,32 @@ def assessment():
         return jsonify({'message': str(e)}), 500
 
 @asmt_bp.route("/add-assessment", methods=['POST'])
-def add_assessment():
-    pass
+def add_assessment_route():
+    try:
+        data = request.get_json()
+        title = data.get('title')
+        description = data.get('description')
+        max_score = data.get('max_score')
+        assessment_type = data.get('type')
+        group_title = data.get('group_title')
+        section_code = data.get('section_code')
+        academic_year = data.get('academic_year')
+        semester = data.get('semester')
+        subject_code = data.get('subject_code')
+        selected_outcomes = data.get('selectedOutcomes', [])
+        
+        result = add_new_assessment(title, description, max_score, assessment_type, 
+                                   group_title, section_code, academic_year, 
+                                   semester, subject_code)
+        
+        if result and selected_outcomes:
+            add_assessment_learning_outcomes(title, section_code, academic_year, 
+                                            semester, subject_code, selected_outcomes)
+        
+        return jsonify({'message': 'Assessment added successfully'}), 200
+    except Exception as e:
+        print(f"Error in add assessment route: {e}")
+        return jsonify({'message': str(e)}), 500
 
 @asmt_bp.route("/edit-assessment", methods=['POST'])
 def edit_assessment():

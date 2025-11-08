@@ -158,7 +158,7 @@
   }
 }
 
-/* Delete Confirmation Modal */
+/* Modal Styling */
 .modal-overlay {
     position: fixed;
     top: 0;
@@ -179,7 +179,6 @@
     max-width: 500px;
     width: 90%;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    border: 1px solid gray;
     position: relative;
 }
 
@@ -218,7 +217,7 @@
     padding: 12px 36px;
     border: none;
     border-radius: 24px;
-    background-color: #8b3a3a;
+    background-color: #a51d22;
     color: white;
     font-size: 16px;
     font-weight: 600;
@@ -227,14 +226,14 @@
 }
 
 .btn-delete:hover {
-    background-color: #6b2a2a;
+    background-color: #8B0E13;
 }
 
 .btn-cancel {
     padding: 12px 36px;
     border: none;
     border-radius: 24px;
-    background-color: #f5a623;
+    background-color: #fbac45;
     color: white;
     font-size: 16px;
     font-weight: 600;
@@ -243,7 +242,7 @@
 }
 
 .btn-cancel:hover {
-    background-color: #e68900;
+    background-color: #CA7C16;
 }
 
 /* Add Assessment Modal */
@@ -251,8 +250,10 @@
     max-width: 600px;
 }
 
-.form-section {
+.modal-add .form-section {
     margin-bottom: 24px;
+    padding: 0;
+    border: none;
 }
 
 .form-section h3 {
@@ -260,13 +261,14 @@
     font-size: 16px;
     font-weight: 600;
     color: #333;
+    border: none;
 }
 
-.form-group {
+.modal-add .form-group {
     margin-bottom: 16px;
 }
 
-.form-group label {
+.modal-add .form-group label {
     display: block;
     margin-bottom: 8px;
     font-size: 14px;
@@ -274,32 +276,38 @@
     color: #333;
 }
 
-.form-group input {
+.modal-add .form-group input {
     width: 100%;
     padding: 10px 12px;
     border: 1px solid #ddd;
     border-radius: 8px;
     font-size: 14px;
     font-family: inherit;
+    box-sizing: border-box;
 }
 
-.form-group input:focus {
+.modal-add .form-group input:focus {
     outline: none;
-    border-color: #7c5cdb;
+    border-color: black;
     box-shadow: 0 0 0 2px rgba(124, 92, 219, 0.1);
 }
 
-.form-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+.modal-add .form-row {
+    display: flex;
     gap: 16px;
+    justify-content: space-between;
+}
+
+.modal-add .form-row .form-group {
+    flex: 1;
+    max-width: 48%;
 }
 
 .btn-done {
     padding: 12px 36px;
     border: none;
     border-radius: 24px;
-    background-color: #f5a623;
+    background-color: #fbac45;
     color: white;
     font-size: 16px;
     font-weight: 600;
@@ -308,5 +316,63 @@
 }
 
 .btn-done:hover {
-    background-color: #e68900;
+    background-color: #CA7C16;
+}
+
+.modal-add .btn-cancel {
+    padding: 12px 36px;
+    border: none;
+    border-radius: 24px;
+    background-color: #a51d22;
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.modal-add .btn-cancel:hover {
+    background-color: #8B0E13;
+}
+
+.modal-add .form-group select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    box-sizing: border-box;
+    background-color: white;
+    cursor: pointer;
+}
+
+.modal-add .form-group select:focus {
+    outline: none;
+    border-color: black;
+    box-shadow: 0 0 0 2px rgba(124, 92, 219, 0.1);
+}
+
+/* Learning Outcomes Styling */
+.outcome-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.outcome-label {
+    flex: 1;
+    font-size: 14px;
+    color: #333;
+    margin: 0;
+    border: none;
+}
+
+.outcome-checkbox {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    accent-color: #8b3a3a;
 }

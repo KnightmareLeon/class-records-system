@@ -4,19 +4,23 @@ import './AssessmentsTab.css';
 import TrashIcon from "../../../assets/TrashIcon.svg";
 import EditIcon from "../../../assets/EditIcon.svg";
 
-export default function AssessmentsTab({academic_year, semester, section_code, subject_code}) {
+export default function AssessmentsTab({ academic_year, semester, section_code, subject_code }) {
     const [assessments, setAssessments] = useState([]);
     const [learningOutcomes, setLearningOutcomes] = useState([]);
+    const [assessmentGroups, setAssessmentGroups] = useState([]);
     const [searchTerm, setSearchTerm] = useState('');
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [assessmentToDelete, setAssessmentToDelete] = useState(null);
     const [showAddModal, setShowAddModal] = useState(false);
     const [formData, setFormData] = useState({
         title: '',
-        description: '',
+        date_held: '',
         max_score: '',
+        benchmark: '',
         type: '',
-        group_title: ''
+        group_title: '',
+        description: '',
+        selectedOutcomes: []
     });
 
     // Helper function to extract semester number
@@ -44,7 +48,7 @@ export default function AssessmentsTab({academic_year, semester, section_code, s
                 semester: semesterNumber,
                 subject_code: subject_code
             });
-            
+
             console.log('Fetching with params:', { section_code, academic_year, semester: semesterNumber, subject_code });
 
             const response = await fetch(`http://127.0.0.1:5000/assessments?${params}`);
@@ -57,6 +61,7 @@ export default function AssessmentsTab({academic_year, semester, section_code, s
             console.log('Fetched data:', data);
             setAssessments(data.assessments);
             setLearningOutcomes(data.learning_outcomes);
+            setAssessmentGroups(data.assessment_groups || []);
         } catch (error) {
             console.error('Error fetching assessments:', error);
         }
@@ -71,10 +76,13 @@ export default function AssessmentsTab({academic_year, semester, section_code, s
         setShowAddModal(false);
         setFormData({
             title: '',
-            description: '',
+            date_held: '',
             max_score: '',
+            benchmark: '',
             type: '',
-            group_title: ''
+            group_title: '',
+            description: '',
+            selectedOutcomes: []
         });
     };
 
@@ -86,8 +94,17 @@ export default function AssessmentsTab({academic_year, semester, section_code, s
         }));
     };
 
+    const handleOutcomeChange = (outcomeCode) => {
+        setFormData(prev => ({
+            ...prev,
+            selectedOutcomes: prev.selectedOutcomes.includes(outcomeCode)
+                ? prev.selectedOutcomes.filter(oc => oc !== outcomeCode)
+                : [...prev.selectedOutcomes, outcomeCode]
+        }));
+    };
+
     const handleAddAssessment = async () => {
-        if (!formData.title || !formData.description || !formData.max_score || !formData.type || !formData.group_title) {
+        if (!formData.title || !formData.date_held || !formData.max_score || !formData.benchmark || !formData.type || !formData.group_title || !formData.description) {
             alert('Please fill in all fields');
             return;
         }
@@ -102,14 +119,17 @@ export default function AssessmentsTab({academic_year, semester, section_code, s
                 },
                 body: JSON.stringify({
                     title: formData.title,
+                    date_held: formData.date_held,
                     description: formData.description,
                     max_score: parseInt(formData.max_score),
+                    benchmark: parseInt(formData.benchmark),
                     type: formData.type,
                     group_title: formData.group_title,
                     section_code: section_code,
                     academic_year: academic_year,
                     semester: semesterNumber,
-                    subject_code: subject_code
+                    subject_code: subject_code,
+                    selectedOutcomes: formData.selectedOutcomes
                 })
             });
 
@@ -162,9 +182,9 @@ export default function AssessmentsTab({academic_year, semester, section_code, s
             const data = await response.json();
 
             if (response.ok) {
-                setAssessments(assessments.filter(a => 
-                    !(a.title === assessmentToDelete.title && 
-                        a.section_code === assessmentToDelete.section_code && 
+                setAssessments(assessments.filter(a =>
+                    !(a.title === assessmentToDelete.title &&
+                        a.section_code === assessmentToDelete.section_code &&
                         a.academic_year === assessmentToDelete.academic_year &&
                         a.semester === assessmentToDelete.semester &&
                         a.subject_code === assessmentToDelete.subject_code)
@@ -208,12 +228,12 @@ export default function AssessmentsTab({academic_year, semester, section_code, s
                             <th>TITLE</th>
                             <th>ASSESSMENT TYPE</th>
                             <th>DESCRIPTION</th>
-                            <th>GROUP TITLE</th>
+                            <th>ASSESSMENT GROUP</th>
                             <th>MAX SCORE</th>
-                            {learningOutcomes.map(lo => (
-                                <th key={lo}>LO{lo}</th>
-                            ))}
                             <th>DATE HELD</th>
+                            {learningOutcomes.map(lo => (
+                                <th key={lo.code}>LO{lo.code}</th>
+                            ))}
                             <th>ACTIONS</th>
                         </tr>
                     </thead>
@@ -229,16 +249,16 @@ export default function AssessmentsTab({academic_year, semester, section_code, s
                                     <td>{assessment.description}</td>
                                     <td>{assessment.group_title}</td>
                                     <td>{assessment.max_score}</td>
+                                    <td>{new Date(assessment.date_taken).toLocaleDateString()}</td>
                                     {learningOutcomes.map(lo => (
-                                        <td key={lo} className="checkbox-cell">
+                                        <td key={lo.code} className="checkbox-cell">
                                             <input
                                                 type="checkbox"
-                                                checked={(assessment.linked_outcomes || []).includes(lo)}
+                                                checked={(assessment.linked_outcomes || []).includes(lo.code)}
                                                 disabled
                                             />
                                         </td>
                                     ))}
-                                    <td>{new Date(assessment.date_taken).toLocaleDateString()}</td>
                                     <td className="actions-cell">
                                         <button
                                             className="action-btn edit-btn"
@@ -301,38 +321,50 @@ export default function AssessmentsTab({academic_year, semester, section_code, s
                     <div className="modal-content modal-add">
                         <button className="modal-close" onClick={closeAddModal}>✕</button>
                         <h2>Add an assessment</h2>
-                        
+
                         <div className="form-section">
                             <h3>Assessment details</h3>
-                            
-                            <div className="form-group">
-                                <label>Title</label>
-                                <input
-                                    type="text"
-                                    name="title"
-                                    value={formData.title}
-                                    onChange={handleFormChange}
-                                    placeholder=""
-                                />
-                            </div>
 
                             <div className="form-row">
                                 <div className="form-group">
-                                    <label>Description</label>
+                                    <label>Title</label>
                                     <input
                                         type="text"
-                                        name="description"
-                                        value={formData.description}
+                                        name="title"
+                                        value={formData.title}
                                         onChange={handleFormChange}
                                         placeholder=""
                                     />
                                 </div>
                                 <div className="form-group">
-                                    <label>Max score</label>
+                                    <label>Date Held</label>
+                                    <input
+                                        type="date"
+                                        name="date_held"
+                                        value={formData.date_held}
+                                        onChange={handleFormChange}
+                                        placeholder=""
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="form-row">
+                                <div className="form-group">
+                                    <label>Max Score</label>
                                     <input
                                         type="number"
                                         name="max_score"
                                         value={formData.max_score}
+                                        onChange={handleFormChange}
+                                        placeholder=""
+                                    />
+                                </div>
+                                <div className="form-group">
+                                    <label>Benchmark</label>
+                                    <input
+                                        type="number"
+                                        name="benchmark"
+                                        value={formData.benchmark}
                                         onChange={handleFormChange}
                                         placeholder=""
                                     />
@@ -352,15 +384,48 @@ export default function AssessmentsTab({academic_year, semester, section_code, s
                                 </div>
                                 <div className="form-group">
                                     <label>Assessment Group</label>
-                                    <input
-                                        type="text"
+                                    <select
                                         name="group_title"
                                         value={formData.group_title}
                                         onChange={handleFormChange}
-                                        placeholder=""
-                                    />
+                                        className="form-select">
+                                        <option value="">Select a group</option>
+                                        {assessmentGroups.map(group => (
+                                            <option key={group.group_title} value={group.group_title}>
+                                                {group.group_title} ({group.weight}%)
+                                            </option>
+                                        ))}
+                                    </select>
                                 </div>
                             </div>
+
+                            <div className="form-group">
+                                <label>Description</label>
+                                <input
+                                    type="text"
+                                    name="description"
+                                    value={formData.description}
+                                    onChange={handleFormChange}
+                                    placeholder=""
+                                />
+                            </div>
+                        </div>
+
+                        <div className="form-section">
+                            <h3>Learning outcomes</h3>
+                            {learningOutcomes.map(lo => (
+                                <div key={lo.code} className="outcome-item">
+                                    <label className="outcome-label">
+                                        <strong>LO{lo.code}:</strong> {lo.description}
+                                    </label>
+                                    <input
+                                        type="checkbox"
+                                        checked={formData.selectedOutcomes.includes(lo.code)}
+                                        onChange={() => handleOutcomeChange(lo.code)}
+                                        className="outcome-checkbox"
+                                    />
+                                </div>
+                            ))}
                         </div>
 
                         <div className="modal-buttons">
