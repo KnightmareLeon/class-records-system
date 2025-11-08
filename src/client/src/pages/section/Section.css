@@ -1,0 +1,16 @@
+.react-tabs__tab-list {
+  border-bottom: none !important;
+  padding: 10px 15px;
+}
+
+.react-tabs__tab {
+  border: none !important;
+  bottom: 0 !important;
+  color: #777986;
+}
+
+.react-tabs__tab--selected {
+  border-bottom: 3px solid #8B0E13 !important;
+  color: #8B0E13;
+  z-index: 2;
+}

@@ -30,7 +30,7 @@ export default function Sidebar({ isOpen }) {
           </NavLink>
         </li>
         <li>
-          <NavLink to="/add-subject" className={({ isActive }) => (isActive ? "active" : "")}>
+          <NavLink to="/section/add/new-ay/new-sem/new-sec-code/new-sub-code" className={({ isActive }) => (isActive ? "active" : "")}>
             <img src={AddSubjectIcon} alt="add subject" />
             <span>Add Subject</span>
           </NavLink>

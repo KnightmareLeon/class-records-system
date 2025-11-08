@@ -10,7 +10,7 @@ function AddSubject({ variant = 'card' }) {
   const navigate = useNavigate();
 
   const handleClick = () => {
-    navigate('/add-subject');
+    navigate('/section/add/new-ay/new-sem/new-sec-code/new-sub-code');
   }
   
   if (isCard) {

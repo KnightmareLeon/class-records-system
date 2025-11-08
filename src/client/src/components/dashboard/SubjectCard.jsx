@@ -43,7 +43,7 @@ function SubjectCard({ subject, index, isMenuOpen, onMenuToggle }) {
   // NOTE: Please add menu routes for DUPLICATE and DELETE operations
   const handleMenuAction = (action) => {
     if (action === 'Edit') {
-      navigate('/edit-subject');
+      navigate(`/section/edit/${subject.academic_year}/${subject.semester}/${encodeURIComponent(subject.section_code)}/${encodeURIComponent(subject.subject_code)}`);
     } else if (action === 'Duplicate') {
       alert('Duplicating subject');
     } else if (action === 'Delete') {
@@ -55,7 +55,7 @@ function SubjectCard({ subject, index, isMenuOpen, onMenuToggle }) {
   // Route for going to subject/class record page.
   // NOTE: Please modify this to include the subject primary key from db
   const handleCardClick = () => {
-    navigate('/subject');
+    navigate(`/section/${subject.academic_year}/${subject.semester}/${encodeURIComponent(subject.section_code)}/${encodeURIComponent(subject.subject_code)}`);
   };
 
   return (
