@@ -8,11 +8,12 @@ def assessment():
         section_code = request.args.get('section_code')
         academic_year = request.args.get('academic_year')
         semester = request.args.get('semester')
+        subject_code = request.args.get('subject_code')
         
         if semester:
             semester = int(semester)
         
-        assessments = get_all_assessments(section_code, academic_year, semester)
+        assessments = get_all_assessments(section_code, academic_year, semester, subject_code)
         print(f"Assessments found: {len(assessments)}")
         
         return jsonify(assessments), 200

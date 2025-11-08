@@ -1,7 +1,7 @@
 from ..database import get_connection, release_connection
 from psycopg2.extras import RealDictCursor
 
-def get_all_assessments(section_code=None, academic_year=None, semester=None):
+def get_all_assessments(section_code=None, academic_year=None, semester=None, subject_code=None):
     try:
         db = get_connection()
         cursor = db.cursor(cursor_factory=RealDictCursor)
@@ -25,6 +25,10 @@ def get_all_assessments(section_code=None, academic_year=None, semester=None):
         if semester:
             query += " AND semester = %s"
             params.append(semester)
+        
+        if subject_code:
+            query += " AND subject_code = %s"
+            params.append(subject_code)
         
         query += " ORDER BY date_taken DESC"
         
