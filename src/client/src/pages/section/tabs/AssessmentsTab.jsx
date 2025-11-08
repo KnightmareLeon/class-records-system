@@ -259,20 +259,15 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                                             />
                                         </td>
                                     ))}
-                                    <td className="actions-cell">
-                                        <button
-                                            className="action-btn edit-btn"
-                                            title="Edit"
-                                        >
-                                            <img src={EditIcon} alt="Edit" />
-                                        </button>
-                                        <button
-                                            className="action-btn delete-btn"
-                                            title="Delete"
-                                            onClick={() => openDeleteModal(assessment)}
-                                        >
-                                            <img src={TrashIcon} alt="Delete" />
-                                        </button>
+                                    <td>
+                                        <div className="actions-cell">
+                                            <button className="action-btn edit-btn" title="Edit">
+                                                <img src={EditIcon} alt="Edit" />
+                                            </button>
+                                            <button className="action-btn delete-btn" title="Delete" onClick={() => openDeleteModal(assessment)}>
+                                                <img src={TrashIcon} alt="Delete" />
+                                            </button>
+                                        </div>
                                     </td>
                                 </tr>
                             ))
