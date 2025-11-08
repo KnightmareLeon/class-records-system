@@ -1,0 +1,17 @@
+.students-table{
+  border-collapse: collapse;
+  width: 1200px;
+}
+
+.students-table th{
+  border: 2px solid black;
+  background-color: #A51D22;
+  color: white;
+  text-align: center;
+  padding: 10px;
+}
+
+.students-table td{
+  border: 2px solid black;
+  padding: 10px;
+}
