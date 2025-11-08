@@ -1,0 +1,11 @@
+.add-student-button,
+.import-button{
+  background-color: #A51D22;
+  color: white;
+  font-size: 16px;
+  text-align: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 90px;
+  border: 1px solid white;
+}
