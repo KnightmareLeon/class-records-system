@@ -1,10 +1,16 @@
+import React, { useState } from "react";
 import StudentSearchBar from "../../../components/student/studentSearchBar";
 import StudentsTable from "../../../components/student/studentTable";
 import { AddStudentButton } from "../../../components/student/studentButtons";
 import { ImportCsv } from "../../../components/student/studentButtons";
+import EnrollStudentModal from "../../../components/student/enrollStudentModal";
 import './StudentsTab.css'
 
 export default function StudentsTab({academic_year, semester, section_code, subject_code}) {
+
+    const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+    const [students, setStudents] = useState([]);
+
     return (
         <div className="student-tab">
             <div className="search-container">
@@ -12,13 +18,25 @@ export default function StudentsTab({academic_year, semester, section_code, subj
             <StudentSearchBar />
             </div>
             <div className="student-table">
-                <StudentsTable />
+                <StudentsTable students={students} />
             </div>
             <div className="button-row">
                 <ImportCsv />
-                <AddStudentButton />
+                <AddStudentButton onClick={() => setIsAddModalOpen(true)}/>
             </div>
+
+            
+            {isAddModalOpen && (
+            <EnrollStudentModal
+                onClose={() => setIsAddModalOpen(false)}
+                onSave={(newStudent) => {
+                setStudents(prev => [...prev, newStudent]); // add to student list
+                }}
+            />
+            )}
+
         </div>
+
     );
 }
 
