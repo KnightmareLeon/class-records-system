@@ -39,6 +39,14 @@ def add_students():
     enroll_student(student_id, sec_code, sub_code, a_year, sem)
     student_data = get_student_by_id(student_id)
     return jsonify(student_data)
+  except InvalidStudentIDError as e:
+    return jsonify({"success": False, "error": str(e)})
+  except ForeignKeyViolation:
+    return jsonify({"success": False, "error": f"Student {student_id} does not exist in students table."})
+  except UniqueViolation:
+    return jsonify({"success": False, "error": f"Student {student_id} is already enrolled."})
+  except NotNullViolation:
+    return jsonify({"success": False, "error": f"Field must be filled."})
   except Exception as e: 
     return jsonify({"success": False, "error": str(e)})
 
@@ -78,5 +86,13 @@ def api_edit_student():
   try:
     edit_student((student_id, first_name, last_name, year_level, program_code, email, original_id))
     return jsonify({"success": True})
+  except InvalidStudentIDError as e:
+    return jsonify({"success": False, "error": str(e)})
+  except ForeignKeyViolation:
+    return jsonify({"success": False, "error": f"Student {student_id} does not exist in students table."})
+  except UniqueViolation:
+    return jsonify({"success": False, "error": f"Student ID and Email must be unique."})
+  except NotNullViolation:
+    return jsonify({"success": False, "error": f"Field must be filled."})
   except Exception as e:
     return jsonify({"success": False, "error": str(e)})
