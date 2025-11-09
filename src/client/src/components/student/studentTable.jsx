@@ -5,7 +5,7 @@ import EditIcon from '../../assets/ediIcon.svg'
 import UnenrollStudentModal from "./unenrollStudentModal";
 import EditStudentModal from "./editStudentModal";
 
-const StudentsTable = ({ students }) => {  
+const StudentsTable = ({ students, setStudents, sec_code, sub_code, a_year, sem }) => {  
   const [isDelModalOpen, setIsDelModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState(null);
@@ -25,12 +25,6 @@ const StudentsTable = ({ students }) => {
     //TODO: call api to edit student
     setIsEditModalOpen(false);
   }
-
-  const handleUnenroll = () => {
-    console.log("Unenrolling student:", selectedStudent);
-    // TODO: call API here to unenroll the student.
-    setIsDelModalOpen(false);
-  };
 
   return (
     <>
@@ -72,13 +66,22 @@ const StudentsTable = ({ students }) => {
         </tbody>
       </table>
 
-      {isDelModalOpen && (
+      {isDelModalOpen && selectedStudent && (
         <UnenrollStudentModal
+          student={selectedStudent}
+          sec_code={sec_code}
+          sub_code={sub_code}
+          a_year={a_year}
+          sem={sem}
           onClose={() => setIsDelModalOpen(false)}
-          onSave={handleUnenroll}
+          onSuccess={() => {
+            // remove the unenrolled student from local list
+            setStudents(prev => prev.filter(s => s.student_id !== selectedStudent.student_id));
+            setIsDelModalOpen(false);
+          }}
         />
-      )} 
-
+      )}
+      
       {isEditModalOpen && (
         <EditStudentModal
           onClose={() => setIsEditModalOpen(false)}
