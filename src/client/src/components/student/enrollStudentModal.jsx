@@ -2,13 +2,30 @@ import React, { useState } from "react";
 import './enrollStudentModal.css'
 import XIcon from "../../assets/x-symbol.svg"
 
-export default function EnrollStudentModal({ onClose, onSave}){
+export default function EnrollStudentModal({ onClose, onSave, sec_code, sub_code, a_year, sem}){
   const [student, setStudent] = useState("")
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    onSave(student);
-    onClose();
+
+    try {
+      const response = await fetch(`/api/add/student?sec_code=${sec_code}&sub_code=${sub_code}&a_year=${a_year}&sem=${sem}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ student_id: student }),
+      });
+
+      const data = await response.json();
+      console.log("Added student:", data);
+
+      onSave(data);  
+
+      onClose();
+    } catch (error) {
+      console.error("Error adding student:", error);
+    }
   };
 
   return(
