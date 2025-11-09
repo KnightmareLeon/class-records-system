@@ -18,11 +18,12 @@ export default function EnrollStudentModal({ onClose, onSave, sec_code, sub_code
       });
 
       const data = await response.json();
-      console.log("Added student:", data);
-
-      onSave(data);  
-
-      onClose();
+      if (data.success === false) {
+        alert(data.error); 
+      } else {
+        onSave(data);
+        onClose();
+      }
     } catch (error) {
       console.error("Error adding student:", error);
     }
