@@ -9,6 +9,7 @@ const StudentsTable = ({ students, setStudents, sec_code, sub_code, a_year, sem 
   const [isDelModalOpen, setIsDelModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState(null);
+  const [originalId, setOriginalId] = useState(null)
 
   const handleDeleteClick = (student) => {
     setSelectedStudent(student);
@@ -18,13 +19,34 @@ const StudentsTable = ({ students, setStudents, sec_code, sub_code, a_year, sem 
   const handleEditClick = (student) => {
     setSelectedStudent(student);
     setIsEditModalOpen(true);
+    setOriginalId(student.student_id);
   };
 
-  const handleEdit = () => {
-    console.log("Editing student:", selectedStudent);
-    //TODO: call api to edit student
-    setIsEditModalOpen(false);
-  }
+  const handleEdit = async (updatedStudent) => {
+    try {
+      const res = await fetch("/api/edit/student", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...updatedStudent, originalId: selectedStudent.student_id }),
+      });
+
+      const data = await res.json();
+
+      if (data.success) {
+        setStudents(prev =>
+          prev.map(s =>
+            s.student_id === selectedStudent.student_id ? updatedStudent : s
+          )
+        );
+        setIsEditModalOpen(false);
+      } else {
+        console.error("Edit failed:", data.error);
+      }
+    } catch (err) {
+      console.error("Error editing student:", err);
+    }
+  };
+
 
   return (
     <>
@@ -81,11 +103,12 @@ const StudentsTable = ({ students, setStudents, sec_code, sub_code, a_year, sem 
           }}
         />
       )}
-      
+
       {isEditModalOpen && (
         <EditStudentModal
           onClose={() => setIsEditModalOpen(false)}
           onSave={handleEdit}
+          student={selectedStudent}
         />
       )} 
     </>
