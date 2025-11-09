@@ -3,15 +3,28 @@ import './studentTable.css';
 import DelIcon from '../../assets/delIcon.svg'
 import EditIcon from '../../assets/ediIcon.svg'
 import UnenrollStudentModal from "./unenrollStudentModal";
+import EditStudentModal from "./editStudentModal";
 
 const StudentsTable = ({ students }) => {  
   const [isDelModalOpen, setIsDelModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState(null);
 
   const handleDeleteClick = (student) => {
     setSelectedStudent(student);
     setIsDelModalOpen(true);
   };
+
+  const handleEditClick = (student) => {
+    setSelectedStudent(student);
+    setIsEditModalOpen(true);
+  };
+
+  const handleEdit = () => {
+    console.log("Editing student:", selectedStudent);
+    //TODO: call api to edit student
+    setIsEditModalOpen(false);
+  }
 
   const handleUnenroll = () => {
     console.log("Unenrolling student:", selectedStudent);
@@ -43,7 +56,7 @@ const StudentsTable = ({ students }) => {
                 <td>{student.year_level}</td>
                 <td>{student.email}</td>
                 <td>
-                  <button><img src={EditIcon} alt="Edit" /></button>
+                  <button onClick={() => handleEditClick(student)}><img src={EditIcon} alt="Edit" /></button>
                   <button onClick={() => handleDeleteClick(student)}><img src={DelIcon} alt="Delete" /></button>
                 </td>
               </tr>
@@ -63,6 +76,13 @@ const StudentsTable = ({ students }) => {
         <UnenrollStudentModal
           onClose={() => setIsDelModalOpen(false)}
           onSave={handleUnenroll}
+        />
+      )} 
+
+      {isEditModalOpen && (
+        <EditStudentModal
+          onClose={() => setIsEditModalOpen(false)}
+          onSave={handleEdit}
         />
       )} 
     </>
