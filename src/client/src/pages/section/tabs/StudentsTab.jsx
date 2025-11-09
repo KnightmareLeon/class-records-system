@@ -33,7 +33,14 @@ export default function StudentsTab({academic_year, semester, section_code, subj
             <StudentSearchBar />
             </div>
             <div className="student-table">
-                <StudentsTable students={students} />
+                <StudentsTable
+                    students={students}
+                    sec_code={section_code}
+                    sub_code={subject_code}
+                    a_year={academic_year}
+                    sem={semester}
+                    setStudents={setStudents}
+                />
             </div>
             <div className="button-row">
                 <ImportCsv />
