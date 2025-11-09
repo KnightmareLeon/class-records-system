@@ -35,6 +35,32 @@ def add_students():
   if sem in semester_map:
     sem = semester_map[sem]
 
-  enroll_student(student_id, sec_code, sub_code, a_year, sem)
-  student_data = get_student_by_id(student_id)
-  return jsonify(student_data)
+  try:
+    enroll_student(student_id, sec_code, sub_code, a_year, sem)
+    student_data = get_student_by_id(student_id)
+    return jsonify(student_data)
+  except Exception as e: 
+    return jsonify({"success": False, "error": str(e)})
+
+@std_bp.route("/api/unenroll", methods=["POST"])
+def api_unenroll_student():
+    data = request.get_json()
+    semester_map = {
+      "1st Semester": 1,
+      "2nd Semester": 2,
+      "Summer": 3
+    }
+    student_id = data.get("student_id")
+    sec_code = data.get("section_code")
+    sub_code = data.get("subject_code")
+    a_year = data.get("academic_year")
+    sem = data.get("semester")
+    if sem in semester_map:
+      sem = semester_map[sem]
+
+    try:
+      unenroll_student(student_id, sec_code, sub_code, a_year, sem)
+      return jsonify({"success": True})
+    except Exception as e:
+      return jsonify({"success": False, "error": str(e)})
+  
