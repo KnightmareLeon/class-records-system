@@ -63,4 +63,20 @@ def api_unenroll_student():
       return jsonify({"success": True})
     except Exception as e:
       return jsonify({"success": False, "error": str(e)})
-  
+
+@std_bp.route("/api/edit/student", methods=["POST"])
+def api_edit_student():
+  data = request.get_json()
+  student_id = data.get("student_id")
+  first_name = data.get("first_name")
+  last_name = data.get("last_name")
+  program_code = data.get("program_code")
+  year_level = data.get("year_level")
+  email = data.get("email")
+  original_id = data.get("originalId")
+
+  try:
+    edit_student((student_id, first_name, last_name, year_level, program_code, email, original_id))
+    return jsonify({"success": True})
+  except Exception as e:
+    return jsonify({"success": False, "error": str(e)})
