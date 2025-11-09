@@ -27,8 +27,15 @@ def unenroll_student(student_id, sec_code, subject_code, a_year, sem):
   try:
     db = get_connection()
     cursor = db.cursor()
-    query = """DELETE FROM enrolls WHERE student_id = %s"""
-    cursor.execute(query, (student_id,))
+    query = """
+            DELETE FROM enrolls 
+            WHERE student_id = %s AND
+            section_code = %s AND
+            subject_code = %s AND
+            academic_year = %s AND
+            semester = %s
+            """
+    cursor.execute(query, (student_id, sec_code, subject_code, a_year, sem))
     db.commit()
   except Exception as e:
     print(f"Error: {e}")
