@@ -2,14 +2,30 @@ import React, { useState } from "react";
 import './editStudentModal.css'
 import XIcon from "../../assets/x-symbol.svg"
 
-export default function EditStudentModal({ onClose, onSave}){
-  const [student, setStudent] = useState("")
+export default function EditStudentModal({ onClose, onSave , student}){
+
+  const [formData, setFormData] = useState({
+    student_id: student.student_id,
+    first_name: student.first_name,
+    last_name: student.last_name,
+    program_code: student.program_code,
+    year_level: student.year_level,
+    email: student.email
+  });
+
+  const handleChange = (e) => {
+    setFormData(prev => ({
+      ...prev,
+      [e.target.name]: e.target.value
+    }));
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSave(student);
+    onSave(formData);
     onClose();
   };
+
 
   return(
     <div className="edit-modal-overlay">
@@ -24,29 +40,54 @@ export default function EditStudentModal({ onClose, onSave}){
             <div className="edit-form-grid">
               <div className="edit-field">
                 <label>Student ID No.</label>
-                <input className="edit-input" type="text" />
+                <input 
+                  className="edit-input" 
+                  name="student_id" 
+                  value={formData.student_id}
+                  onChange={handleChange}
+                   />
               </div>
               <div className="edit-field">
                 <label>First Name</label>
-                <input className="edit-input" type="text" />
+                <input 
+                  className="edit-input" 
+                  name="first_name" 
+                  value={formData.first_name} 
+                  onChange={handleChange} />
               </div>
 
               <div className="edit-field">
                 <label>Last Name</label>
-                <input className="edit-input" type="text" />
+                <input 
+                  className="edit-input" 
+                  name="last_name" 
+                  value={formData.last_name} 
+                  onChange={handleChange} />
               </div>
               <div className="edit-field">
                 <label>Program</label>
-                <input className="edit-input" type="text" />
+                <input 
+                  className="edit-input" 
+                  name="program_code" 
+                  value={formData.program_code} 
+                  onChange={handleChange} />
               </div>
 
               <div className="edit-field">
                 <label>Year Level</label>
-                <input className="edit-input" type="text" />
+                <input 
+                  className="edit-input" 
+                  name="year_level" 
+                  value={formData.year_level} 
+                  onChange={handleChange} />
               </div>
               <div className="edit-field">
                 <label>Email</label>
-                <input className="edit-input" type="text" />
+                <input 
+                  className="edit-input" 
+                  name="email" 
+                  value={formData.email} 
+                  onChange={handleChange} />
               </div>
             </div>
 
