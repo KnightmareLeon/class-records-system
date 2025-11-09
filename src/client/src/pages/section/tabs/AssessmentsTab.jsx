@@ -27,17 +27,19 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
         selectedOutcomes: []
     });
 
-    // Helper function to extract semester number
+    // HELPER FUNCTION TO TURN STRING SEMESTER TO INT
     const getSemesterNumber = (sem) => {
-        if (typeof sem === 'number') return sem;
         if (typeof sem === 'string') {
-            const num = sem.split()[0];
+            const lower = sem.toLowerCase();
+            if (lower.includes('summer')) return 3;
+            
+            const num = sem.split(' ')[0];
             return parseInt(num);
         }
-        return sem;
-    };
+    return sem;
+};
 
-    // Fetch assessments from database
+    // FETCH ASSESSMENT FROM DATABASE
     useEffect(() => {
         fetchAssessments();
     }, [academic_year, semester, section_code, subject_code]);
@@ -53,8 +55,6 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                 subject_code: subject_code
             });
 
-            console.log('Fetching with params:', { section_code, academic_year, semester: semesterNumber, subject_code });
-
             const response = await fetch(`http://127.0.0.1:5000/assessments?${params}`);
 
             if (!response.ok) {
@@ -62,7 +62,6 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
             }
 
             const data = await response.json();
-            console.log('Fetched data:', data);
             setAssessments(data.assessments);
             setLearningOutcomes(data.learning_outcomes);
             setAssessmentGroups(data.assessment_groups || []);
@@ -71,7 +70,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
         }
     };
 
-    // ADD Assessment Modal
+    // ADD ASSESSMENT MODAL
     const openAddModal = () => {
         setShowAddModal(true);
     };
@@ -152,7 +151,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
         }
     };
 
-    // Delete Modal
+    // DELETE ASSESSMENT MODAL
     const openDeleteModal = (assessment) => {
         setAssessmentToDelete(assessment);
         setShowDeleteModal(true);
@@ -204,7 +203,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
         }
     };
 
-    // EDIT Assessment Modal
+    // EDIT ASSESSMENT MODAL
     const openEditModal = (assessment) => {
         setAssessmentToEdit(assessment);
         setFormData({
@@ -283,7 +282,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
 
     return (
         <div className="assessment-container">
-            {/* Search Bar */}
+            {/* SEARCH BAR */}
             <div className="search-bar-container">
                 <label htmlFor="search">Search:</label>
                 <input
@@ -296,7 +295,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                 />
             </div>
 
-            {/* Table */}
+            {/* ASSESSMENT TABLE */}
             <div className="table-wrapper">
                 <table className="assessment-table">
                     <thead>
@@ -360,14 +359,14 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                 </table>
             </div>
 
-            {/* Add Assessment Button */}
+            {/* ADD ASSESSMENT BUTTON */}
             <div className="button-container">
                 <button className="btn-add-assessment" onClick={openAddModal}>
                     Add Assessment
                 </button>
             </div>
 
-            {/* Delete Confirmation Modal */}
+            {/* DELETE ASSESSMENT MODAL */}
             {showDeleteModal && (
                 <div className="modal-overlay">
                     <div className="modal-content">
@@ -388,7 +387,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                 </div>
             )}
 
-            {/* Add Assessment Modal */}
+            {/* ADD ASSESSMENT MODAL */}
             {showAddModal && (
                 <div className="modal-overlay">
                     <div className="modal-content modal-add">
@@ -521,7 +520,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                 </div>
             )}
 
-            {/* Edit Assessment Modal */}
+            {/* EDIT ASSESSMENT MODAL */}
             {showEditModal && (
                 <div className="modal-overlay">
                     <div className="modal-content modal-add">

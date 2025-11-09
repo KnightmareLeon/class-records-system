@@ -1,69 +1,42 @@
 from ..database import get_connection, release_connection
 from psycopg2.extras import RealDictCursor
 
-def get_all_assessments(section_code=None, academic_year=None, semester=None, subject_code=None):
+def get_all_assessments(section_code, academic_year, semester, subject_code):
     try:
         db = get_connection()
         cursor = db.cursor(cursor_factory=RealDictCursor)
         
+        params = [section_code, academic_year, semester, subject_code]
+        
         lo_query = """
             SELECT code, description
             FROM learning_outcome
-            WHERE 1=1
+            WHERE section_code = %s
+              AND academic_year = %s
+              AND semester = %s
+              AND subject_code = %s
+            ORDER BY code
         """
-        lo_params = []
-        
-        if section_code:
-            lo_query += " AND section_code = %s"
-            lo_params.append(section_code)
-        
-        if academic_year:
-            lo_query += " AND academic_year = %s"
-            lo_params.append(academic_year)
-        
-        if semester:
-            lo_query += " AND semester = %s"
-            lo_params.append(semester)
-        
-        if subject_code:
-            lo_query += " AND subject_code = %s"
-            lo_params.append(subject_code)
-        
-        lo_query += " ORDER BY code"
-        cursor.execute(lo_query, lo_params)
+        cursor.execute(lo_query, params)
         learning_outcomes = cursor.fetchall()
         
         ag_query = """
             SELECT DISTINCT group_title, weight
             FROM assessment_group
-            WHERE 1=1
+            WHERE section_code = %s
+              AND academic_year = %s
+              AND semester = %s
+              AND subject_code = %s
+            ORDER BY group_title
         """
-        ag_params = []
-
-        if section_code:
-            ag_query += " AND section_code = %s"
-            ag_params.append(section_code)
-
-        if academic_year:
-            ag_query += " AND academic_year = %s"
-            ag_params.append(academic_year)
-
-        if semester:
-            ag_query += " AND semester = %s"
-            ag_params.append(semester)
-
-        if subject_code:
-            ag_query += " AND subject_code = %s"
-            ag_params.append(subject_code)
-
-        ag_query += " ORDER BY group_title"
-        cursor.execute(ag_query, ag_params)
+        cursor.execute(ag_query, params)
         assessment_groups = cursor.fetchall()
         
         query = """
             SELECT 
                 a.*,
-                ARRAY_AGG(DISTINCT alo.learning_outcome_code) FILTER (WHERE alo.learning_outcome_code IS NOT NULL) as linked_outcomes
+                ARRAY_AGG(DISTINCT alo.learning_outcome_code) 
+                    FILTER (WHERE alo.learning_outcome_code IS NOT NULL) as linked_outcomes
             FROM assessment a
             LEFT JOIN assessment_learning_outcome alo 
                 ON a.title = alo.title 
@@ -71,29 +44,13 @@ def get_all_assessments(section_code=None, academic_year=None, semester=None, su
                 AND a.academic_year = alo.academic_year 
                 AND a.semester = alo.semester
                 AND a.subject_code = alo.subject_code
-            WHERE 1=1
+            WHERE a.section_code = %s
+              AND a.academic_year = %s
+              AND a.semester = %s
+              AND a.subject_code = %s
+            GROUP BY a.title, a.section_code, a.academic_year, a.semester, a.subject_code 
+            ORDER BY a.date_taken DESC
         """
-        
-        params = []
-        
-        if section_code:
-            query += " AND a.section_code = %s"
-            params.append(section_code)
-        
-        if academic_year:
-            query += " AND a.academic_year = %s"
-            params.append(academic_year)
-        
-        if semester:
-            query += " AND a.semester = %s"
-            params.append(semester)
-        
-        if subject_code:
-            query += " AND a.subject_code = %s"
-            params.append(subject_code)
-        
-        query += " GROUP BY a.title, a.section_code, a.academic_year, a.semester, a.subject_code ORDER BY a.date_taken DESC"
-        
         cursor.execute(query, params)
         assessments = cursor.fetchall()
         
@@ -197,7 +154,6 @@ def update_assessment(old_title, new_title, date_held, description, max_score, b
         db = get_connection()
         cursor = db.cursor()
         
-        # Update assessment
         query = """
             UPDATE assessment 
             SET title = %s, description = %s, max_score = %s, type = %s, 
