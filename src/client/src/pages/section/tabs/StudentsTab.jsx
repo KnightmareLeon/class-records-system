@@ -45,8 +45,12 @@ export default function StudentsTab({academic_year, semester, section_code, subj
             <EnrollStudentModal
                 onClose={() => setIsAddModalOpen(false)}
                 onSave={(newStudent) => {
-                setStudents(prev => [...prev, newStudent]); // add to student list
+                setStudents(prev => [...prev, newStudent]);
                 }}
+                sec_code={section_code}
+                sub_code={subject_code}
+                a_year={academic_year}
+                sem={semester}
             />
             )}
 
