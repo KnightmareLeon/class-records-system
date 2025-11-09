@@ -23,11 +23,11 @@ def get_section_students(sec_code, subject_code, a_year, sem):
 
 #Basically Delete student from section
 #Will not delete student from student table
-def unenroll_student(student_id):
+def unenroll_student(student_id, sec_code, subject_code, a_year, sem):
   try:
     db = get_connection()
     cursor = db.cursor()
-    query = "DELETE FROM enrolls WHERE student_id = %s"
+    query = """DELETE FROM enrolls WHERE student_id = %s"""
     cursor.execute(query, (student_id,))
     db.commit()
   except Exception as e:
@@ -74,3 +74,18 @@ def edit_student(student):
   finally:
     cursor.close()
     release_connection(db)
+
+def get_student_by_id(student_id):
+  try:
+    db = get_connection()
+    cursor = db.cursor(cursor_factory=RealDictCursor)
+    
+    query = "SELECT * FROM students WHERE student_id = %s"
+    cursor.execute(query, (student_id,))
+    student = cursor.fetchone()
+  except Exception as e:
+    print(f"Error: {e}")
+  finally:
+    cursor.close()
+    release_connection(db)
+  return student
