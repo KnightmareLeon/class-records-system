@@ -32,12 +32,12 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
         if (typeof sem === 'string') {
             const lower = sem.toLowerCase();
             if (lower.includes('summer')) return 3;
-            
+
             const num = sem.split(' ')[0];
             return parseInt(num);
         }
-    return sem;
-};
+        return sem;
+    };
 
     // FETCH ASSESSMENT FROM DATABASE
     useEffect(() => {
@@ -109,6 +109,11 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
     const handleAddAssessment = async () => {
         if (!formData.title || !formData.date_held || !formData.max_score || !formData.benchmark || !formData.type || !formData.group_title || !formData.description) {
             alert('Please fill in all fields');
+            return;
+        }
+
+        if (!formData.selectedOutcomes || formData.selectedOutcomes.length === 0) {
+            alert('Please select at least one learning outcome');
             return;
         }
 
@@ -235,6 +240,16 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
     };
 
     const handleEditAssessment = async () => {
+        if (!formData.title || !formData.date_held || !formData.max_score || !formData.benchmark || !formData.type || !formData.group_title || !formData.description) {
+            alert('Please fill in all fields');
+            return;
+        }
+
+        if (!formData.selectedOutcomes || formData.selectedOutcomes.length === 0) {
+            alert('Please select at least one learning outcome');
+            return;
+        }
+
         try {
             const semesterNumber = getSemesterNumber(semester);
 
