@@ -1,5 +1,18 @@
 from ..database import get_connection, release_connection
 from psycopg2.extras import RealDictCursor
+from psycopg2.errors import ForeignKeyViolation, UniqueViolation, NotNullViolation
+import re
+
+# Custom exception
+class InvalidStudentIDError(Exception):
+    """Raised when the student ID is invalid."""
+    pass
+
+def validate_student_id(student_id):
+    # YYYY-NNNN pattern
+    pattern = r"^\d{4}-\d{4}$"
+    if not re.match(pattern, student_id):
+        raise InvalidStudentIDError(f"Invalid student ID: {student_id}. Must be YYYY-NNNN.")
 
 def get_section_students(sec_code, subject_code, a_year, sem):
   try:
@@ -52,6 +65,14 @@ def enroll_student(student_id, section_code, subject_code, a_year, sem, grade=5)
     query = "INSERT INTO enrolls VALUES (%s, %s, %s, %s, %s, %s)"
     cursor.execute(query, (student_id, section_code, subject_code, a_year, sem, grade))
     db.commit()
+  except InvalidStudentIDError:
+    raise
+  except ForeignKeyViolation:
+    raise ValueError("Student does not exist in the database.")
+  except UniqueViolation:
+    raise ValueError("Student already enrolled")
+  except NotNullViolation:
+    raise ValueError("Field must be filled.")
   except Exception as e:
     print(f"Error: {e}")
   finally:
@@ -61,6 +82,19 @@ def enroll_student(student_id, section_code, subject_code, a_year, sem, grade=5)
 #Will edit the student in the student table
 #Pass List as an argument
 def edit_student(student):
+  student_id, first_name, last_name, program_code, year_level, email, original_id = student
+
+  if not student_id.strip():
+    raise InvalidStudentIDError("Student ID cannot be empty")
+  if not first_name.strip():
+    raise ValueError("First name cannot be empty")
+  if not last_name.strip():
+    raise ValueError("Last name cannot be empty")
+  if not str(year_level).strip():
+    raise ValueError("Year level cannot be empty")
+  if not email.strip():
+    raise ValueError("Email cannot be empty")
+  
   try:
     db = get_connection()
     cursor = db.cursor()
@@ -76,6 +110,14 @@ def edit_student(student):
             """
     cursor.execute(query, student)
     db.commit()
+  except InvalidStudentIDError:
+    raise
+  except ForeignKeyViolation:
+    raise ValueError("Student does not exist in the database.")
+  except UniqueViolation:
+    raise ValueError("Student ID and Email must be unique")
+  except NotNullViolation:
+    raise ValueError("Field must be filled.")
   except Exception as e:
     print(f"Error: {e}")
   finally:
