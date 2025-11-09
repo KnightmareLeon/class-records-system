@@ -13,6 +13,8 @@ export default function EditStudentModal({ onClose, onSave , student}){
     email: student.email
   });
 
+  const [errorMessage, setErrorMessage] = useState("");
+
   const handleChange = (e) => {
     setFormData(prev => ({
       ...prev,
@@ -20,10 +22,20 @@ export default function EditStudentModal({ onClose, onSave , student}){
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    onSave(formData);
-    onClose();
+    
+    try {
+      const data = await onSave(formData);
+      if (data.success === false) {
+        alert(data.error);
+      } else {
+        onClose();
+      }
+    } catch (err) {
+      alert("Something went wrong");
+      console.error(err);
+    }
   };
 
 
