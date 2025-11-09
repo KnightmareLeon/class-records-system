@@ -38,12 +38,12 @@ const StudentsTable = ({ students, setStudents, sec_code, sub_code, a_year, sem 
             s.student_id === selectedStudent.student_id ? updatedStudent : s
           )
         );
-        setIsEditModalOpen(false);
-      } else {
-        console.error("Edit failed:", data.error);
       }
+
+      return data;
     } catch (err) {
       console.error("Error editing student:", err);
+      return { success: false, error: "Unexpected error occurred." };
     }
   };
 
