@@ -46,7 +46,7 @@
 }
 
 .table-header {
-  background-color: #8b0000;
+  background-color: #a51d22;
   color: white;
 }
 
@@ -115,7 +115,7 @@
 }
 
 .btn-add-assessment {
-  background-color: #991b1b;
+  background-color: #a51d22;
   color: white;
   padding: 10px 24px;
   border-radius: 20px;
@@ -138,7 +138,7 @@
   cursor: not-allowed;
   width: 22px;
   height: 22px;
-  accent-color: #8b0000;
+  accent-color: #a51d22;
   border: 2px solid #999;
 }
 

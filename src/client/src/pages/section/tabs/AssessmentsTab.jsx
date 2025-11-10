@@ -5,6 +5,7 @@ import TrashIcon from "../../../assets/TrashIcon.svg";
 import EditIcon from "../../../assets/EditIcon.svg";
 import CheckIcon from "../../../assets/checkbox.svg";
 import EmptyIcon from "../../../assets/unchecked.svg";
+import XIcon from "../../../assets/x-symbol.svg";
 
 export default function AssessmentsTab({ academic_year, semester, section_code, subject_code }) {
     // DATA STATES
@@ -426,7 +427,9 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
             {showSuccessModal && (
                 <div className="modal-overlay">
                     <div className="modal-content">
-                        <button className="modal-close" onClick={() => setShowSuccessModal(false)}>✕</button>
+                        <button className="modal-close" onClick={() => setShowSuccessModal(false)}>
+                            <img src={XIcon} alt="close" />
+                        </button>
                         <h2>{successTitle}</h2>
                         <p>{successMessage}</p>
                         <div className="modal-buttons">
@@ -442,7 +445,9 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
             {showDeleteModal && (
                 <div className="modal-overlay">
                     <div className="modal-content">
-                        <button className="modal-close" onClick={closeDeleteModal}>✕</button>
+                        <button className="modal-close" onClick={closeDeleteModal}>
+                            <img src={XIcon} alt="close" />
+                        </button>
                         <h2>Delete assessment confirmation</h2>
                         <p>
                             Are you sure you want to delete this assessment? All succeeding records and student scores under this assessment will also be deleted. Please make sure you want to delete this subject.
@@ -463,7 +468,9 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
             {modalMode && (
                 <div className="modal-overlay">
                     <div className="modal-content modal-add">
-                        <button className="modal-close" onClick={closeModal}>✕</button>
+                        <button className="modal-close" onClick={closeModal}>
+                            <img src={XIcon} alt="close" />
+                        </button>
                         <h2>{modalMode === 'add' ? 'Add an assessment' : 'Edit assessment'}</h2>
 
                         <div className="form-section">
