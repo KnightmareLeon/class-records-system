@@ -170,6 +170,7 @@
 
 /* Sidebar */
 .sidebar {
+  white-space: nowrap;
   position: fixed;
   top: 80px; 
   left: 0;
