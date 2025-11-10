@@ -19,6 +19,8 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
 
     const [showDuplicateError, setShowDuplicateError] = useState(false);
     const [showOutcomeError, setShowOutcomeError] = useState(false);
+    const [showMissingFieldError, setShowMissingFieldError] = useState(false);
+    const [showBenchmarkError, setShowBenchmarkError] = useState(false);
 
     const [formData, setFormData] = useState({
         title: '',
@@ -76,6 +78,16 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
 
     // ADD ASSESSMENT MODAL
     const openAddModal = () => {
+        setFormData({
+            title: '',
+            date_held: new Date().toISOString().split('T')[0],
+            max_score: '',
+            benchmark: '',
+            type: '',
+            group_title: '',
+            description: '',
+            selectedOutcomes: []
+        });
         setShowAddModal(true);
     };
 
@@ -83,6 +95,8 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
         setShowAddModal(false);
         setShowDuplicateError(false);
         setShowOutcomeError(false);
+        setShowMissingFieldError(false);
+        setShowBenchmarkError(false);
         setFormData({
             title: '',
             date_held: '',
@@ -105,6 +119,10 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
         if (name === 'title' && showDuplicateError) {
             setShowDuplicateError(false);
         }
+
+        if (name === 'benchmark' && showBenchmarkError) {
+            setShowBenchmarkError(false);
+        }
     };
 
     const handleOutcomeChange = (outcomeCode) => {
@@ -122,12 +140,17 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
 
     const handleAddAssessment = async () => {
         if (!formData.title || !formData.date_held || !formData.max_score || !formData.benchmark || !formData.type || !formData.group_title || !formData.description) {
-            alert('Please fill in all fields');
+            setShowMissingFieldError(true);
             return;
         }
 
         if (!formData.selectedOutcomes || formData.selectedOutcomes.length === 0) {
             setShowOutcomeError(true);
+            return;
+        }
+
+        if (parseFloat(formData.benchmark) > 100) {
+            setShowBenchmarkError(true);
             return;
         }
 
@@ -433,14 +456,19 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                         <h2>Add an assessment</h2>
 
                         <div className="form-section">
-                            <h3>Assessment details</h3>
+                            <h3>
+                                Assessment details
+                                {showMissingFieldError && (
+                                    <span className="error-message-inline"> Please fill in all the required fields</span>
+                                )}
+                            </h3>
 
                             <div className="form-row">
                                 <div className="form-group">
                                     <label>
                                         Title
                                         {showDuplicateError && (
-                                            <span className="error-message-inline"> - This assessment title already exists</span>
+                                            <span className="error-message-inline"> This assessment title already exists</span>
                                         )}
                                     </label>
                                     <input
@@ -479,13 +507,19 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                                     />
                                 </div>
                                 <div className="form-group">
-                                    <label>Benchmark</label>
+                                    <label>
+                                        Benchmark
+                                        {showBenchmarkError && (
+                                            <span className="error-message-inline">Should not exceed 100.</span>
+                                        )}
+                                    </label>
                                     <input
                                         type="number"
                                         name="benchmark"
                                         value={formData.benchmark}
                                         onChange={handleFormChange}
                                         placeholder=""
+                                        className={showBenchmarkError ? 'input-error' : ''}
                                         required
                                     />
                                 </div>
@@ -514,7 +548,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                                         <option value="">Select a group</option>
                                         {assessmentGroups.map(group => (
                                             <option key={group.group_title} value={group.group_title}>
-                                                {group.group_title} ({group.weight}%)
+                                                {group.group_title}
                                             </option>
                                         ))}
                                     </select>
@@ -538,7 +572,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                             <h3>
                                 Learning outcomes
                                 {showOutcomeError && (
-                                    <span className="error-message-inline"> - Please select at least one learning outcome</span>
+                                    <span className="error-message-inline"> Please select at least one learning outcome</span>
                                 )}
                             </h3>
                             {learningOutcomes.map(lo => (

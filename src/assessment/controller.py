@@ -28,12 +28,12 @@ def assessment():
 def add_assessment_route():
     try:
         data = request.get_json()
-        title = data.get('title')
+        title = data.get('title').title().strip()
         date_held = data.get('date_held')
-        description = data.get('description')
+        description = data.get('description').capitalize().strip()
         max_score = data.get('max_score')
-        benchmark = data.get('benchmark')
-        assessment_type = data.get('type')
+        benchmark = float(data.get('benchmark')) / 100
+        assessment_type = data.get('type').title().strip()
         group_title = data.get('group_title')
         section_code = data.get('section_code')
         academic_year = data.get('academic_year')
