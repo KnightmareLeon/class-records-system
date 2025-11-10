@@ -7,16 +7,19 @@ import CheckIcon from "../../../assets/checkbox.svg";
 import EmptyIcon from "../../../assets/unchecked.svg";
 
 export default function AssessmentsTab({ academic_year, semester, section_code, subject_code }) {
+    // DATA STATES
     const [assessments, setAssessments] = useState([]);
     const [learningOutcomes, setLearningOutcomes] = useState([]);
     const [assessmentGroups, setAssessmentGroups] = useState([]);
     const [searchTerm, setSearchTerm] = useState('');
+
+    // MODAL STATES
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [assessmentToDelete, setAssessmentToDelete] = useState(null);
-    const [showAddModal, setShowAddModal] = useState(false);
-    const [showEditModal, setShowEditModal] = useState(false);
+    const [modalMode, setModalMode] = useState(null);
     const [assessmentToEdit, setAssessmentToEdit] = useState(null);
 
+    // ERROR STATES
     const [showDuplicateError, setShowDuplicateError] = useState(false);
     const [showOutcomeError, setShowOutcomeError] = useState(false);
     const [showMissingFieldError, setShowMissingFieldError] = useState(false);
@@ -61,7 +64,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                 subject_code: subject_code
             });
 
-            const response = await fetch(`http://127.0.0.1:5000/assessments?${params}`);
+            const response = await fetch(`http://127.0.0.1:5000/api/section/assessments?${params}`);
 
             if (!response.ok) {
                 throw new Error(`HTTP error! status: ${response.status}`);
@@ -76,23 +79,39 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
         }
     };
 
-    // ADD ASSESSMENT MODAL
-    const openAddModal = () => {
-        setFormData({
-            title: '',
-            date_held: new Date().toISOString().split('T')[0],
-            max_score: '',
-            benchmark: '',
-            type: '',
-            group_title: '',
-            description: '',
-            selectedOutcomes: []
-        });
-        setShowAddModal(true);
+    // ADD/EDIT MODAL
+    const openModal = (mode, assessment = null) => {
+        setModalMode(mode);
+
+        if (mode === 'add') {
+            setFormData({
+                title: '',
+                date_held: new Date().toISOString().split('T')[0],
+                max_score: '',
+                benchmark: '',
+                type: '',
+                group_title: '',
+                description: '',
+                selectedOutcomes: []
+            });
+        } else if (mode === 'edit') {
+            setAssessmentToEdit(assessment);
+            setFormData({
+                title: assessment.title,
+                date_held: assessment.date_taken,
+                max_score: assessment.max_score,
+                benchmark: assessment.benchmark,
+                type: assessment.type,
+                group_title: assessment.group_title,
+                description: assessment.description,
+                selectedOutcomes: assessment.linked_outcomes || []
+            });
+        }
     };
 
-    const closeAddModal = () => {
-        setShowAddModal(false);
+    const closeModal = () => {
+        setModalMode(null);
+        setAssessmentToEdit(null);
         setShowDuplicateError(false);
         setShowOutcomeError(false);
         setShowMissingFieldError(false);
@@ -138,7 +157,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
         }
     };
 
-    const handleAddAssessment = async () => {
+    const handleSubmit = async () => {
         if (!formData.title || !formData.date_held || !formData.max_score || !formData.benchmark || !formData.type || !formData.group_title || !formData.description) {
             setShowMissingFieldError(true);
             return;
@@ -154,9 +173,13 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
             return;
         }
 
-        const isDuplicate = assessments.some(
-            assessment => assessment.title.toLowerCase() === formData.title.toLowerCase().trim()
-        );
+        const isDuplicate = assessments.some(assessment => {
+            if (modalMode === 'edit') {
+                return assessment.title.toLowerCase() === formData.title.toLowerCase().trim() &&
+                    assessment.title.toLowerCase() !== assessmentToEdit.title.toLowerCase();
+            }
+            return assessment.title.toLowerCase() === formData.title.toLowerCase().trim();
+        });
 
         if (isDuplicate) {
             setShowDuplicateError(true);
@@ -165,40 +188,49 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
 
         try {
             const semesterNumber = getSemesterNumber(semester);
+            const url = modalMode === 'add'
+                ? 'http://127.0.0.1:5000/api/section/assessments/add'
+                : 'http://127.0.0.1:5000/api/section/assessments/edit';
 
-            const response = await fetch('http://127.0.0.1:5000/add-assessment', {
-                method: 'POST',
+            const body = {
+                title: formData.title,
+                date_held: formData.date_held,
+                description: formData.description,
+                max_score: parseInt(formData.max_score),
+                benchmark: parseFloat(formData.benchmark),
+                type: formData.type,
+                group_title: formData.group_title,
+                section_code: section_code,
+                academic_year: academic_year,
+                semester: semesterNumber,
+                subject_code: subject_code,
+                selectedOutcomes: formData.selectedOutcomes
+            };
+
+            if (modalMode === 'edit') {
+                body.old_title = assessmentToEdit.title;
+            }
+
+            const response = await fetch(url, {
+                method: modalMode === 'add' ? 'POST' : 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify({
-                    title: formData.title,
-                    date_held: formData.date_held,
-                    description: formData.description,
-                    max_score: parseInt(formData.max_score),
-                    benchmark: parseFloat(formData.benchmark),
-                    type: formData.type,
-                    group_title: formData.group_title,
-                    section_code: section_code,
-                    academic_year: academic_year,
-                    semester: semesterNumber,
-                    subject_code: subject_code,
-                    selectedOutcomes: formData.selectedOutcomes
-                })
+                body: JSON.stringify(body)
             });
 
             const data = await response.json();
 
             if (response.ok) {
-                closeAddModal();
+                closeModal();
                 fetchAssessments();
-                alert('Assessment added successfully');
+                alert(`Assessment ${modalMode === 'add' ? 'added' : 'updated'} successfully`);
             } else {
                 alert(`Error: ${data.message}`);
             }
         } catch (error) {
-            console.error('Error adding assessment:', error);
-            alert('Failed to add assessment');
+            console.error(`Error ${modalMode === 'add' ? 'adding' : 'editing'} assessment:`, error);
+            alert(`Failed to ${modalMode === 'add' ? 'add' : 'edit'} assessment`);
         }
     };
 
@@ -219,8 +251,8 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
         try {
             const semesterNumber = getSemesterNumber(assessmentToDelete.semester);
 
-            const response = await fetch('http://127.0.0.1:5000/delete-assessment', {
-                method: 'POST',
+            const response = await fetch('http://127.0.0.1:5000/api/section/assessments/delete', {
+                method: 'DELETE',
                 headers: {
                     'Content-Type': 'application/json',
                 },
@@ -251,88 +283,6 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
         } catch (error) {
             console.error('Error deleting assessment:', error);
             alert('Failed to delete assessment');
-        }
-    };
-
-    // EDIT ASSESSMENT MODAL
-    const openEditModal = (assessment) => {
-        setAssessmentToEdit(assessment);
-        setFormData({
-            title: assessment.title,
-            date_held: assessment.date_taken,
-            max_score: assessment.max_score,
-            benchmark: assessment.benchmark,
-            type: assessment.type,
-            group_title: assessment.group_title,
-            description: assessment.description,
-            selectedOutcomes: assessment.linked_outcomes || []
-        });
-        setShowEditModal(true);
-    };
-
-    const closeEditModal = () => {
-        setShowEditModal(false);
-        setAssessmentToEdit(null);
-        setFormData({
-            title: '',
-            date_held: '',
-            max_score: '',
-            benchmark: '',
-            type: '',
-            group_title: '',
-            description: '',
-            selectedOutcomes: []
-        });
-    };
-
-    const handleEditAssessment = async () => {
-        if (!formData.title || !formData.date_held || !formData.max_score || !formData.benchmark || !formData.type || !formData.group_title || !formData.description) {
-            alert('Please fill in all fields');
-            return;
-        }
-
-        if (!formData.selectedOutcomes || formData.selectedOutcomes.length === 0) {
-            alert('Please select at least one learning outcome');
-            return;
-        }
-
-        try {
-            const semesterNumber = getSemesterNumber(semester);
-
-            const response = await fetch('http://127.0.0.1:5000/edit-assessment', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    old_title: assessmentToEdit.title,
-                    title: formData.title,
-                    date_held: formData.date_held,
-                    description: formData.description,
-                    max_score: parseInt(formData.max_score),
-                    benchmark: parseFloat(formData.benchmark),
-                    type: formData.type,
-                    group_title: formData.group_title,
-                    section_code: section_code,
-                    academic_year: academic_year,
-                    semester: semesterNumber,
-                    subject_code: subject_code,
-                    selectedOutcomes: formData.selectedOutcomes
-                })
-            });
-
-            const data = await response.json();
-
-            if (response.ok) {
-                closeEditModal();
-                fetchAssessments();
-                alert('Assessment updated successfully');
-            } else {
-                alert(`Error: ${data.message}`);
-            }
-        } catch (error) {
-            console.error('Error editing assessment:', error);
-            alert('Failed to edit assessment');
         }
     };
 
@@ -399,7 +349,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                                     ))}
                                     <td>
                                         <div className="actions-cell">
-                                            <button className="action-btn edit-btn" title="Edit" onClick={() => openEditModal(assessment)}>
+                                            <button className="action-btn edit-btn" onClick={() => openModal('edit', assessment)}>
                                                 <img src={EditIcon} alt="Edit" />
                                             </button>
                                             <button className="action-btn delete-btn" title="Delete" onClick={() => openDeleteModal(assessment)}>
@@ -422,7 +372,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
 
             {/* ADD ASSESSMENT BUTTON */}
             <div className="button-container">
-                <button className="btn-add-assessment" onClick={openAddModal}>
+                <button className="btn-add-assessment" onClick={() => openModal('add')}>
                     Add Assessment
                 </button>
             </div>
@@ -448,12 +398,12 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                 </div>
             )}
 
-            {/* ADD ASSESSMENT MODAL */}
-            {showAddModal && (
+            {/* UNIFIED ADD/EDIT MODAL */}
+            {modalMode && (
                 <div className="modal-overlay">
                     <div className="modal-content modal-add">
-                        <button className="modal-close" onClick={closeAddModal}>✕</button>
-                        <h2>Add an assessment</h2>
+                        <button className="modal-close" onClick={closeModal}>✕</button>
+                        <h2>{modalMode === 'add' ? 'Add an assessment' : 'Edit assessment'}</h2>
 
                         <div className="form-section">
                             <h3>
@@ -592,143 +542,10 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                         </div>
 
                         <div className="modal-buttons">
-                            <button className="btn-done" onClick={handleAddAssessment}>
-                                Done
+                            <button className="btn-done" onClick={handleSubmit}>
+                                {modalMode === 'add' ? 'Done' : 'Update'}
                             </button>
-                            <button className="btn-cancel" onClick={closeAddModal}>
-                                Cancel
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {/* EDIT ASSESSMENT MODAL */}
-            {showEditModal && (
-                <div className="modal-overlay">
-                    <div className="modal-content modal-add">
-                        <button className="modal-close" onClick={closeEditModal}>✕</button>
-                        <h2>Edit assessment</h2>
-
-                        <div className="form-section">
-                            <h3>Assessment details</h3>
-
-                            <div className="form-row">
-                                <div className="form-group">
-                                    <label>Title</label>
-                                    <input
-                                        type="text"
-                                        name="title"
-                                        value={formData.title}
-                                        onChange={handleFormChange}
-                                        placeholder=""
-                                        required
-                                    />
-                                </div>
-                                <div className="form-group">
-                                    <label>Date Held</label>
-                                    <input
-                                        type="date"
-                                        name="date_held"
-                                        value={formData.date_held}
-                                        onChange={handleFormChange}
-                                        placeholder=""
-                                        required
-                                    />
-                                </div>
-                            </div>
-
-                            <div className="form-row">
-                                <div className="form-group">
-                                    <label>Max Score</label>
-                                    <input
-                                        type="number"
-                                        name="max_score"
-                                        value={formData.max_score}
-                                        onChange={handleFormChange}
-                                        placeholder=""
-                                        required
-                                    />
-                                </div>
-                                <div className="form-group">
-                                    <label>Benchmark</label>
-                                    <input
-                                        type="number"
-                                        name="benchmark"
-                                        value={formData.benchmark}
-                                        onChange={handleFormChange}
-                                        placeholder=""
-                                        required
-                                    />
-                                </div>
-                            </div>
-
-                            <div className="form-row">
-                                <div className="form-group">
-                                    <label>Type</label>
-                                    <input
-                                        type="text"
-                                        name="type"
-                                        value={formData.type}
-                                        onChange={handleFormChange}
-                                        placeholder=""
-                                        required
-                                    />
-                                </div>
-                                <div className="form-group">
-                                    <label>Assessment Group</label>
-                                    <select
-                                        name="group_title"
-                                        value={formData.group_title}
-                                        onChange={handleFormChange}
-                                        className="form-select"
-                                        required>
-                                        <option value="">Select a group</option>
-                                        {assessmentGroups.map(group => (
-                                            <option key={group.group_title} value={group.group_title}>
-                                                {group.group_title} ({group.weight}%)
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div className="form-group">
-                                <label>Description</label>
-                                <input
-                                    type="text"
-                                    name="description"
-                                    value={formData.description}
-                                    onChange={handleFormChange}
-                                    placeholder=""
-                                    required
-                                />
-                            </div>
-                        </div>
-
-                        <div className="form-section">
-                            <h3>Learning outcomes</h3>
-                            {learningOutcomes.map(lo => (
-                                <div key={lo.code} className="outcome-item">
-                                    <label className="outcome-label">
-                                        <strong>LO{lo.code}:</strong> {lo.description}
-                                    </label>
-                                    <input
-                                        type="checkbox"
-                                        checked={formData.selectedOutcomes.includes(lo.code)}
-                                        onChange={() => handleOutcomeChange(lo.code)}
-                                        className="outcome-checkbox"
-                                        required
-                                    />
-                                </div>
-                            ))}
-                        </div>
-
-                        <div className="modal-buttons">
-                            <button className="btn-done" onClick={handleEditAssessment}>
-                                Update
-                            </button>
-                            <button className="btn-cancel" onClick={closeEditModal}>
+                            <button className="btn-cancel" onClick={closeModal}>
                                 Cancel
                             </button>
                         </div>

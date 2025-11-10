@@ -1,7 +1,7 @@
 from ..database import get_connection, release_connection
 from psycopg2.extras import RealDictCursor
 
-def get_all_assessments(section_code, academic_year, semester, subject_code):
+def get_assessments(section_code, academic_year, semester, subject_code):
     try:
         db = get_connection()
         cursor = db.cursor(cursor_factory=RealDictCursor)
@@ -66,7 +66,7 @@ def get_all_assessments(section_code, academic_year, semester, subject_code):
         cursor.close()
         release_connection(db)
 
-def delete_assessment_by_id(title, section_code, academic_year, semester, subject_code):
+def delete_assessment_db(title, section_code, academic_year, semester, subject_code):
     try:
         db = get_connection()
         cursor = db.cursor()
@@ -94,7 +94,7 @@ def delete_assessment_by_id(title, section_code, academic_year, semester, subjec
         cursor.close()
         release_connection(db)
 
-def add_new_assessment(title, date_held, description, max_score, benchmark, type_val, 
+def add_assessment_db(title, date_held, description, max_score, benchmark, type_val, 
                        group_title, section_code, academic_year, semester, subject_code):
     try:
         db = get_connection()
@@ -147,7 +147,7 @@ def add_assessment_learning_outcomes(title, section_code, academic_year,
         cursor.close()
         release_connection(db)
 
-def update_assessment(old_title, new_title, date_held, description, max_score, benchmark, 
+def edit_assessment_db(old_title, new_title, date_held, description, max_score, benchmark, 
                      type_val, group_title, section_code, academic_year, semester, 
                      subject_code, learning_outcome_codes):
     try:
