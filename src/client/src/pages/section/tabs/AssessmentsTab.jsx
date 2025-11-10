@@ -187,6 +187,34 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
             return;
         }
 
+        if (modalMode === 'edit') {
+            const originalData = {
+                title: assessmentToEdit.title,
+                date_held: assessmentToEdit.date_taken,
+                max_score: assessmentToEdit.max_score,
+                benchmark: assessmentToEdit.benchmark,
+                type: assessmentToEdit.type,
+                group_title: assessmentToEdit.group_title,
+                description: assessmentToEdit.description,
+                selectedOutcomes: assessmentToEdit.linked_outcomes || []
+            };
+
+            const hasChanges = 
+                formData.title !== originalData.title ||
+                formData.date_held !== originalData.date_held ||
+                parseInt(formData.max_score) !== originalData.max_score ||
+                parseFloat(formData.benchmark) !== originalData.benchmark ||
+                formData.type !== originalData.type ||
+                formData.group_title !== originalData.group_title ||
+                formData.description !== originalData.description ||
+                JSON.stringify(formData.selectedOutcomes.sort()) !== JSON.stringify(originalData.selectedOutcomes.sort());
+
+            if (!hasChanges) {
+                closeModal();
+                return;
+            }
+        }
+
         const isDuplicate = assessments.some(assessment => {
             if (modalMode === 'edit') {
                 return assessment.title.toLowerCase() === formData.title.toLowerCase().trim() &&
