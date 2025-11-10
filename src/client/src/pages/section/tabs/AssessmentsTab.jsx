@@ -375,7 +375,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                             filteredAssessments.map((assessment, index) => (
                                 <tr
                                     key={`${assessment.title}-${assessment.section_code}-${assessment.academic_year}-${assessment.semester}-${assessment.subject_code}`}
-                                    className={index % 2 === 0 ? 'table-row-white' : 'table-row-gray'}
+                                    className="table-row-white"
                                 >
                                     <td>{assessment.title}</td>
                                     <td>{assessment.type}</td>
