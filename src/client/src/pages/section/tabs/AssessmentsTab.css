@@ -367,6 +367,19 @@
   box-shadow: 0 0 0 2px rgba(124, 92, 219, 0.1);
 }
 
+/* Error highlights */
+.input-error {
+    border: 2px solid #ef4444 !important;
+    background-color: #fef2f2;
+}
+
+.error-message-inline {
+    color: #ef4444;
+    font-size: 0.875rem;
+    font-weight: normal;
+    margin-left: 0.5rem;
+}
+
 /* Learning Outcomes Styling */
 .outcome-item {
   display: flex;

@@ -16,6 +16,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
     const [showAddModal, setShowAddModal] = useState(false);
     const [showEditModal, setShowEditModal] = useState(false);
     const [assessmentToEdit, setAssessmentToEdit] = useState(null);
+    const [showDuplicateError, setShowDuplicateError] = useState(false);
     const [formData, setFormData] = useState({
         title: '',
         date_held: '',
@@ -77,6 +78,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
 
     const closeAddModal = () => {
         setShowAddModal(false);
+        setShowDuplicateError(false);
         setFormData({
             title: '',
             date_held: '',
@@ -95,6 +97,10 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
             ...prev,
             [name]: value
         }));
+
+        if (name === 'title' && showDuplicateError) {
+            setShowDuplicateError(false);
+        }
     };
 
     const handleOutcomeChange = (outcomeCode) => {
@@ -114,6 +120,15 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
 
         if (!formData.selectedOutcomes || formData.selectedOutcomes.length === 0) {
             alert('Please select at least one learning outcome');
+            return;
+        }
+
+        const isDuplicate = assessments.some(
+            assessment => assessment.title.toLowerCase() === formData.title.toLowerCase().trim()
+        );
+
+        if (isDuplicate) {
+            setShowDuplicateError(true);
             return;
         }
 
@@ -414,13 +429,19 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
 
                             <div className="form-row">
                                 <div className="form-group">
-                                    <label>Title</label>
+                                    <label>
+                                        Title
+                                        {showDuplicateError && (
+                                            <span className="error-message-inline"> - This assessment title already exists</span>
+                                        )}
+                                    </label>
                                     <input
                                         type="text"
                                         name="title"
                                         value={formData.title}
                                         onChange={handleFormChange}
                                         placeholder=""
+                                        className={showDuplicateError ? 'input-error' : ''}
                                         required
                                     />
                                 </div>
