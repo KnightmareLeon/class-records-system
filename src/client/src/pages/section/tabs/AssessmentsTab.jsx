@@ -16,7 +16,10 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
     const [showAddModal, setShowAddModal] = useState(false);
     const [showEditModal, setShowEditModal] = useState(false);
     const [assessmentToEdit, setAssessmentToEdit] = useState(null);
+
     const [showDuplicateError, setShowDuplicateError] = useState(false);
+    const [showOutcomeError, setShowOutcomeError] = useState(false);
+
     const [formData, setFormData] = useState({
         title: '',
         date_held: '',
@@ -79,6 +82,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
     const closeAddModal = () => {
         setShowAddModal(false);
         setShowDuplicateError(false);
+        setShowOutcomeError(false);
         setFormData({
             title: '',
             date_held: '',
@@ -110,6 +114,10 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                 ? prev.selectedOutcomes.filter(oc => oc !== outcomeCode)
                 : [...prev.selectedOutcomes, outcomeCode]
         }));
+
+        if (showOutcomeError) {
+            setShowOutcomeError(false);
+        }
     };
 
     const handleAddAssessment = async () => {
@@ -119,7 +127,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
         }
 
         if (!formData.selectedOutcomes || formData.selectedOutcomes.length === 0) {
-            alert('Please select at least one learning outcome');
+            setShowOutcomeError(true);
             return;
         }
 
@@ -527,7 +535,12 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                         </div>
 
                         <div className="form-section">
-                            <h3>Learning outcomes</h3>
+                            <h3>
+                                Learning outcomes
+                                {showOutcomeError && (
+                                    <span className="error-message-inline"> - Please select at least one learning outcome</span>
+                                )}
+                            </h3>
                             {learningOutcomes.map(lo => (
                                 <div key={lo.code} className="outcome-item">
                                     <label className="outcome-label">
