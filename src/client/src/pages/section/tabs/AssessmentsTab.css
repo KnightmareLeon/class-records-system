@@ -188,8 +188,7 @@
   background: white;
   border-radius: 16px;
   padding: 40px;
-  max-width: 500px;
-  width: 90%;
+  width: 800px;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
   position: relative;
 }
@@ -259,7 +258,8 @@
 
 /* Add Assessment Modal */
 .modal-add {
-  max-width: 600px;
+  width: 800px !important; 
+  max-width: 90vw !important;
   max-height: 90vh;
   overflow-y: auto;
 }
