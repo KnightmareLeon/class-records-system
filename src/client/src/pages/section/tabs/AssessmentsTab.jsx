@@ -13,11 +13,16 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
     const [assessmentGroups, setAssessmentGroups] = useState([]);
     const [searchTerm, setSearchTerm] = useState('');
 
-    // MODAL STATES
+    // CRUD MODAL STATES
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [assessmentToDelete, setAssessmentToDelete] = useState(null);
     const [modalMode, setModalMode] = useState(null);
     const [assessmentToEdit, setAssessmentToEdit] = useState(null);
+
+    // SUCCESS CONFIRMATION MODAL STATE
+    const [showSuccessModal, setShowSuccessModal] = useState(false);
+    const [successMessage, setSuccessMessage] = useState('');
+    const [successTitle, setSuccessTitle] = useState('Success');
 
     // ERROR STATES
     const [showDuplicateError, setShowDuplicateError] = useState(false);
@@ -48,6 +53,13 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
         return sem;
     };
 
+    // HELPER FUNCTION TO SHOW SUCCESS MESSAGE
+    const showSuccess = (title, message) => {
+        setSuccessTitle(title);
+        setSuccessMessage(message);
+        setShowSuccessModal(true);
+    };
+
     // FETCH ASSESSMENT FROM DATABASE
     useEffect(() => {
         fetchAssessments();
@@ -65,12 +77,8 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
             });
 
             const response = await fetch(`http://127.0.0.1:5000/api/section/assessments?${params}`);
-
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
-
             const data = await response.json();
+
             setAssessments(data.assessments);
             setLearningOutcomes(data.learning_outcomes);
             setAssessmentGroups(data.assessment_groups || []);
@@ -142,6 +150,11 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
         if (name === 'benchmark' && showBenchmarkError) {
             setShowBenchmarkError(false);
         }
+
+        if (showMissingFieldError || showOutcomeError) {
+            setShowMissingFieldError(false);
+            setShowOutcomeError(false);
+        }
     };
 
     const handleOutcomeChange = (outcomeCode) => {
@@ -152,8 +165,9 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                 : [...prev.selectedOutcomes, outcomeCode]
         }));
 
-        if (showOutcomeError) {
+        if (showOutcomeError || showMissingFieldError) {
             setShowOutcomeError(false);
+            setShowMissingFieldError(false);
         }
     };
 
@@ -168,7 +182,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
             return;
         }
 
-        if (parseFloat(formData.benchmark) > 100) {
+        if (parseFloat(formData.benchmark) > 1) {
             setShowBenchmarkError(true);
             return;
         }
@@ -224,7 +238,10 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
             if (response.ok) {
                 closeModal();
                 fetchAssessments();
-                alert(`Assessment ${modalMode === 'add' ? 'added' : 'updated'} successfully`);
+                showSuccess(
+                    modalMode === 'add' ? 'Assessment Added' : 'Assessment Updated',
+                    `Assessment ${modalMode === 'add' ? 'added' : 'updated'} successfully`
+                );
             } else {
                 alert(`Error: ${data.message}`);
             }
@@ -276,7 +293,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                         a.subject_code === assessmentToDelete.subject_code)
                 ));
                 closeDeleteModal();
-                alert('Assessment deleted successfully');
+                showSuccess('Assessment Deleted', 'Assessment deleted successfully');
             } else {
                 alert(`Error: ${data.message}`);
             }
@@ -377,6 +394,22 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                 </button>
             </div>
 
+            {/* SUCCESS MODAL */}
+            {showSuccessModal && (
+                <div className="modal-overlay">
+                    <div className="modal-content">
+                        <button className="modal-close" onClick={() => setShowSuccessModal(false)}>✕</button>
+                        <h2>{successTitle}</h2>
+                        <p>{successMessage}</p>
+                        <div className="modal-buttons">
+                            <button className="btn-done" onClick={() => setShowSuccessModal(false)}>
+                                Confirm
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
             {/* DELETE ASSESSMENT MODAL */}
             {showDeleteModal && (
                 <div className="modal-overlay">
@@ -398,7 +431,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                 </div>
             )}
 
-            {/* UNIFIED ADD/EDIT MODAL */}
+            {/* ADD/EDIT MODAL */}
             {modalMode && (
                 <div className="modal-overlay">
                     <div className="modal-content modal-add">
@@ -428,7 +461,6 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                                         onChange={handleFormChange}
                                         placeholder=""
                                         className={showDuplicateError ? 'input-error' : ''}
-                                        required
                                     />
                                 </div>
                                 <div className="form-group">
@@ -439,7 +471,6 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                                         value={formData.date_held}
                                         onChange={handleFormChange}
                                         placeholder=""
-                                        required
                                     />
                                 </div>
                             </div>
@@ -453,14 +484,13 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                                         value={formData.max_score}
                                         onChange={handleFormChange}
                                         placeholder=""
-                                        required
                                     />
                                 </div>
                                 <div className="form-group">
                                     <label>
                                         Benchmark
                                         {showBenchmarkError && (
-                                            <span className="error-message-inline">Should not exceed 100.</span>
+                                            <span className="error-message-inline">Should not exceed 1.</span>
                                         )}
                                     </label>
                                     <input
@@ -470,7 +500,6 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                                         onChange={handleFormChange}
                                         placeholder=""
                                         className={showBenchmarkError ? 'input-error' : ''}
-                                        required
                                     />
                                 </div>
                             </div>
@@ -484,7 +513,6 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                                         value={formData.type}
                                         onChange={handleFormChange}
                                         placeholder=""
-                                        required
                                     />
                                 </div>
                                 <div className="form-group">
@@ -493,8 +521,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                                         name="group_title"
                                         value={formData.group_title}
                                         onChange={handleFormChange}
-                                        className="form-select"
-                                        required>
+                                        className="form-select">
                                         <option value="">Select a group</option>
                                         {assessmentGroups.map(group => (
                                             <option key={group.group_title} value={group.group_title}>
@@ -513,7 +540,6 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                                     value={formData.description}
                                     onChange={handleFormChange}
                                     placeholder=""
-                                    required
                                 />
                             </div>
                         </div>
@@ -535,7 +561,6 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                                         checked={formData.selectedOutcomes.includes(lo.code)}
                                         onChange={() => handleOutcomeChange(lo.code)}
                                         className="outcome-checkbox"
-                                        required
                                     />
                                 </div>
                             ))}

@@ -32,7 +32,7 @@ def add_assessment():
         date_held = data.get('date_held')
         description = data.get('description').capitalize().strip()
         max_score = data.get('max_score')
-        benchmark = float(data.get('benchmark')) / 100
+        benchmark = float(data.get('benchmark'))
         assessment_type = data.get('type').title().strip()
         group_title = data.get('group_title')
         section_code = data.get('section_code')
@@ -63,7 +63,7 @@ def edit_assessment():
         date_held = data.get('date_held')
         description = data.get('description').capitalize().strip()
         max_score = data.get('max_score')
-        benchmark = float(data.get('benchmark')) / 100
+        benchmark = float(data.get('benchmark'))
         assessment_type = data.get('type').title().strip()
         group_title = data.get('group_title')
         section_code = data.get('section_code')
