@@ -1,3 +1,617 @@
-export default function AssessmentsTab({academic_year, semester, section_code, subject_code}) {
-    return <h1>Assessments Tab for {subject_code} {section_code}, A.Y. {academic_year} {semester}</h1>
+import { useState, useEffect } from 'react';
+import './AssessmentsTab.css';
+
+import TrashIcon from "../../../assets/TrashIcon.svg";
+import EditIcon from "../../../assets/EditIcon.svg";
+import CheckIcon from "../../../assets/checkbox.svg";
+import EmptyIcon from "../../../assets/unchecked.svg";
+import XIcon from "../../../assets/x-symbol.svg";
+
+export default function AssessmentsTab({ academic_year, semester, section_code, subject_code }) {
+    // DATA STATES
+    const [assessments, setAssessments] = useState([]);
+    const [learningOutcomes, setLearningOutcomes] = useState([]);
+    const [assessmentGroups, setAssessmentGroups] = useState([]);
+    const [searchTerm, setSearchTerm] = useState('');
+
+    // CRUD MODAL STATES
+    const [showDeleteModal, setShowDeleteModal] = useState(false);
+    const [assessmentToDelete, setAssessmentToDelete] = useState(null);
+    const [modalMode, setModalMode] = useState(null);
+    const [assessmentToEdit, setAssessmentToEdit] = useState(null);
+
+    // SUCCESS CONFIRMATION MODAL STATE
+    const [showSuccessModal, setShowSuccessModal] = useState(false);
+    const [successMessage, setSuccessMessage] = useState('');
+    const [successTitle, setSuccessTitle] = useState('Success');
+
+    // ERROR STATES
+    const [showDuplicateError, setShowDuplicateError] = useState(false);
+    const [showOutcomeError, setShowOutcomeError] = useState(false);
+    const [showMissingFieldError, setShowMissingFieldError] = useState(false);
+    const [showBenchmarkError, setShowBenchmarkError] = useState(false);
+
+    const [formData, setFormData] = useState({
+        title: '',
+        date_held: '',
+        max_score: '',
+        benchmark: '',
+        type: '',
+        group_title: '',
+        description: '',
+        selectedOutcomes: []
+    });
+
+    // HELPER FUNCTION TO TURN STRING SEMESTER TO INT
+    const getSemesterNumber = (sem) => {
+        if (typeof sem === 'string') {
+            const lower = sem.toLowerCase();
+            if (lower.includes('summer')) return 3;
+
+            const num = sem.split(' ')[0];
+            return parseInt(num);
+        }
+        return sem;
+    };
+
+    // HELPER FUNCTION TO SHOW SUCCESS MESSAGE
+    const showSuccess = (title, message) => {
+        setSuccessTitle(title);
+        setSuccessMessage(message);
+        setShowSuccessModal(true);
+    };
+
+    // FETCH ASSESSMENT FROM DATABASE
+    useEffect(() => {
+        fetchAssessments();
+    }, [academic_year, semester, section_code, subject_code]);
+
+    const fetchAssessments = async () => {
+        try {
+            const semesterNumber = getSemesterNumber(semester);
+
+            const params = new URLSearchParams({
+                section_code: section_code,
+                academic_year: academic_year,
+                semester: semesterNumber,
+                subject_code: subject_code
+            });
+
+            const response = await fetch(`http://127.0.0.1:5000/api/section/assessments?${params}`);
+            const data = await response.json();
+
+            setAssessments(data.assessments);
+            setLearningOutcomes(data.learning_outcomes);
+            setAssessmentGroups(data.assessment_groups || []);
+        } catch (error) {
+            console.error('Error fetching assessments:', error);
+        }
+    };
+
+    // ADD/EDIT MODAL
+    const openModal = (mode, assessment = null) => {
+        setModalMode(mode);
+
+        if (mode === 'add') {
+            setFormData({
+                title: '',
+                date_held: new Date().toISOString().split('T')[0],
+                max_score: '',
+                benchmark: '',
+                type: '',
+                group_title: '',
+                description: '',
+                selectedOutcomes: []
+            });
+        } else if (mode === 'edit') {
+            setAssessmentToEdit(assessment);
+            setFormData({
+                title: assessment.title,
+                date_held: assessment.date_taken,
+                max_score: assessment.max_score,
+                benchmark: assessment.benchmark,
+                type: assessment.type,
+                group_title: assessment.group_title,
+                description: assessment.description,
+                selectedOutcomes: assessment.linked_outcomes || []
+            });
+        }
+    };
+
+    const closeModal = () => {
+        setModalMode(null);
+        setAssessmentToEdit(null);
+        setShowDuplicateError(false);
+        setShowOutcomeError(false);
+        setShowMissingFieldError(false);
+        setShowBenchmarkError(false);
+        setFormData({
+            title: '',
+            date_held: '',
+            max_score: '',
+            benchmark: '',
+            type: '',
+            group_title: '',
+            description: '',
+            selectedOutcomes: []
+        });
+    };
+
+    const handleFormChange = (e) => {
+        const { name, value } = e.target;
+        setFormData(prev => ({
+            ...prev,
+            [name]: value
+        }));
+
+        if (name === 'title' && showDuplicateError) {
+            setShowDuplicateError(false);
+        }
+
+        if (name === 'benchmark' && showBenchmarkError) {
+            setShowBenchmarkError(false);
+        }
+
+        if (showMissingFieldError || showOutcomeError) {
+            setShowMissingFieldError(false);
+            setShowOutcomeError(false);
+        }
+    };
+
+    const handleOutcomeChange = (outcomeCode) => {
+        setFormData(prev => ({
+            ...prev,
+            selectedOutcomes: prev.selectedOutcomes.includes(outcomeCode)
+                ? prev.selectedOutcomes.filter(oc => oc !== outcomeCode)
+                : [...prev.selectedOutcomes, outcomeCode]
+        }));
+
+        if (showOutcomeError || showMissingFieldError) {
+            setShowOutcomeError(false);
+            setShowMissingFieldError(false);
+        }
+    };
+
+    const handleSubmit = async () => {
+        if (!formData.title || !formData.date_held || !formData.max_score || !formData.benchmark || !formData.type || !formData.group_title || !formData.description) {
+            setShowMissingFieldError(true);
+            return;
+        }
+
+        if (!formData.selectedOutcomes || formData.selectedOutcomes.length === 0) {
+            setShowOutcomeError(true);
+            return;
+        }
+
+        if (parseFloat(formData.benchmark) > 1) {
+            setShowBenchmarkError(true);
+            return;
+        }
+
+        if (modalMode === 'edit') {
+            const originalData = {
+                title: assessmentToEdit.title,
+                date_held: assessmentToEdit.date_taken,
+                max_score: assessmentToEdit.max_score,
+                benchmark: assessmentToEdit.benchmark,
+                type: assessmentToEdit.type,
+                group_title: assessmentToEdit.group_title,
+                description: assessmentToEdit.description,
+                selectedOutcomes: assessmentToEdit.linked_outcomes || []
+            };
+
+            const hasChanges = 
+                formData.title !== originalData.title ||
+                formData.date_held !== originalData.date_held ||
+                parseInt(formData.max_score) !== originalData.max_score ||
+                parseFloat(formData.benchmark) !== originalData.benchmark ||
+                formData.type !== originalData.type ||
+                formData.group_title !== originalData.group_title ||
+                formData.description !== originalData.description ||
+                JSON.stringify(formData.selectedOutcomes.sort()) !== JSON.stringify(originalData.selectedOutcomes.sort());
+
+            if (!hasChanges) {
+                closeModal();
+                return;
+            }
+        }
+
+        const isDuplicate = assessments.some(assessment => {
+            if (modalMode === 'edit') {
+                return assessment.title.toLowerCase() === formData.title.toLowerCase().trim() &&
+                    assessment.title.toLowerCase() !== assessmentToEdit.title.toLowerCase();
+            }
+            return assessment.title.toLowerCase() === formData.title.toLowerCase().trim();
+        });
+
+        if (isDuplicate) {
+            setShowDuplicateError(true);
+            return;
+        }
+
+        try {
+            const semesterNumber = getSemesterNumber(semester);
+            const url = modalMode === 'add'
+                ? 'http://127.0.0.1:5000/api/section/assessments/add'
+                : 'http://127.0.0.1:5000/api/section/assessments/edit';
+
+            const body = {
+                title: formData.title,
+                date_held: formData.date_held,
+                description: formData.description,
+                max_score: parseInt(formData.max_score),
+                benchmark: parseFloat(formData.benchmark),
+                type: formData.type,
+                group_title: formData.group_title,
+                section_code: section_code,
+                academic_year: academic_year,
+                semester: semesterNumber,
+                subject_code: subject_code,
+                selectedOutcomes: formData.selectedOutcomes
+            };
+
+            if (modalMode === 'edit') {
+                body.old_title = assessmentToEdit.title;
+            }
+
+            const response = await fetch(url, {
+                method: modalMode === 'add' ? 'POST' : 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(body)
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                closeModal();
+                fetchAssessments();
+                showSuccess(
+                    modalMode === 'add' ? 'Assessment Added' : 'Assessment Updated',
+                    `Assessment ${modalMode === 'add' ? 'added' : 'updated'} successfully`
+                );
+            } else {
+                alert(`Error: ${data.message}`);
+            }
+        } catch (error) {
+            console.error(`Error ${modalMode === 'add' ? 'adding' : 'editing'} assessment:`, error);
+            alert(`Failed to ${modalMode === 'add' ? 'add' : 'edit'} assessment`);
+        }
+    };
+
+    // DELETE ASSESSMENT MODAL
+    const openDeleteModal = (assessment) => {
+        setAssessmentToDelete(assessment);
+        setShowDeleteModal(true);
+    };
+
+    const closeDeleteModal = () => {
+        setShowDeleteModal(false);
+        setAssessmentToDelete(null);
+    };
+
+    const confirmDelete = async () => {
+        if (!assessmentToDelete) return;
+
+        try {
+            const semesterNumber = getSemesterNumber(assessmentToDelete.semester);
+
+            const response = await fetch('http://127.0.0.1:5000/api/section/assessments/delete', {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    title: assessmentToDelete.title,
+                    section_code: assessmentToDelete.section_code,
+                    academic_year: assessmentToDelete.academic_year,
+                    semester: semesterNumber,
+                    subject_code: assessmentToDelete.subject_code
+                })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                setAssessments(assessments.filter(a =>
+                    !(a.title === assessmentToDelete.title &&
+                        a.section_code === assessmentToDelete.section_code &&
+                        a.academic_year === assessmentToDelete.academic_year &&
+                        a.semester === assessmentToDelete.semester &&
+                        a.subject_code === assessmentToDelete.subject_code)
+                ));
+                closeDeleteModal();
+                showSuccess('Assessment Deleted', 'Assessment deleted successfully');
+            } else {
+                alert(`Error: ${data.message}`);
+            }
+        } catch (error) {
+            console.error('Error deleting assessment:', error);
+            alert('Failed to delete assessment');
+        }
+    };
+
+    const filteredAssessments = assessments.filter(a =>
+        a.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        a.description.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
+    return (
+        <div className="assessment-container">
+            {/* SEARCH BAR */}
+            <div className="search-bar-container">
+                <label htmlFor="search">Search:</label>
+                <input
+                    id="search"
+                    type="text"
+                    placeholder=""
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="search-input"
+                />
+            </div>
+
+            {/* ASSESSMENT TABLE */}
+            <div className="table-wrapper">
+                <table className="assessment-table">
+                    <thead>
+                        <tr className="table-header">
+                            <th>TITLE</th>
+                            <th>ASSESSMENT TYPE</th>
+                            <th>DESCRIPTION</th>
+                            <th>ASSESSMENT GROUP</th>
+                            <th>MAX SCORE</th>
+                            <th>BENCHMARK</th>
+                            <th>DATE HELD</th>
+                            {learningOutcomes.map(lo => (
+                                <th key={lo.code}>LO{lo.code}</th>
+                            ))}
+                            <th>ACTIONS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {filteredAssessments.length > 0 ? (
+                            filteredAssessments.map((assessment, index) => (
+                                <tr
+                                    key={`${assessment.title}-${assessment.section_code}-${assessment.academic_year}-${assessment.semester}-${assessment.subject_code}`}
+                                    className="table-row-white"
+                                >
+                                    <td>{assessment.title}</td>
+                                    <td>{assessment.type}</td>
+                                    <td>{assessment.description}</td>
+                                    <td>{assessment.group_title}</td>
+                                    <td>{assessment.max_score}</td>
+                                    <td>{assessment.benchmark}</td>
+                                    <td>{new Date(assessment.date_taken).toLocaleDateString()}</td>
+                                    {learningOutcomes.map(lo => (
+                                        <td key={lo.code} className="checkbox-cell">
+                                            {(assessment.linked_outcomes || []).includes(lo.code) ? (
+                                                <img src={CheckIcon} alt="Checked" className="check-icon" />
+                                            ) : (
+                                                <img src={EmptyIcon} alt="Unchecked" className="empty-icon" />
+                                            )}
+                                        </td>
+                                    ))}
+                                    <td>
+                                        <div className="actions-cell">
+                                            <button className="action-btn edit-btn" onClick={() => openModal('edit', assessment)}>
+                                                <img src={EditIcon} alt="Edit" />
+                                            </button>
+                                            <button className="action-btn delete-btn" title="Delete" onClick={() => openDeleteModal(assessment)}>
+                                                <img src={TrashIcon} alt="Delete" />
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            ))
+                        ) : (
+                            <tr>
+                                <td colSpan={8 + learningOutcomes.length} className="no-data">
+                                    No assessments found
+                                </td>
+                            </tr>
+                        )}
+                    </tbody>
+                </table>
+            </div>
+
+            {/* ADD ASSESSMENT BUTTON */}
+            <div className="button-container">
+                <button className="btn-add-assessment" onClick={() => openModal('add')}>
+                    Add Assessment
+                </button>
+            </div>
+
+            {/* SUCCESS MODAL */}
+            {showSuccessModal && (
+                <div className="modal-overlay">
+                    <div className="modal-content">
+                        <button className="modal-close" onClick={() => setShowSuccessModal(false)}>
+                            <img src={XIcon} alt="close" />
+                        </button>
+                        <h2>{successTitle}</h2>
+                        <p>{successMessage}</p>
+                        <div className="modal-buttons">
+                            <button className="btn-done" onClick={() => setShowSuccessModal(false)}>
+                                Confirm
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* DELETE ASSESSMENT MODAL */}
+            {showDeleteModal && (
+                <div className="modal-overlay">
+                    <div className="modal-content">
+                        <button className="modal-close" onClick={closeDeleteModal}>
+                            <img src={XIcon} alt="close" />
+                        </button>
+                        <h2>Delete assessment confirmation</h2>
+                        <p>
+                            Are you sure you want to delete this assessment? All succeeding records and student scores under this assessment will also be deleted. Please make sure you want to delete this subject.
+                        </p>
+                        <div className="modal-buttons">
+                            <button className="btn-delete" onClick={confirmDelete}>
+                                Delete
+                            </button>
+                            <button className="btn-cancel" onClick={closeDeleteModal}>
+                                Cancel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* ADD/EDIT MODAL */}
+            {modalMode && (
+                <div className="modal-overlay">
+                    <div className="modal-content modal-add">
+                        <button className="modal-close" onClick={closeModal}>
+                            <img src={XIcon} alt="close" />
+                        </button>
+                        <h2>{modalMode === 'add' ? 'Add an assessment' : 'Edit assessment'}</h2>
+
+                        <div className="form-section">
+                            <h3>
+                                Assessment details
+                                {showMissingFieldError && (
+                                    <span className="error-message-inline"> Please fill in all the required fields</span>
+                                )}
+                            </h3>
+
+                            <div className="form-row">
+                                <div className="form-group">
+                                    <label>
+                                        Title
+                                        {showDuplicateError && (
+                                            <span className="error-message-inline"> This assessment title already exists</span>
+                                        )}
+                                    </label>
+                                    <input
+                                        type="text"
+                                        name="title"
+                                        value={formData.title}
+                                        onChange={handleFormChange}
+                                        placeholder=""
+                                        className={showDuplicateError ? 'input-error' : ''}
+                                    />
+                                </div>
+                                <div className="form-group">
+                                    <label>Date Held</label>
+                                    <input
+                                        type="date"
+                                        name="date_held"
+                                        value={formData.date_held}
+                                        onChange={handleFormChange}
+                                        placeholder=""
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="form-row">
+                                <div className="form-group">
+                                    <label>Max Score</label>
+                                    <input
+                                        type="number"
+                                        name="max_score"
+                                        value={formData.max_score}
+                                        onChange={handleFormChange}
+                                        placeholder=""
+                                    />
+                                </div>
+                                <div className="form-group">
+                                    <label>
+                                        Benchmark
+                                        {showBenchmarkError && (
+                                            <span className="error-message-inline">Should not exceed 1.</span>
+                                        )}
+                                    </label>
+                                    <input
+                                        type="number"
+                                        name="benchmark"
+                                        value={formData.benchmark}
+                                        onChange={handleFormChange}
+                                        placeholder=""
+                                        className={showBenchmarkError ? 'input-error' : ''}
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="form-row">
+                                <div className="form-group">
+                                    <label>Type</label>
+                                    <input
+                                        type="text"
+                                        name="type"
+                                        value={formData.type}
+                                        onChange={handleFormChange}
+                                        placeholder=""
+                                    />
+                                </div>
+                                <div className="form-group">
+                                    <label>Assessment Group</label>
+                                    <select
+                                        name="group_title"
+                                        value={formData.group_title}
+                                        onChange={handleFormChange}
+                                        className="form-select">
+                                        <option value="">Select a group</option>
+                                        {assessmentGroups.map(group => (
+                                            <option key={group.group_title} value={group.group_title}>
+                                                {group.group_title}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div className="form-group">
+                                <label>Description</label>
+                                <input
+                                    type="text"
+                                    name="description"
+                                    value={formData.description}
+                                    onChange={handleFormChange}
+                                    placeholder=""
+                                />
+                            </div>
+                        </div>
+
+                        <div className="form-section">
+                            <h3>
+                                Learning outcomes
+                                {showOutcomeError && (
+                                    <span className="error-message-inline"> Please select at least one learning outcome</span>
+                                )}
+                            </h3>
+                            {learningOutcomes.map(lo => (
+                                <div key={lo.code} className="outcome-item">
+                                    <label className="outcome-label">
+                                        <strong>LO{lo.code}:</strong> {lo.description}
+                                    </label>
+                                    <input
+                                        type="checkbox"
+                                        checked={formData.selectedOutcomes.includes(lo.code)}
+                                        onChange={() => handleOutcomeChange(lo.code)}
+                                        className="outcome-checkbox"
+                                    />
+                                </div>
+                            ))}
+                        </div>
+
+                        <div className="modal-buttons">
+                            <button className="btn-done" onClick={handleSubmit}>
+                                {modalMode === 'add' ? 'Done' : 'Update'}
+                            </button>
+                            <button className="btn-cancel" onClick={closeModal}>
+                                Cancel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
 }
