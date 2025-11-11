@@ -1,6 +1,7 @@
 from flask import request, jsonify
 from . import std_bp
 from .model import *
+from ..assessment.model import *
 
 @std_bp.route("/api/students", methods=['GET'])
 def students():
@@ -19,6 +20,32 @@ def students():
   student_data = get_section_students(sec_code, sub_code, a_year, sem)
   return jsonify({"students":student_data})
 
+@std_bp.route("/api/class_record", methods=["GET"])
+def api_class_record():
+    semester_map = {
+        "1st Semester": 1,
+        "2nd Semester": 2,
+        "Summer": 3
+    }
+
+    sec_code = request.args.get("sec_code")
+    sub_code = request.args.get("sub_code")
+    a_year = request.args.get("a_year")
+    sem = request.args.get("sem")
+
+    # convert semester string to integer if needed
+    if sem in semester_map:
+        sem = semester_map[sem]
+    elif isinstance(sem, str) and sem.isdigit():
+        sem = int(sem)
+
+    try:
+        # Use the new single-query model
+        class_record = get_class_record(sec_code, sub_code, a_year, sem)
+        return jsonify(class_record)
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)})
+    
 @std_bp.route("/api/add/student", methods=['POST'])
 def add_students():
   data = request.json
