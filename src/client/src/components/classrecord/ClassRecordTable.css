@@ -1,0 +1,92 @@
+.class-record-container {
+  padding: 20px;
+  font-family: 'Inter', sans-serif;
+  background-color: #fafafa;
+}
+
+/* Navigation bar */
+.nav-bar {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  border-bottom: 2px solid #dcdcdc;
+  padding-bottom: 10px;
+  margin-bottom: 20px;
+}
+
+.nav-bar span {
+  font-weight: 600;
+  color: #666;
+  cursor: pointer;
+}
+
+.nav-bar .active-tab {
+  color: #800000;
+  border-bottom: 3px solid #800000;
+  padding-bottom: 6px;
+}
+
+.search-box {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.search-box input {
+  padding: 5px 8px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+
+/* Table */
+.class-record-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.class-record-table th {
+  background-color: #800000;
+  color: white;
+  text-align: center;
+  padding: 10px;
+}
+
+.class-record-table td {
+  border: 1px solid #ccc;
+  text-align: center;
+  padding: 8px;
+}
+
+.class-record-table tr:nth-child(even) {
+  background-color: #f3f3f3;
+}
+
+.email-icon {
+  cursor: pointer;
+}
+
+/* Buttons */
+.table-actions {
+  display: flex;
+  justify-content: space-between;
+}
+
+.visualize-btn,
+.add-btn {
+  background-color: #800000;
+  color: white;
+  border: none;
+  border-radius: 25px;
+  padding: 10px 20px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.visualize-btn:hover,
+.add-btn:hover {
+  background-color: #a00000;
+}
