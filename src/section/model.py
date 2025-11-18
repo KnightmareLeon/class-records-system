@@ -13,7 +13,7 @@ _semester_value_map : dict[str,str] = {
     'Summer Term': '3'
 }
 
-def get_all_sections(faculty_id):
+def get_all_sections(user_id : int):
     try:
         db = get_connection()
         cursor = db.cursor(cursor_factory=RealDictCursor)
@@ -25,9 +25,9 @@ def get_all_sections(faculty_id):
                        WHEN 3 THEN 'Summer Term'
                    END AS semester
             FROM section 
-            WHERE faculty_id=%s
+            WHERE user_id=%s
         """
-        cursor.execute(query, (faculty_id,))
+        cursor.execute(query, (user_id,))
         return cursor.fetchall()
     except Exception as e:
         print(f"Error: {e}")
@@ -62,16 +62,16 @@ def add_section_db(
         subject_code : str,
         subject_name : str,
         learning_outcomes : list[str],
-        faculty_id : str
+        user_id : int
     ) -> tuple[str,int]:
 
     try:
         execute_query(
             query=(
-                "INSERT INTO section (section_code,academic_year,semester,subject_code,subject_name,faculty_id) "
+                "INSERT INTO section (section_code,academic_year,semester,subject_code,subject_name,user_Id) "
                 "VALUES (%s, %s, %s, %s, %s, %s) "
                 ),
-            params=(section_code,academic_year,semester,subject_code,subject_name,faculty_id)
+            params=(section_code,academic_year,semester,subject_code,subject_name,user_id)
         )
         param_values = []
         query_values = []
@@ -99,7 +99,7 @@ def get_section(
         academic_year : str,
         semester : str,
         subject_code : str,
-        faculty_id : str   
+        user_id : int   
     ) -> dict[Any]:
 
     section_details = execute_query(
@@ -110,9 +110,9 @@ def get_section(
             "subject_code = %s AND "
             "academic_year = %s AND "
             "semester = %s AND "
-            "faculty_id = %s"
+            "user_id = %s"
         ),
-        params=(section_code,subject_code,academic_year,_semester_value_map[semester],faculty_id),
+        params=(section_code,subject_code,academic_year,_semester_value_map[semester],user_id),
         fetch=FetchMode.ONE,
         as_dict=True
     )
@@ -148,7 +148,7 @@ def edit_section_db(
         subject_code : str,
         subject_name : str,
         learning_outcomes : list[str],
-        faculty_id : str
+        user_id : str
     ) -> tuple[str,int]:
     orig_semester = _semester_value_map[orig_semester]
     try:
@@ -166,7 +166,7 @@ def edit_section_db(
                 "subject_code = %s AND "
                 "academic_year = %s AND "
                 "semester = %s AND "
-                "faculty_id = %s"
+                "user_id = %s"
                 ),
             params=(
                 section_code,
@@ -178,7 +178,7 @@ def edit_section_db(
                 orig_subject_code,
                 orig_academic_year,
                 orig_semester,
-                faculty_id
+                user_id
                 )
         )
         index = 1   

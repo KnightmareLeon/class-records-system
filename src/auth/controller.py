@@ -65,7 +65,6 @@ def verify_auth():
     except jwt.InvalidTokenError:
         return jsonify({"authenticated": False, "error": "Invalid token"}), 401
 
-
 @auth_bp.route("/api/auth/signout", methods=["POST"])
 def signout():
     resp = make_response(jsonify({"message": "Signed out successfully"}))
