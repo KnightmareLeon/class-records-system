@@ -3,10 +3,9 @@ from . import sec_bp
 from .model import *
 from src.utils.general import get_current_user_id
 
-# Please modify this to include the users/faculty entity
 @sec_bp.route("/api/section", methods=['GET'])
 def section():
-    subject_list = get_all_sections(get_current_user_id()) # Please modify to use the faculty_id param
+    subject_list = get_all_sections(get_current_user_id())
     return jsonify({"subjects":subject_list})
 
 @sec_bp.route("/api/section/academic_years", methods=['GET'])
@@ -30,7 +29,7 @@ def add_section():
         subject_code=subject_code,
         subject_name=subject_name,
         learning_outcomes=learning_outcomes,
-        faculty_id=get_current_user_id()#Faculty ID Placeholder
+        user_id=get_current_user_id()#Faculty ID Placeholder
     )
     return jsonify({"message": status[0]}), status[1]
 
@@ -45,7 +44,7 @@ def section_details():
         subject_code=subject_code,
         academic_year=academic_year,
         semester=semester,
-        faculty_id=get_current_user_id()
+        user_id=get_current_user_id()
     )
 
     return jsonify(section), 200
@@ -75,7 +74,7 @@ def edit_section():
         academic_year=academic_year,
         semester=semester,
         learning_outcomes=learning_outcomes,
-        faculty_id=get_current_user_id()
+        user_id=get_current_user_id()
     )
 
     return jsonify({'message' : status[0]}), status[1]
