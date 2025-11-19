@@ -52,7 +52,6 @@ def section_details():
 @sec_bp.route("/api/section/edit", methods=["PUT"])
 def edit_section():
     data = request.get_json()
-    print(data)
     orig_section_code = data['section_code']
     orig_subject_code = data['subject_code']
     orig_academic_year = data['academic_year']
