@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import { NumericFormat } from "react-number-format";
+
 import './AssessmentsTab.css';
 
 import TrashIcon from "../../../assets/TrashIcon.svg";
@@ -35,9 +37,9 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
         title: '',
         date_held: '',
         max_score: '',
-        benchmark: '',
+        benchmark: '0.01',
         type: '',
-        weight: '',
+        weight: '0.01',
         description: '',
         selectedOutcomes: []
     });
@@ -96,9 +98,9 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                 title: '',
                 date_held: new Date().toISOString().split('T')[0],
                 max_score: '',
-                benchmark: '',
+                benchmark: '0.01',
                 type: '',
-                weight: '',
+                weight: '0.01',
                 description: '',
                 selectedOutcomes: []
             });
@@ -129,9 +131,9 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
             title: '',
             date_held: '',
             max_score: '',
-            benchmark: '',
+            benchmark: '0.01',
             type: '',
-            weight: '',
+            weight: '0.01',
             description: '',
             selectedOutcomes: []
         });
@@ -389,9 +391,9 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                                     <td>{assessment.title}</td>
                                     <td>{assessment.type}</td>
                                     <td>{assessment.description}</td>
-                                    <td>{assessment.weight}</td>
+                                    <td>{assessment.weight * 100}%</td>
                                     <td>{assessment.max_score}</td>
-                                    <td>{assessment.benchmark}</td>
+                                    <td>{assessment.benchmark * 100}%</td>
                                     <td>{new Date(assessment.date_taken).toLocaleDateString()}</td>
                                     {learningOutcomes.map(lo => (
                                         <td key={lo.code} className="checkbox-cell">
@@ -534,16 +536,28 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                                     <label>
                                         Benchmark
                                         {showBenchmarkError && (
-                                            <span className="error-message-inline">Should not exceed 1.</span>
+                                            <span className="error-message-inline">Should not exceed 100.</span>
                                         )}
                                     </label>
-                                    <input
-                                        type="number"
+                                    <NumericFormat
                                         name="benchmark"
-                                        value={formData.benchmark}
-                                        onChange={handleFormChange}
-                                        placeholder=""
-                                        className={showBenchmarkError ? 'input-error' : ''}
+                                        value={formData.benchmark * 100}
+                                        onValueChange={(values) => {
+                                            const enteredPercent = values.floatValue ?? "";
+                                            const decimalValue = enteredPercent === "" ? "" : enteredPercent / 100;
+
+                                            handleFormChange({
+                                            target: {
+                                                name: "benchmark",
+                                                value: decimalValue,
+                                            },
+                                            });
+                                        }}
+                                        className={showBenchmarkError ? "input-error" : ""}
+                                        allowNegative={false}
+                                        decimalScale={2}
+                                        suffix="%"
+                                        customInput="input"
                                     />
                                 </div>
                             </div>
@@ -559,20 +573,33 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                                         placeholder=""
                                     />
                                 </div>
+
                                 <div className="form-group">
                                     <label>
                                         Weight
                                         {showWeightError && (
-                                            <span className="error-message-inline">Should not exceed 1.</span>
+                                            <span className="error-message-inline">Should not exceed 100.</span>
                                         )}
-                                        </label>
-                                    <input
-                                        type="number"
+                                    </label>
+                                    <NumericFormat
                                         name="weight"
-                                        value={formData.weight}
-                                        onChange={handleFormChange}
-                                        placeholder=""
-                                        className={showWeightError ? 'input-error' : ''}
+                                        value={formData.weight * 100}
+                                        onValueChange={(values) => {
+                                            const enteredPercent = values.floatValue ?? "";
+                                            const decimalValue = enteredPercent === "" ? "" : enteredPercent / 100;
+
+                                            handleFormChange({
+                                            target: {
+                                                name: "weight",
+                                                value: decimalValue,
+                                            },
+                                            });
+                                        }}
+                                        className={showWeightError ? "input-error" : ""}
+                                        allowNegative={false}
+                                        decimalScale={2}
+                                        suffix="%"
+                                        customInput="input"
                                     />
                                 </div>
                             </div>
