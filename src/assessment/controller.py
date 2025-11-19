@@ -34,7 +34,7 @@ def add_assessment():
         max_score = data.get('max_score')
         benchmark = float(data.get('benchmark'))
         assessment_type = data.get('type').title().strip()
-        group_title = data.get('group_title')
+        weight = float(data.get('weight'))
         section_code = data.get('section_code')
         academic_year = data.get('academic_year')
         semester = data.get('semester')
@@ -42,7 +42,7 @@ def add_assessment():
         selected_outcomes = data.get('selectedOutcomes', [])
         
         result = add_assessment_db(title, date_held, description, max_score, 
-                                   benchmark, assessment_type, group_title, 
+                                   benchmark, assessment_type, weight, 
                                    section_code, academic_year, semester, subject_code)
         
         if result and selected_outcomes:
@@ -65,7 +65,7 @@ def edit_assessment():
         max_score = data.get('max_score')
         benchmark = float(data.get('benchmark'))
         assessment_type = data.get('type').title().strip()
-        group_title = data.get('group_title')
+        weight = data.get('weight')
         section_code = data.get('section_code')
         academic_year = data.get('academic_year')
         semester = data.get('semester')
@@ -73,7 +73,7 @@ def edit_assessment():
         selected_outcomes = data.get('selectedOutcomes', [])
         
         result = edit_assessment_db(old_title, new_title, date_held, description, max_score, 
-                                  benchmark, assessment_type, group_title, section_code, 
+                                  benchmark, assessment_type, weight, section_code, 
                                   academic_year, semester, subject_code, selected_outcomes)
         
         if result:

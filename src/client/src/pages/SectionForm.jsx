@@ -38,6 +38,9 @@ export default function SectionForm() {
       .then(
         data => {
           setAcademicYears(data.academic_years);
+          if(action === 'add') {
+            setAcademicYearValue(data.academic_years[0])
+          }
       })
       .catch(error => console.error("Error:", error));
 

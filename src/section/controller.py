@@ -1,11 +1,11 @@
 from flask import jsonify, request
 from . import sec_bp
 from .model import *
+from src.utils.general import get_current_user_id
 
-# Please modify this to include the users/faculty entity
-@sec_bp.route("/get_subjects", methods=['GET'])
-def subjects():
-    subject_list = get_all_sections('2022-0001') # Please modify to use the faculty_id param
+@sec_bp.route("/api/section", methods=['GET'])
+def section():
+    subject_list = get_all_sections(get_current_user_id())
     return jsonify({"subjects":subject_list})
 
 @sec_bp.route("/api/section/academic_years", methods=['GET'])
@@ -29,7 +29,7 @@ def add_section():
         subject_code=subject_code,
         subject_name=subject_name,
         learning_outcomes=learning_outcomes,
-        faculty_id='2022-0001'  #Faculty ID Placeholder
+        user_id=get_current_user_id()#Faculty ID Placeholder
     )
     return jsonify({"message": status[0]}), status[1]
 
@@ -44,7 +44,7 @@ def section_details():
         subject_code=subject_code,
         academic_year=academic_year,
         semester=semester,
-        faculty_id='2022-0001'
+        user_id=get_current_user_id()
     )
 
     return jsonify(section), 200
@@ -52,7 +52,6 @@ def section_details():
 @sec_bp.route("/api/section/edit", methods=["PUT"])
 def edit_section():
     data = request.get_json()
-    print(data)
     orig_section_code = data['section_code']
     orig_subject_code = data['subject_code']
     orig_academic_year = data['academic_year']
@@ -74,7 +73,7 @@ def edit_section():
         academic_year=academic_year,
         semester=semester,
         learning_outcomes=learning_outcomes,
-        faculty_id='2022-0001'
+        user_id=get_current_user_id()
     )
 
     return jsonify({'message' : status[0]}), status[1]

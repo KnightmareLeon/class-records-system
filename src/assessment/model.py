@@ -19,19 +19,7 @@ def get_assessments(section_code, academic_year, semester, subject_code):
         """
         cursor.execute(lo_query, params)
         learning_outcomes = cursor.fetchall()
-        
-        ag_query = """
-            SELECT DISTINCT group_title, weight
-            FROM assessment_group
-            WHERE section_code = %s
-              AND academic_year = %s
-              AND semester = %s
-              AND subject_code = %s
-            ORDER BY group_title
-        """
-        cursor.execute(ag_query, params)
-        assessment_groups = cursor.fetchall()
-        
+
         query = """
             SELECT 
                 a.*,
@@ -56,8 +44,7 @@ def get_assessments(section_code, academic_year, semester, subject_code):
         
         return {
             'assessments': assessments,
-            'learning_outcomes': learning_outcomes,
-            'assessment_groups': assessment_groups
+            'learning_outcomes': learning_outcomes
         }
     except Exception as e:
         print(f"Error: {e}")
@@ -95,19 +82,19 @@ def delete_assessment_db(title, section_code, academic_year, semester, subject_c
         release_connection(db)
 
 def add_assessment_db(title, date_held, description, max_score, benchmark, type_val, 
-                       group_title, section_code, academic_year, semester, subject_code):
+                       weight, section_code, academic_year, semester, subject_code):
     try:
         db = get_connection()
         cursor = db.cursor()
         
         query = """
             INSERT INTO assessment 
-            (title, description, max_score, type, group_title, section_code, 
+            (title, description, max_score, type, weight, section_code, 
              academic_year, semester, subject_code, date_taken, benchmark)
             VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
         """
         
-        cursor.execute(query, (title, description, max_score, type_val, group_title, 
+        cursor.execute(query, (title, description, max_score, type_val, weight, 
                               section_code, academic_year, semester, subject_code, 
                               date_held, benchmark))
         db.commit()
@@ -148,7 +135,7 @@ def add_assessment_learning_outcomes(title, section_code, academic_year,
         release_connection(db)
 
 def edit_assessment_db(old_title, new_title, date_held, description, max_score, benchmark, 
-                     type_val, group_title, section_code, academic_year, semester, 
+                     type_val, weight, section_code, academic_year, semester, 
                      subject_code, learning_outcome_codes):
     try:
         db = get_connection()
@@ -157,7 +144,7 @@ def edit_assessment_db(old_title, new_title, date_held, description, max_score, 
         query = """
             UPDATE assessment 
             SET title = %s, description = %s, max_score = %s, type = %s, 
-                group_title = %s, date_taken = %s, benchmark = %s
+                weight = %s, date_taken = %s, benchmark = %s
             WHERE title = %s 
             AND section_code = %s 
             AND academic_year = %s
@@ -165,7 +152,7 @@ def edit_assessment_db(old_title, new_title, date_held, description, max_score, 
             AND subject_code = %s
         """
         
-        cursor.execute(query, (new_title, description, max_score, type_val, group_title, 
+        cursor.execute(query, (new_title, description, max_score, type_val, weight, 
                               date_held, benchmark, old_title, section_code, academic_year, 
                               semester, subject_code))
         

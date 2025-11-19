@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import { NumericFormat } from "react-number-format";
+
 import './AssessmentsTab.css';
 
 import TrashIcon from "../../../assets/TrashIcon.svg";
@@ -11,7 +13,6 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
     // DATA STATES
     const [assessments, setAssessments] = useState([]);
     const [learningOutcomes, setLearningOutcomes] = useState([]);
-    const [assessmentGroups, setAssessmentGroups] = useState([]);
     const [searchTerm, setSearchTerm] = useState('');
 
     // CRUD MODAL STATES
@@ -30,14 +31,15 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
     const [showOutcomeError, setShowOutcomeError] = useState(false);
     const [showMissingFieldError, setShowMissingFieldError] = useState(false);
     const [showBenchmarkError, setShowBenchmarkError] = useState(false);
+    const [showWeightError, setShowWeightError] = useState(false);
 
     const [formData, setFormData] = useState({
         title: '',
         date_held: '',
         max_score: '',
-        benchmark: '',
+        benchmark: '0.01',
         type: '',
-        group_title: '',
+        weight: '0.01',
         description: '',
         selectedOutcomes: []
     });
@@ -82,7 +84,6 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
 
             setAssessments(data.assessments);
             setLearningOutcomes(data.learning_outcomes);
-            setAssessmentGroups(data.assessment_groups || []);
         } catch (error) {
             console.error('Error fetching assessments:', error);
         }
@@ -97,9 +98,9 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                 title: '',
                 date_held: new Date().toISOString().split('T')[0],
                 max_score: '',
-                benchmark: '',
+                benchmark: '0.01',
                 type: '',
-                group_title: '',
+                weight: '0.01',
                 description: '',
                 selectedOutcomes: []
             });
@@ -111,7 +112,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                 max_score: assessment.max_score,
                 benchmark: assessment.benchmark,
                 type: assessment.type,
-                group_title: assessment.group_title,
+                weight: assessment.weight,
                 description: assessment.description,
                 selectedOutcomes: assessment.linked_outcomes || []
             });
@@ -125,13 +126,14 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
         setShowOutcomeError(false);
         setShowMissingFieldError(false);
         setShowBenchmarkError(false);
+        setShowWeightError(false);
         setFormData({
             title: '',
             date_held: '',
             max_score: '',
-            benchmark: '',
+            benchmark: '0.01',
             type: '',
-            group_title: '',
+            weight: '0.01',
             description: '',
             selectedOutcomes: []
         });
@@ -150,6 +152,10 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
 
         if (name === 'benchmark' && showBenchmarkError) {
             setShowBenchmarkError(false);
+        }
+
+        if (name === 'weight' && showWeightError) {
+            setShowWeightError(false);
         }
 
         if (showMissingFieldError || showOutcomeError) {
@@ -173,7 +179,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
     };
 
     const handleSubmit = async () => {
-        if (!formData.title || !formData.date_held || !formData.max_score || !formData.benchmark || !formData.type || !formData.group_title || !formData.description) {
+        if (!formData.title || !formData.date_held || !formData.max_score || !formData.benchmark || !formData.type || !formData.weight || !formData.description) {
             setShowMissingFieldError(true);
             return;
         }
@@ -188,6 +194,11 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
             return;
         }
 
+        if (parseFloat(formData.weight) > 1) {
+            setShowWeightError(true);
+            return;
+        }
+
         if (modalMode === 'edit') {
             const originalData = {
                 title: assessmentToEdit.title,
@@ -195,7 +206,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                 max_score: assessmentToEdit.max_score,
                 benchmark: assessmentToEdit.benchmark,
                 type: assessmentToEdit.type,
-                group_title: assessmentToEdit.group_title,
+                weight: assessmentToEdit.weight,
                 description: assessmentToEdit.description,
                 selectedOutcomes: assessmentToEdit.linked_outcomes || []
             };
@@ -206,7 +217,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                 parseInt(formData.max_score) !== originalData.max_score ||
                 parseFloat(formData.benchmark) !== originalData.benchmark ||
                 formData.type !== originalData.type ||
-                formData.group_title !== originalData.group_title ||
+                parseFloat(formData.weight) !== originalData.weight ||
                 formData.description !== originalData.description ||
                 JSON.stringify(formData.selectedOutcomes.sort()) !== JSON.stringify(originalData.selectedOutcomes.sort());
 
@@ -242,7 +253,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                 max_score: parseInt(formData.max_score),
                 benchmark: parseFloat(formData.benchmark),
                 type: formData.type,
-                group_title: formData.group_title,
+                weight: parseFloat(formData.weight),
                 section_code: section_code,
                 academic_year: academic_year,
                 semester: semesterNumber,
@@ -360,7 +371,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                             <th>TITLE</th>
                             <th>ASSESSMENT TYPE</th>
                             <th>DESCRIPTION</th>
-                            <th>ASSESSMENT GROUP</th>
+                            <th>WEIGHT</th>
                             <th>MAX SCORE</th>
                             <th>BENCHMARK</th>
                             <th>DATE HELD</th>
@@ -380,9 +391,9 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                                     <td>{assessment.title}</td>
                                     <td>{assessment.type}</td>
                                     <td>{assessment.description}</td>
-                                    <td>{assessment.group_title}</td>
+                                    <td>{assessment.weight * 100}%</td>
                                     <td>{assessment.max_score}</td>
-                                    <td>{assessment.benchmark}</td>
+                                    <td>{assessment.benchmark * 100}%</td>
                                     <td>{new Date(assessment.date_taken).toLocaleDateString()}</td>
                                     {learningOutcomes.map(lo => (
                                         <td key={lo.code} className="checkbox-cell">
@@ -525,16 +536,28 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                                     <label>
                                         Benchmark
                                         {showBenchmarkError && (
-                                            <span className="error-message-inline">Should not exceed 1.</span>
+                                            <span className="error-message-inline">Should not exceed 100.</span>
                                         )}
                                     </label>
-                                    <input
-                                        type="number"
+                                    <NumericFormat
                                         name="benchmark"
-                                        value={formData.benchmark}
-                                        onChange={handleFormChange}
-                                        placeholder=""
-                                        className={showBenchmarkError ? 'input-error' : ''}
+                                        value={formData.benchmark * 100}
+                                        onValueChange={(values) => {
+                                            const enteredPercent = values.floatValue ?? "";
+                                            const decimalValue = enteredPercent === "" ? "" : enteredPercent / 100;
+
+                                            handleFormChange({
+                                            target: {
+                                                name: "benchmark",
+                                                value: decimalValue,
+                                            },
+                                            });
+                                        }}
+                                        className={showBenchmarkError ? "input-error" : ""}
+                                        allowNegative={false}
+                                        decimalScale={2}
+                                        suffix="%"
+                                        customInput="input"
                                     />
                                 </div>
                             </div>
@@ -550,20 +573,34 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                                         placeholder=""
                                     />
                                 </div>
+
                                 <div className="form-group">
-                                    <label>Assessment Group</label>
-                                    <select
-                                        name="group_title"
-                                        value={formData.group_title}
-                                        onChange={handleFormChange}
-                                        className="form-select">
-                                        <option value="">Select a group</option>
-                                        {assessmentGroups.map(group => (
-                                            <option key={group.group_title} value={group.group_title}>
-                                                {group.group_title}
-                                            </option>
-                                        ))}
-                                    </select>
+                                    <label>
+                                        Weight
+                                        {showWeightError && (
+                                            <span className="error-message-inline">Should not exceed 100.</span>
+                                        )}
+                                    </label>
+                                    <NumericFormat
+                                        name="weight"
+                                        value={formData.weight * 100}
+                                        onValueChange={(values) => {
+                                            const enteredPercent = values.floatValue ?? "";
+                                            const decimalValue = enteredPercent === "" ? "" : enteredPercent / 100;
+
+                                            handleFormChange({
+                                            target: {
+                                                name: "weight",
+                                                value: decimalValue,
+                                            },
+                                            });
+                                        }}
+                                        className={showWeightError ? "input-error" : ""}
+                                        allowNegative={false}
+                                        decimalScale={2}
+                                        suffix="%"
+                                        customInput="input"
+                                    />
                                 </div>
                             </div>
 
