@@ -2,7 +2,7 @@ from flask import request, jsonify
 from . import std_bp
 from .model import *
 from ..assessment.model import *
-
+import pprint
 @std_bp.route("/api/students", methods=['GET'])
 def students():
   semester_map = {
@@ -28,20 +28,22 @@ def api_class_record():
         "Summer": 3
     }
 
-    sec_code = request.args.get("sec_code")
-    sub_code = request.args.get("sub_code")
-    a_year = request.args.get("a_year")
-    sem = request.args.get("sem")
+    sec_code = request.args.get("section_code")
+    sub_code = request.args.get("subject_code")
+    a_year = request.args.get("academic_year")
+    sem = request.args.get("semester")
 
     # convert semester string to integer if needed
     if sem in semester_map:
         sem = semester_map[sem]
     elif isinstance(sem, str) and sem.isdigit():
         sem = int(sem)
-
+    print(sec_code, sub_code, a_year, sem)
     try:
         # Use the new single-query model
         class_record = get_class_record(sec_code, sub_code, a_year, sem)
+        pprint.pprint(class_record['students'])
+        pprint.pprint(class_record['columns'])
         return jsonify(class_record)
     except Exception as e:
         return jsonify({"success": False, "error": str(e)})

@@ -178,7 +178,7 @@ def get_class_record(section_code, subject_code, academic_year, semester):
 
     # Pivot into student dicts
     students_map = {}
-    assessments_set = set()
+    assessments_set : set[str] = set()
     for row in rows:
         sid = row["student_id"]
         key = row["assessment_title"].lower().replace(" ", "_")
@@ -194,12 +194,25 @@ def get_class_record(section_code, subject_code, academic_year, semester):
         students_map[sid][key] = row["score"]
 
     # Format assessments for frontend
-    assessments = [{"title": a, "key": a.lower().replace(" ", "_")} for a in sorted(assessments_set)]
-
+    # assessments = [{"title": a, "key": a.lower().replace(" ", "_")} for a in sorted(assessments_set)]
+    columns = [
+      {'title' : 'STUDENT ID', 'key' : 'student_id'},
+      {'title' : 'FIRST NAME', 'key' : 'first_name'},
+      {'title' : 'LAST NAME', 'key' : 'last_name'}
+    ]
+    for a in sorted(assessments_set):
+      columns.append({"title": a, "key": a.lower().replace(" ", "_")})
+    
+    columns += [
+      {'title' : 'PERCENTAGE', 'key' : 'percentage'},
+      {'title' : 'GWA', 'key' : 'gwa'},
+      {'title' : 'EMAIL', 'key' : 'email'},
+    ]
     cursor.close()
     release_connection(db)
 
     return {
         "students": list(students_map.values()),
-        "assessments": assessments
+        #"assessments": assessments
+        'columns' : columns
     }
