@@ -42,7 +42,8 @@ def api_class_record():
     try:
         # Use the new single-query model
         class_record = get_class_record(sec_code, sub_code, a_year, sem)
-        pprint.pprint(class_record['students'])
+        pprint.pprint(class_record['class_records'])
+        pprint.pprint(class_record['assessments'])
         pprint.pprint(class_record['columns'])
         return jsonify(class_record)
     except Exception as e:

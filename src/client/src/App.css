@@ -380,6 +380,11 @@
   background-position: center;
 }
 
+.dsg-cell-header {
+  background-color: #A51D22 !important;
+  color: white !important;
+}
+
 @media (max-width: 768px) {
   .login-card {
     flex-direction: column;

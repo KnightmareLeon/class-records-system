@@ -140,79 +140,83 @@ def get_student_by_id(student_id):
   return student
 
 def get_class_record(section_code, subject_code, academic_year, semester):
+  try:
     db = get_connection()
     cursor = db.cursor(cursor_factory=RealDictCursor)
 
-    query = """
-    SELECT
-        s.student_id,
-        s.first_name,
-        s.last_name,
-        s.email,
-        e.grade,
-        a.title AS assessment_title,
-        t.score
-    FROM enrolls e
-    JOIN students s ON s.student_id = e.student_id
-    JOIN assessment a 
-        ON a.section_code = e.section_code
-        AND a.subject_code = e.subject_code
-        AND a.academic_year = e.academic_year
-        AND a.semester = e.semester
-    LEFT JOIN takes t 
-        ON t.student_id = s.student_id
-        AND t.title = a.title
-        AND t.section_code = e.section_code
-        AND t.subject_code = e.subject_code
-        AND t.academic_year = e.academic_year
-        AND t.semester = e.semester
-    WHERE e.section_code = %s
-      AND e.subject_code = %s
-      AND e.academic_year = %s
-      AND e.semester = %s
-    ORDER BY s.student_id, a.title;
-    """
+    asmt_query: str = (
+      "SELECT title, replace(title, ' ', '_') AS key, weight, max_score FROM assessment WHERE \n"
+      "section_code = %s AND "
+      "subject_code = %s AND "
+      "academic_year = %s AND "
+      "semester = %s ORDER BY title"
+    )
 
-    cursor.execute(query, (section_code, subject_code, academic_year, semester))
-    rows = cursor.fetchall()
+    cursor.execute(asmt_query, (section_code, subject_code, academic_year, semester))
+    asmts = cursor.fetchall()
 
-    # Pivot into student dicts
-    students_map = {}
-    assessments_set : set[str] = set()
-    for row in rows:
-        sid = row["student_id"]
-        key = row["assessment_title"].lower().replace(" ", "_")
-        assessments_set.add(row["assessment_title"])
-        if sid not in students_map:
-            students_map[sid] = {
-                "student_id": sid,
-                "first_name": row["first_name"],
-                "last_name": row["last_name"],
-                "email": row["email"],
-                "grade": row["grade"],
-            }
-        students_map[sid][key] = row["score"]
+    asmt_pivoted_colums : str = ','.join(
+      f'MAX(score) FILTER (WHERE title = \'{asmt['title']}\') AS \"{asmt['key']}\"'
+      for asmt in asmts
+    )
 
-    # Format assessments for frontend
-    # assessments = [{"title": a, "key": a.lower().replace(" ", "_")} for a in sorted(assessments_set)]
+    c_records_query: str = (
+      "SELECT "
+      "s.student_id, "
+	    "s.first_name, "
+	    "s.last_name,  "
+      f"{asmt_pivoted_colums}, "
+	    "e.grade, "
+	    "s.email "
+      "FROM students AS s \n"
+      "JOIN enrolls AS e ON e.student_id = s.student_id "
+      "JOIN takes AS t ON t.student_id = s.student_id "
+      "WHERE "
+      "e.section_code = %s AND e.subject_code = %s AND\n" 
+      "e.academic_year = %s AND e.semester = %s AND\n"
+      "t.section_code = %s AND t.subject_code = %s AND\n"
+      "t.academic_year = %s AND t.semester = %s\n"
+      "GROUP BY s.student_id, e.grade"
+    )
+
+    cursor.execute(
+      c_records_query, 
+      (section_code, subject_code, academic_year, semester, 
+      section_code, subject_code, academic_year, semester)
+    )
+    cls_records = cursor.fetchall()
+
     columns = [
       {'title' : 'STUDENT ID', 'key' : 'student_id'},
       {'title' : 'FIRST NAME', 'key' : 'first_name'},
       {'title' : 'LAST NAME', 'key' : 'last_name'}
     ]
-    for a in sorted(assessments_set):
-      columns.append({"title": a, "key": a.lower().replace(" ", "_")})
-    
+    for a in asmts:
+      columns.append({"title": a['title'], "key": a['key']})
+
     columns += [
       {'title' : 'PERCENTAGE', 'key' : 'percentage'},
       {'title' : 'GWA', 'key' : 'gwa'},
       {'title' : 'EMAIL', 'key' : 'email'},
     ]
-    cursor.close()
-    release_connection(db)
+
+    #Mapping assessment keys to their weight
+    asmt_map: dict[str, int] = {
+      a['key']: 
+        {
+          'weight':a['weight'],
+          'max_score':a['max_score']
+        } 
+      for a in asmts
+      }
 
     return {
-        "students": list(students_map.values()),
-        #"assessments": assessments
-        'columns' : columns
+        'class_records': cls_records,
+        'assessments': asmt_map,
+        'columns': columns
     }
+  except Exception as e:
+    print(f"Error: {e}")
+  finally:
+    cursor.close()
+    release_connection(db)
