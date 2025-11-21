@@ -349,7 +349,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
     );
 
     return (
-        <div className="assessment-container">
+        <div className="assessment-container margin-20">
             {/* SEARCH BAR */}
             <div className="search-bar-container">
                 <label htmlFor="search">Search:</label>

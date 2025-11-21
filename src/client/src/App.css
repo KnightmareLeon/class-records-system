@@ -385,6 +385,10 @@
   color: white !important;
 }
 
+.margin-20 {
+  margin: 20px
+}
+
 @media (max-width: 768px) {
   .login-card {
     flex-direction: column;

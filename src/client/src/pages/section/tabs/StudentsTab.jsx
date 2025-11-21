@@ -27,7 +27,7 @@ export default function StudentsTab({academic_year, semester, section_code, subj
     }, [section_code, subject_code, academic_year, semester]);
 
     return (
-        <div className="student-tab">
+        <div className="student-tab margin-20">
             <div className="search-container">
                 <span className="search-label">Search:</span>
             <StudentSearchBar />
