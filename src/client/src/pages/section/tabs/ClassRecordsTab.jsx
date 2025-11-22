@@ -1,7 +1,8 @@
 import { useEffect, useState} from 'react'
 import {DynamicDataSheetGrid, textColumn, floatColumn, keyColumn } from 'react-datasheet-grid'
-import ConfirmationDialog from "../../../components/utils/ConfirmationDialog";
 
+import ConfirmationDialog from "../../../components/utils/ConfirmationDialog";
+import StatusDialog from "../../../components/utils/StatusDialog";
 import WarningIcon from "../../../assets/exclamation-circle.svg";
 import CheckIcon from "../../../assets/check-circle.svg";
 import SaveIcon from "../../../assets/floppy-fill.svg";
@@ -43,6 +44,8 @@ export default function ClassRecordsTab({academic_year, semester, section_code, 
 
   /*DIALOG STATES */
   const [ openConfirmDialog, setOpenConfirmDialog ] = useState(false);
+  const [ openSaveStatusDialog, setOpenSaveStatusDialog ] = useState(false);
+  const [ saveStatusText, setSaveStatusText ] = useState("")
   const [ action, setAction ] = useState(actionStates.save);
 
   const readOnlyColumns = [
@@ -50,15 +53,15 @@ export default function ClassRecordsTab({academic_year, semester, section_code, 
     "email", "percentage", "gwa"
   ];
 
-  function computeRow(row) {
-    const asmtValues = Object.keys(asmts).map(
+  function computeRow(row, asmts_obj) {
+    const asmtValues = Object.keys(asmts_obj).map(
       key => 
         Number(
           row[key] ?
-          row[key] / asmts[key].max_score * 100 * asmts[key].weight :
+          row[key] / asmts_obj[key].max_score * 100 * asmts_obj[key].weight :
           0
       ));
-
+    console.log(asmtValues)
     const percentage = asmtValues.reduce((a, b) => a + b, 0);
 
     let gwa = 5;
@@ -80,7 +83,7 @@ export default function ClassRecordsTab({academic_year, semester, section_code, 
   }
 
   const handleDataChange = (newData) => {
-    setData(newData.map(row => computeRow(row)));
+    setData(newData.map(row => computeRow(row, asmts)));
     setStatus(statusStates.unsaved)
   };
 
@@ -100,7 +103,9 @@ export default function ClassRecordsTab({academic_year, semester, section_code, 
       })
       .then(async (response) => {
           const data = await response.json();
-          alert(data.message)
+          setSaveStatusText(data.message);
+          setOpenSaveStatusDialog(true)
+          setStatus(statusStates.saved);
       })
     }
 
@@ -127,11 +132,9 @@ export default function ClassRecordsTab({academic_year, semester, section_code, 
             }));
 
             setAsmts(data.assessments)
-
             const computedRows = data.class_records.map(row =>
-              computeRow(row)
+              computeRow(row, data.assessments)
             );
-
             setColumns(mappedColumns);
             setData(computedRows);
         });
@@ -182,6 +185,13 @@ export default function ClassRecordsTab({academic_year, semester, section_code, 
           onConfirm={handleConfirm}
         >
         </ConfirmationDialog>
+        <StatusDialog
+          isOpen={openSaveStatusDialog}
+          onClose={() => setOpenSaveStatusDialog(false)}
+          text={saveStatusText}
+          title="Save Status"
+        >
+        </StatusDialog>
       </div>
     )
 }

@@ -21,4 +21,3 @@ def get_current_user_id() -> int:
 
 def convert_semester_value(semester: str):
     return _semester_map[semester]
-

@@ -58,7 +58,7 @@ def unenroll_student(student_id, sec_code, subject_code, a_year, sem):
 
 #Add student to current section
 #Will not add student to the student Table
-def enroll_student(student_id, section_code, subject_code, a_year, sem, grade=5):
+def enroll_student(student_id, section_code, subject_code, a_year, sem, grade=0):
   try:
     db = get_connection()
     cursor = db.cursor()
@@ -166,23 +166,18 @@ def get_class_record(section_code, subject_code, academic_year, semester):
 	    "s.first_name, "
 	    "s.last_name,  "
       f"{asmt_pivoted_colums}, "
-	    "e.grade, "
 	    "s.email "
       "FROM students AS s \n"
-      "JOIN enrolls AS e ON e.student_id = s.student_id "
       "JOIN takes AS t ON t.student_id = s.student_id "
       "WHERE "
-      "e.section_code = %s AND e.subject_code = %s AND\n" 
-      "e.academic_year = %s AND e.semester = %s AND\n"
       "t.section_code = %s AND t.subject_code = %s AND\n"
       "t.academic_year = %s AND t.semester = %s\n"
-      "GROUP BY s.student_id, e.grade"
+      "GROUP BY s.student_id ORDER BY s.student_id ASC"
     )
 
     cursor.execute(
       c_records_query, 
-      (section_code, subject_code, academic_year, semester, 
-      section_code, subject_code, academic_year, semester)
+      (section_code, subject_code, academic_year, semester)
     )
     cls_records = cursor.fetchall()
 
@@ -220,3 +215,85 @@ def get_class_record(section_code, subject_code, academic_year, semester):
   finally:
     cursor.close()
     release_connection(db)
+
+def update_class_record(
+    section_code: str,
+    subject_code: str,
+    academic_year: str,
+    semester: str,
+    data_list: list[dict[str, str | int]]):
+
+    non_assessment_cols: list[str] = [
+      "student_id",
+      "first_name",
+      "last_name",
+      "percentage",
+      "gwa",
+      "email"
+    ]
+    cols = list(data_list[0].keys())
+    asmts: list[dict[str,str]] = []
+    for key in cols:
+      if key not in non_assessment_cols:
+        asmts.append({
+          'key': key,
+          'title': key.replace("_"," ")
+        })
+    try:
+      db = get_connection()
+      cursor = db.cursor(cursor_factory=RealDictCursor)
+      for data in data_list:
+        for asmt in asmts:
+          asmt_update_query = (
+              "UPDATE takes SET "
+              "score = %s "
+              "WHERE "
+              "section_code = %s AND "
+              "subject_code = %s AND "
+              "academic_year = %s AND "
+              "semester = %s AND "
+              "student_id = %s AND "
+              f"title = \'{asmt['title']}\'"
+          )
+          cursor.execute(
+            asmt_update_query,
+            (
+              data[asmt['key']],
+              section_code,
+              subject_code,
+              academic_year,
+              semester,
+              data['student_id']
+            )
+          )
+          db.commit()
+
+        grade_update_query = (
+          "UPDATE enrolls SET "
+          "grade = %s "
+          "WHERE "
+          "section_code = %s AND "
+          "subject_code = %s AND "
+          "academic_year = %s AND "
+          "semester = %s AND "
+          "student_id = %s"
+        )
+        cursor.execute(
+          grade_update_query,
+          (
+            data['percentage'],
+            section_code,
+            subject_code,
+            academic_year,
+            semester,
+            data['student_id']
+          )
+        )
+        db.commit()
+    except Exception as e:
+      print(f"Error: {e}")
+      db.rollback()
+      raise e
+    finally:
+      cursor.close()
+      release_connection(db)

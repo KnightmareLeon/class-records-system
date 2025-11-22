@@ -37,12 +37,17 @@ def save_class_records():
   a_year = data.get("academic_year")
   sem = convert_semester_value(data.get("semester"))
   data_list = data.get("data")
-  pprint.pprint(data_list)
-  pprint.pprint(sec_code)
-  pprint.pprint(sub_code)
-  pprint.pprint(a_year)
-  pprint.pprint(sem)
-  return jsonify({"message":"Successful saved!"})
+  try:
+    update_class_record(
+      section_code=sec_code,
+      subject_code=sub_code,
+      academic_year=a_year,
+      semester=sem,
+      data_list=data_list
+    )
+    return jsonify({"message":"Data successfully saved!"}), 200
+  except Exception as e:
+    return jsonify({"message":"ERROR"}), 500
 
 @std_bp.route("/api/add/student", methods=['POST'])
 def add_students():

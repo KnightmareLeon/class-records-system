@@ -12,9 +12,9 @@ export default function ConfirmationDialog({ isOpen, onClose, onConfirm, text, t
 
   if (!isOpen) return null;
     return (
-      <div className="modal-overlay overlay-show" onClick={onClose}>
+      <div className="modal-overlay" onClick={onClose}>
         <div 
-          className="confirmation-dialog-modal-content confirmation-dialog-modal-show"
+          className="confirmation-dialog-modal-content"
           onClick={(e) => e.stopPropagation()}
         >
           <form onSubmit={onConfirm}>
