@@ -385,8 +385,61 @@
   color: white !important;
 }
 
+/*GENERAL BUTTON CLASS*/
+.action-button{
+  color: white;
+  padding: 10px 24px;
+  border-radius: 20px;
+  border: none;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+/*Wrapper for a set of two buttons: cancel and submit/done/confirm*/
+.cancel-confirm-buttons{
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 20px;
+}
+
+/*GENERAL BACKGROUND CLASSES*/
+/*For now mainly used for buttons*/
+.primary-red-background{
+  background-color: #a51d22;
+}
+
+.primary-red-background:hover{
+  background-color: #7f1d1d;
+}
+
+.primary-yellow-background{
+  background-color: #FBAC45;
+}
+
+.primary-yellow-background:hover{
+  background-color: #CA7C16;
+}
+
+/*GENERAL MARGIN CLASSES*/
 .margin-20 {
   margin: 20px
+}
+
+/*GENERAL MODAL CLASSES*/
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
 }
 
 @media (max-width: 768px) {

@@ -217,11 +217,15 @@ export default function SectionForm() {
             })}
           </div>
         </div>
-        <div className="section-form-buttons">
-          <button type="submit" className="submit">Submit</button>
+        <div className="cancel-confirm-buttons">
+          <button 
+            type="submit"
+            className="submit action-button primary-yellow-background">
+              Submit
+          </button>
           <button 
             type="button"
-            className="cancel" 
+            className="cancel action-button primary-red-background" 
             onClick={() => setTimeout(() => navigate("/dashboard"), 0)}
           >
             Cancel

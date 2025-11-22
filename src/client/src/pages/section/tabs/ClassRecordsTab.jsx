@@ -1,5 +1,6 @@
-import { useEffect, useState, useMemo} from 'react'
+import { useEffect, useState} from 'react'
 import {DynamicDataSheetGrid, textColumn, floatColumn, keyColumn } from 'react-datasheet-grid'
+import ConfirmationDialog from "../../../components/utils/ConfirmationDialog";
 
 import WarningIcon from "../../../assets/exclamation-circle.svg";
 import CheckIcon from "../../../assets/check-circle.svg";
@@ -9,7 +10,8 @@ import RefreshIcon from "../../../assets/arrow-clockwise.svg";
 import './ClassRecordsTab.css'
 
 export default function ClassRecordsTab({academic_year, semester, section_code, subject_code}) {
-  const statusState = {
+
+  const statusStates = {
     saved: {
       text: "Data is up to date.",
       icon: CheckIcon,
@@ -20,13 +22,28 @@ export default function ClassRecordsTab({academic_year, semester, section_code, 
       icon: WarningIcon,
       class: "unsaved"
     }
-  }
+  };
 
+  const actionStates = {
+    save:{
+      text: "Please confirm that you want to save the data.",
+      title: "Confirm Save"
+    },
+    refresh:{
+      text: "Please confirm that you want to refresh the table.",
+      title: "Confirm Refresh"
+    }
+  };
+
+  /*DATA STATES */
   const [ data, setData ] = useState([]);
   const [ columns, setColumns ] = useState([]);
   const [ asmts, setAsmts ] = useState({});
-  const [ saved, setSaved ] = useState(true);
-  const [ status, setStatus] = useState(statusState.saved)
+  const [ status, setStatus] = useState(statusStates.saved)
+
+  /*DIALOG STATES */
+  const [ openConfirmDialog, setOpenConfirmDialog ] = useState(false);
+  const [ action, setAction ] = useState(actionStates.save);
 
   const readOnlyColumns = [
     "student_id", "first_name", "last_name", 
@@ -57,15 +74,14 @@ export default function ClassRecordsTab({academic_year, semester, section_code, 
 
     return {
       ...row,
-      percentage: Number(percentage.toFixed(2)),
-      gwa: Number(gwa.toFixed(20)),
+      percentage: percentage.toFixed(2),
+      gwa: gwa.toFixed(2),
     };
   }
 
   const handleDataChange = (newData) => {
     setData(newData.map(row => computeRow(row)));
-    setSaved(false);
-    setStatus(statusState.unsaved)
+    setStatus(statusStates.unsaved)
   };
 
   useEffect(() => {
@@ -106,11 +122,23 @@ export default function ClassRecordsTab({academic_year, semester, section_code, 
             <span className={status.class}>{status.text}</span>
           </div>
           <div className='cls-rcd-tab-buttons'>
-            <button className='button'>
+            <button
+              className='button action-button primary-red-background'
+              onClick={() => {
+                setOpenConfirmDialog(true);
+                setAction(actionStates.refresh);
+              }}
+            >
               <img src={RefreshIcon}></img>
               Refresh
             </button>
-            <button className='button'>
+            <button 
+              className='button action-button primary-red-background'
+              onClick={() => {
+                setOpenConfirmDialog(true);
+                setAction(actionStates.save);
+              }}
+            >
               <img src={SaveIcon}></img>
               Save
             </button>
@@ -123,6 +151,13 @@ export default function ClassRecordsTab({academic_year, semester, section_code, 
           lockRows={true}
           disableExpandSelection={true}
         />
+        <ConfirmationDialog
+          isOpen={openConfirmDialog}
+          onClose={() => setOpenConfirmDialog(false)}
+          text={action.text}
+          title={action.title}
+        >
+        </ConfirmationDialog>
       </div>
     )
 }
