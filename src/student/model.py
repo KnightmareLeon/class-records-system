@@ -149,7 +149,7 @@ def get_class_record(section_code, subject_code, academic_year, semester):
       "section_code = %s AND "
       "subject_code = %s AND "
       "academic_year = %s AND "
-      "semester = %s ORDER BY title"
+      "semester = %s ORDER BY date_taken"
     )
 
     cursor.execute(asmt_query, (section_code, subject_code, academic_year, semester))
