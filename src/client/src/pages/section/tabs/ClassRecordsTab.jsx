@@ -3,6 +3,7 @@ import {DynamicDataSheetGrid, textColumn, floatColumn, keyColumn } from 'react-d
 
 import ConfirmationDialog from "../../../components/utils/ConfirmationDialog";
 import StatusDialog from "../../../components/utils/StatusDialog";
+
 import WarningIcon from "../../../assets/exclamation-circle.svg";
 import CheckIcon from "../../../assets/check-circle.svg";
 import SaveIcon from "../../../assets/floppy-fill.svg";
@@ -31,13 +32,14 @@ export default function ClassRecordsTab({academic_year, semester, section_code, 
       title: "Confirm Save"
     },
     refresh:{
-      text: "Please confirm that you want to refresh the table.",
+      text: "Please confirm that you want to refresh the table back to its last saved state.",
       title: "Confirm Refresh"
     }
   };
 
   /*DATA STATES */
   const [ data, setData ] = useState([]);
+  const [ lastSavedData, setLastSavedData] = useState([]);
   const [ columns, setColumns ] = useState([]);
   const [ asmts, setAsmts ] = useState({});
   const [ status, setStatus] = useState(statusStates.saved)
@@ -102,11 +104,16 @@ export default function ClassRecordsTab({academic_year, semester, section_code, 
         })
       })
       .then(async (response) => {
-          const data = await response.json();
-          setSaveStatusText(data.message);
-          setOpenSaveStatusDialog(true)
+          const resp_data = await response.json();
+          setSaveStatusText(resp_data.message);
+          setOpenSaveStatusDialog(true);
+          setLastSavedData(data);
           setStatus(statusStates.saved);
       })
+    } 
+    else if (JSON.stringify(action) === JSON.stringify(actionStates.refresh)){
+      setData(lastSavedData);
+      setStatus(statusStates.saved);
     }
 
     setOpenConfirmDialog(false);
@@ -137,6 +144,7 @@ export default function ClassRecordsTab({academic_year, semester, section_code, 
             );
             setColumns(mappedColumns);
             setData(computedRows);
+            setLastSavedData(computedRows);
         });
     }, []);
 
