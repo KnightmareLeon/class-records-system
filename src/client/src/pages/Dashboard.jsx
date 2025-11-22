@@ -24,7 +24,7 @@ function Dashboard() {
 
   // Fetch API Route
   useEffect(() => {
-    fetch("http://127.0.0.1:5000/api/section")
+    fetch("/api/section")
       .then((response) => response.json())
       .then((data) => {
         setSubjects(data.subjects);
