@@ -84,6 +84,29 @@ export default function ClassRecordsTab({academic_year, semester, section_code, 
     setStatus(statusStates.unsaved)
   };
 
+  const handleConfirm = async (e) => {
+    e.preventDefault();
+    if(JSON.stringify(action) === JSON.stringify(actionStates.save)){
+      fetch("/api/class_record", {
+        method: 'POST',
+        headers: {'Content-Type': "application/json"},
+        body: JSON.stringify({
+          academic_year,
+          semester,
+          section_code,
+          subject_code,
+          data
+        })
+      })
+      .then(async (response) => {
+          const data = await response.json();
+          alert(data.message)
+      })
+    }
+
+    setOpenConfirmDialog(false);
+  }
+
   useEffect(() => {
     const params = new URLSearchParams({
         academic_year,
@@ -91,7 +114,7 @@ export default function ClassRecordsTab({academic_year, semester, section_code, 
         section_code,
         subject_code
     })
-    fetch(`http://127.0.0.1:5000/api/class_record?${params.toString()}`)
+    fetch(`/api/class_record?${params.toString()}`)
       .then(response => response.json())
       .then(
         data => {
@@ -125,8 +148,8 @@ export default function ClassRecordsTab({academic_year, semester, section_code, 
             <button
               className='button action-button primary-red-background'
               onClick={() => {
-                setOpenConfirmDialog(true);
                 setAction(actionStates.refresh);
+                setOpenConfirmDialog(true);
               }}
             >
               <img src={RefreshIcon}></img>
@@ -135,8 +158,8 @@ export default function ClassRecordsTab({academic_year, semester, section_code, 
             <button 
               className='button action-button primary-red-background'
               onClick={() => {
-                setOpenConfirmDialog(true);
                 setAction(actionStates.save);
+                setOpenConfirmDialog(true);
               }}
             >
               <img src={SaveIcon}></img>
@@ -156,6 +179,7 @@ export default function ClassRecordsTab({academic_year, semester, section_code, 
           onClose={() => setOpenConfirmDialog(false)}
           text={action.text}
           title={action.title}
+          onConfirm={handleConfirm}
         >
         </ConfirmationDialog>
       </div>

@@ -17,24 +17,25 @@ export default function ConfirmationDialog({ isOpen, onClose, onConfirm, text, t
           className="confirmation-dialog-modal-content confirmation-dialog-modal-show"
           onClick={(e) => e.stopPropagation()}
         >
-          <h2 className='confirmation-dialog-title'>{title}</h2>
-          <p>{text}</p>
-          <div className="cancel-confirm-buttons">
-            <button
-              type="button"
-              className="action-button primary-yellow-background"
-              onClick={onConfirm}
-            >
-            Confirm
-            </button>
-            <button
-              type="button"
-              className="action-button primary-red-background"
-              onClick={onClose}
-            >
-            Cancel
-            </button>
-          </div>
+          <form onSubmit={onConfirm}>
+            <h2 className='confirmation-dialog-title'>{title}</h2>
+            <p>{text}</p>
+            <div className="cancel-confirm-buttons">
+                <button
+                type="submit"
+                className="action-button primary-yellow-background"
+                >
+                Confirm
+                </button>
+                <button
+                type="button"
+                className="action-button primary-red-background"
+                onClick={onClose}
+                >
+                Cancel
+                </button>
+            </div>
+          </form>
         </div>
       </div>
     )
