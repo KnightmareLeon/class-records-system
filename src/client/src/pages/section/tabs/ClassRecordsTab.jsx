@@ -37,19 +37,22 @@ export default function ClassRecordsTab({academic_year, semester, section_code, 
     }
   };
 
-  /*DATA STATES */
+  /* DATA STATES */
   const [ data, setData ] = useState([]);
   const [ lastSavedData, setLastSavedData] = useState([]);
   const [ columns, setColumns ] = useState([]);
   const [ asmts, setAsmts ] = useState({});
   const [ status, setStatus] = useState(statusStates.saved)
 
-  /*DIALOG STATES */
+  /* DIALOG STATES */
   const [ openConfirmDialog, setOpenConfirmDialog ] = useState(false);
   const [ openSaveStatusDialog, setOpenSaveStatusDialog ] = useState(false);
   const [ saveStatusText, setSaveStatusText ] = useState("")
   const [ action, setAction ] = useState(actionStates.save);
 
+  /* CASE WHERE THERE ARE NO STUDENTS AND ASSESSMENTS YET */
+  const [ noStudents, setNoStudents ] = useState(false);
+  const [ noAssessments, setNoAssessments] = useState(false);
   const readOnlyColumns = [
     "student_id", "first_name", "last_name", 
     "email", "percentage", "gwa"
@@ -130,6 +133,8 @@ export default function ClassRecordsTab({academic_year, semester, section_code, 
       .then(response => response.json())
       .then(
         data => {
+            if(data.assessments === null) setNoAssessments(true);
+            if(data.class_records === null) setNoStudents(true);
             const mappedColumns = data.columns.map(col => ({ 
                 ...keyColumn(col.key, readOnlyColumns.includes(col.key)
                     ? textColumn
@@ -178,13 +183,13 @@ export default function ClassRecordsTab({academic_year, semester, section_code, 
             </button>
           </div>
         </div>
-        <DynamicDataSheetGrid
+        {!noAssessments && !noStudents && (<DynamicDataSheetGrid
           value={data}
           onChange={handleDataChange}
           columns={columns}
           lockRows={true}
           disableExpandSelection={true}
-        />
+        />)}
         <ConfirmationDialog
           isOpen={openConfirmDialog}
           onClose={() => setOpenConfirmDialog(false)}

@@ -155,6 +155,12 @@ def get_class_record(section_code, subject_code, academic_year, semester):
     cursor.execute(asmt_query, (section_code, subject_code, academic_year, semester))
     asmts = cursor.fetchall()
 
+    if len(asmts) < 1:
+      return  {
+        'class_records': None,
+        'assessments': None,
+        'columns': None
+      }
     asmt_pivoted_colums : str = ','.join(
       f'MAX(score) FILTER (WHERE title = \'{asmt['title']}\') AS \"{asmt['key']}\"'
       for asmt in asmts
@@ -206,7 +212,7 @@ def get_class_record(section_code, subject_code, academic_year, semester):
       }
 
     return {
-        'class_records': cls_records,
+        'class_records': cls_records if len(cls_records) > 0 else None,
         'assessments': asmt_map,
         'columns': columns
     }
