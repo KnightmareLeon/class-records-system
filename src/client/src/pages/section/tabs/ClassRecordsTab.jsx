@@ -96,7 +96,7 @@ export default function ClassRecordsTab({academic_year, semester, section_code, 
     e.preventDefault();
     if(JSON.stringify(action) === JSON.stringify(actionStates.save)){
       fetch("/api/class_record", {
-        method: 'POST',
+        method: 'PUT',
         headers: {'Content-Type': "application/json"},
         body: JSON.stringify({
           academic_year,
