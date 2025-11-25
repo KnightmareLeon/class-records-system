@@ -13,7 +13,7 @@ def academic_years():
     academic_yrs = get_academic_years()
     return jsonify({"academic_years":academic_yrs})
 
-@sec_bp.route("/api/section/add", methods=["POST"])
+@sec_bp.route("/api/section", methods=["POST"])
 def add_section():
     data = request.get_json()
     section_code = data['sectionCodeValue']
@@ -33,6 +33,18 @@ def add_section():
     )
     return jsonify({"message": status[0]}), status[1]
 
+@sec_bp.route("/api/section/<orig_a_year>/<orig_sem>/<orig_sec_code>/<orig_sub_code>/duplicate", methods=["POST"])
+def duplicate_section(orig_a_year, orig_sem, orig_sec_code, orig_sub_code):
+    data = request.get_json()
+    academic_year = data['academic_year']
+    semester = data['semester']
+    section_code = data['section_code']
+    subject_code = data['subject_code']
+    include_asmts = data['include_asmts']
+
+    print(data)
+    return jsonify({"message": "lel"}), 201
+
 @sec_bp.route("/api/section/details", methods=["GET"])
 def section_details():
     academic_year = request.args.get("academic_year")
@@ -49,7 +61,7 @@ def section_details():
 
     return jsonify(section), 200
 
-@sec_bp.route("/api/section/edit", methods=["PUT"])
+@sec_bp.route("/api/section", methods=["PUT"])
 def edit_section():
     data = request.get_json()
     orig_section_code = data['section_code']

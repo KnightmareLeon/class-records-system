@@ -71,7 +71,7 @@ export default function SectionForm() {
     event.preventDefault();
 
     if(action === 'add'){
-      fetch("/api/section/add", {
+      fetch("/api/section", {
         method: 'POST',
         headers: {'Content-Type': "application/json"},
         body: JSON.stringify({
@@ -92,7 +92,7 @@ export default function SectionForm() {
       })
     }
     else if (action === 'edit') {
-      fetch("/api/section/edit", {
+      fetch("/api/section", {
         method: 'PUT',
         headers: {'Content-Type': "application/json"},
         body: JSON.stringify({

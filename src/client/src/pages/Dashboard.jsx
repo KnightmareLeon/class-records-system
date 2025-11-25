@@ -58,7 +58,26 @@ function Dashboard() {
   };
 
   const handleDuplicateSubmit = (form) => {
-    alert(`Adding ${form.subject_code} ${form.section_code}, A.Y. ${form.academic_year} ${form.semester}, while including assessments?${form.include_asmts}`)
+    const academic_year = form.academic_year;
+    const semester = form.semester;
+    const section_code = form.section_code;
+    const subject_code = form.subject_code;
+    const include_asmts = form.include_asmts;
+    fetch(`/api/section/${sectionToBeDuplicated.academic_year}/${sectionToBeDuplicated.semester}/${sectionToBeDuplicated.section_code}/${sectionToBeDuplicated.subject_code}/duplicate`, {
+        method: 'POST',
+        headers: {'Content-Type': "application/json"},
+        body: JSON.stringify({
+          academic_year,
+          semester,
+          section_code,
+          subject_code,
+          include_asmts
+        })
+      })
+      .then(async (response) => {
+        const data = await response.json();
+        alert(data.message)
+      })
     setSectionToBeDuplicated(null);
     setDupModalOpen(false);
   }
