@@ -5,6 +5,7 @@ import SubjectCard from "../components/dashboard/SubjectCard.jsx";
 import SubjectRow from "../components/dashboard/SubjectRow.jsx";
 import AddSubject from "../components/dashboard/AddSubject.jsx";
 import DuplicateSectionDialog from "../components/dashboard/DuplicateSectionDialog.jsx";
+import StatusDialog from "../components/utils/StatusDialog.jsx";
 
 import GridIcon from "../assets/GridIcon.svg";
 import ListIcon from "../assets/ListIcon.svg";
@@ -23,6 +24,10 @@ function Dashboard() {
   const [ sectionToBeDuplicated, setSectionToBeDuplicated ] = useState(null);
   const [ isDupModalOpen, setDupModalOpen ] = useState(false);
   const [ academicYears, setAcademicYears ] = useState([]);
+
+  /*STATUS DIALOG STATES */
+  const [ statusDialogOpen, setStatusDialogOpen ] = useState(false);
+  const [ statusText, setStatusText ] = useState('');
 
   const { setTitle } = useTitle();
 
@@ -79,16 +84,17 @@ function Dashboard() {
       );
 
       const data = await response.json();
-      alert(data.message);
 
       await fetchSections();
 
       setSectionToBeDuplicated(null);
       setDupModalOpen(false);
       setSelectedFilter('all');
-
+      
+      setStatusText(data.message);
+      setStatusDialogOpen(true);
     } catch (error) {
-      alert(data.message);
+      alert(error);
     }
   }
 
@@ -177,6 +183,16 @@ function Dashboard() {
         onSubmit={handleDuplicateSubmit}
       >
       </DuplicateSectionDialog>
+      <StatusDialog
+        isOpen={statusDialogOpen}
+        onClose={() => {
+          setStatusDialogOpen(false);
+          setStatusText('');
+        }}
+        text={statusText}
+        title={'Duplicate Status'}
+      >
+      </StatusDialog>
     </div>
   );
 }
