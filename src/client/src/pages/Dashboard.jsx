@@ -15,6 +15,7 @@ function Dashboard() {
   const [subjects, setSubjects] = useState([]);
   const [selectedFilter, setSelectedFilter] = useState('all');
   const [filterOptions, setFilterOptions] = useState([]);
+  const [filteredSubjects, setFilteredSubjects] = useState([]);
   const [viewMode, setViewMode] = useState('grid');
   const [openMenuId, setOpenMenuId] = useState(null);
 
@@ -24,20 +25,11 @@ function Dashboard() {
   const [ academicYears, setAcademicYears ] = useState([]);
 
   const { setTitle } = useTitle();
-  
-  useEffect(() => {
-    setTitle("Dashboard");
-  }, []);
 
   // Fetch API Route
   useEffect(() => {
-    fetch("/api/section")
-      .then((response) => response.json())
-      .then((data) => {
-        setSubjects(data.subjects);
-        const filters = [...new Set(data.subjects.map(s => `${s.academic_year} ${s.semester}`))].sort();
-        setFilterOptions(filters);
-      });
+    setTitle("Dashboard");
+    fetchSections();
     fetch("/api/section/academic_years")
       .then(response => response.json())
       .then(
@@ -47,39 +39,57 @@ function Dashboard() {
       .catch(error => console.error("Error:", error));
   }, []);
 
-  // Filter subjects to be displayed based on selection
-  const filteredSubjects = selectedFilter === 'all'
-    ? subjects
-    : subjects.filter(subject => `${subject.academic_year} ${subject.semester}` === selectedFilter);
+  const fetchSections = async () =>{
+    fetch("/api/section")
+      .then((response) => response.json())
+      .then((data) => {
+        setSubjects(data.subjects);
+        const filters = [...new Set(data.subjects.map(s => `${s.academic_year} ${s.semester}`))].sort();
+        setFilterOptions(filters);
+        setSelectedFilter('all');
+        setFilteredSubjects(data.subjects);
+      });
+    }
 
   const handleDuplicate = (section) => {
     setSectionToBeDuplicated(section);
     setDupModalOpen(true);
   };
 
-  const handleDuplicateSubmit = (form) => {
+  const handleDuplicateSubmit = async (form) => {
     const academic_year = form.academic_year;
     const semester = form.semester;
     const section_code = form.section_code;
     const subject_code = form.subject_code;
     const include_asmts = form.include_asmts;
-    fetch(`/api/section/${sectionToBeDuplicated.academic_year}/${sectionToBeDuplicated.semester}/${sectionToBeDuplicated.section_code}/${sectionToBeDuplicated.subject_code}/duplicate`, {
-        method: 'POST',
-        headers: {'Content-Type': "application/json"},
-        body: JSON.stringify({
-          academic_year,
-          semester,
-          section_code,
-          subject_code,
-          include_asmts
-        })
-      })
-      .then(async (response) => {
-        const data = await response.json();
-        alert(data.message)
-      })
-    setSectionToBeDuplicated(null);
-    setDupModalOpen(false);
+    try {
+      const response = await fetch(
+        `/api/section/${sectionToBeDuplicated.academic_year}/${sectionToBeDuplicated.semester}/${sectionToBeDuplicated.section_code}/${sectionToBeDuplicated.subject_code}/duplicate`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            academic_year,
+            semester,
+            section_code,
+            subject_code,
+            include_asmts
+          })
+        }
+      );
+
+      const data = await response.json();
+      alert(data.message);
+
+      await fetchSections();
+
+      setSectionToBeDuplicated(null);
+      setDupModalOpen(false);
+      setSelectedFilter('all');
+
+    } catch (error) {
+      alert(data.message);
+    }
   }
 
   return (
@@ -89,7 +99,14 @@ function Dashboard() {
         <select
           id="filter"
           value={selectedFilter}
-          onChange={(e) => setSelectedFilter(e.target.value)}>
+          onChange={(e) =>{
+            setSelectedFilter(e.target.value);
+            setFilteredSubjects(
+              selectedFilter === 'all'
+              ? subjects
+              : subjects.filter(subject => `${subject.academic_year} ${subject.semester}` === selectedFilter)
+            )
+          }}>
           <option value="all">All</option>
           {filterOptions.map((option) => (
             <option key={option} value={option}>

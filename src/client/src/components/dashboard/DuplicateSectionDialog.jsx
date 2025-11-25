@@ -57,12 +57,13 @@ export default function DuplicateSectionDialog({section, academicYears, isOpen, 
             <div className="form-rowcolumn">
               <label htmlFor="section_code">Section Code</label>
                 <input
-                    type="text"
-                    id="section_code"
-                    name="section_code"
-                    value={formData.section_code}
-                    onChange={e => setFormData(prev => ({...prev, section_code:(e.target.value)}))}
-                    required>
+                  type="text"
+                  id="section_code"
+                  name="section_code"
+                  value={formData.section_code}
+                  maxLength={20}
+                  onChange={e => setFormData(prev => ({...prev, section_code:(e.target.value)}))}
+                  required>
                 </input>
               </div>
           </div>

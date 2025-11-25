@@ -1,7 +1,7 @@
 from flask import jsonify, request
 from . import sec_bp
 from .model import *
-from src.utils.general import get_current_user_id
+from src.utils.general import get_current_user_id, convert_semester_value
 
 @sec_bp.route("/api/section", methods=['GET'])
 def section():
@@ -42,8 +42,19 @@ def duplicate_section(orig_a_year, orig_sem, orig_sec_code, orig_sub_code):
     subject_code = data['subject_code']
     include_asmts = data['include_asmts']
 
-    print(data)
-    return jsonify({"message": "lel"}), 201
+    status = duplicate_section_db(
+        orig_section_code=orig_sec_code,
+        orig_academic_year=orig_a_year,
+        orig_semester=convert_semester_value(orig_sem),
+        orig_subject_code=orig_sub_code,
+        section_code=section_code,
+        academic_year=academic_year,
+        semester=convert_semester_value(semester),
+        subject_code=subject_code,
+        user_id=get_current_user_id(),
+        include_asmts=include_asmts
+    )
+    return jsonify({"message": f"{status[0]}"}), status[1]
 
 @sec_bp.route("/api/section/details", methods=["GET"])
 def section_details():

@@ -131,6 +131,7 @@ export default function SectionForm() {
                 type="text"
                 id="section_code"
                 name="section_code"
+                maxLength={20}
                 value={sectionCodeValue}
                 onChange={e => setSectionCodeValue(e.target.value)}
                 required>
@@ -141,6 +142,7 @@ export default function SectionForm() {
               <input
                 type="text"
                 id="subject_code"
+                maxLength={10}
                 name="subject_code"
                 value={subjectCodeValue}
                 onChange={e => setSubjectCodeValue(e.target.value)}
@@ -152,6 +154,7 @@ export default function SectionForm() {
               <input
                 type="text"
                 id="subject_name"
+                maxLength={128}
                 name="subject_name"
                 value={subjectNameValue}
                 onChange={e => setSubjectNameValue(e.target.value)}
