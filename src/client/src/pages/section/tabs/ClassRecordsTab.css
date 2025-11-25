@@ -1,0 +1,46 @@
+.cls-rcd-content-header{
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+.cls-rcd-status-message{
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+
+.cls-rcd-status-message span{
+  font-weight: bolder;
+}
+
+.saved{
+  color: #318338 !important
+}
+
+.unsaved{
+  color: #A51D22 !important
+}
+
+.cls-rcd-tab-buttons{
+  display: inline-flex;
+  gap: 10px;
+}
+
+.cls-rcd-tab-buttons button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 8rem;
+  transition: background-color 0.2s ease;
+}
+
+.dsg-cell-header {
+  background-color: #A51D22 !important;
+  color: white !important;
+  font-weight: bold;
+}

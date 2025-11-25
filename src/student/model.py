@@ -58,7 +58,7 @@ def unenroll_student(student_id, sec_code, subject_code, a_year, sem):
 
 #Add student to current section
 #Will not add student to the student Table
-def enroll_student(student_id, section_code, subject_code, a_year, sem, grade=5):
+def enroll_student(student_id, section_code, subject_code, a_year, sem, grade=0):
   try:
     db = get_connection()
     cursor = db.cursor()
@@ -138,68 +138,3 @@ def get_student_by_id(student_id):
     cursor.close()
     release_connection(db)
   return student
-
-def get_class_record(section_code, subject_code, academic_year, semester):
-    db = get_connection()
-    cursor = db.cursor(cursor_factory=RealDictCursor)
-
-    query = """
-    SELECT
-        s.student_id,
-        s.first_name,
-        s.last_name,
-        s.email,
-        e.grade,
-        a.title AS assessment_title,
-        t.score
-    FROM enrolls e
-    JOIN students s ON s.student_id = e.student_id
-    JOIN assessment a 
-        ON a.section_code = e.section_code
-        AND a.subject_code = e.subject_code
-        AND a.academic_year = e.academic_year
-        AND a.semester = e.semester
-    LEFT JOIN takes t 
-        ON t.student_id = s.student_id
-        AND t.title = a.title
-        AND t.section_code = e.section_code
-        AND t.subject_code = e.subject_code
-        AND t.academic_year = e.academic_year
-        AND t.semester = e.semester
-    WHERE e.section_code = %s
-      AND e.subject_code = %s
-      AND e.academic_year = %s
-      AND e.semester = %s
-    ORDER BY s.student_id, a.title;
-    """
-
-    cursor.execute(query, (section_code, subject_code, academic_year, semester))
-    rows = cursor.fetchall()
-
-    # Pivot into student dicts
-    students_map = {}
-    assessments_set = set()
-    for row in rows:
-        sid = row["student_id"]
-        key = row["assessment_title"].lower().replace(" ", "_")
-        assessments_set.add(row["assessment_title"])
-        if sid not in students_map:
-            students_map[sid] = {
-                "student_id": sid,
-                "first_name": row["first_name"],
-                "last_name": row["last_name"],
-                "email": row["email"],
-                "grade": row["grade"],
-            }
-        students_map[sid][key] = row["score"]
-
-    # Format assessments for frontend
-    assessments = [{"title": a, "key": a.lower().replace(" ", "_")} for a in sorted(assessments_set)]
-
-    cursor.close()
-    release_connection(db)
-
-    return {
-        "students": list(students_map.values()),
-        "assessments": assessments
-    }

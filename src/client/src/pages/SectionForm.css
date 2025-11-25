@@ -1,7 +1,3 @@
-.margin-20 {
-  margin: 20px
-}
-
 .justify-content-space-around{
   justify-content: space-around;
 }
@@ -53,38 +49,4 @@
   flex: 1;
   min-width: 0;
   box-sizing: border-box;
-}
-
-.section-form-buttons{
-  display: flex;
-  flex-direction: row-reverse;
-  align-items: center;
-  gap: 20px;
-}
-
-.section-form-buttons button{
-  border-radius: 90px;
-  min-height: 40px;
-  min-width: 120px;
-  color: white;
-}
-
-.section-form-buttons button.cancel{
-  border-color: #A51D22;
-  background-color: #A51D22;
-}
-
-.section-form-buttons button.cancel:active{
-  border-color: #8B0E13;
-  background-color: #8B0E13;
-}
-
-.section-form-buttons button.submit{
-  border-color: #FBAC45;
-  background-color: #FBAC45;
-}
-
-.section-form-buttons button.submit:active{
-  border-color: #CA7C16;
-  background-color: #CA7C16;
 }

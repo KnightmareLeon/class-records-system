@@ -26,7 +26,7 @@ export default function Section() {
         <Tab>Students</Tab>
       </TabList>
 
-      <TabPanel>
+      <TabPanel className={''}>
         <ClassRecordsTab 
           academic_year={academic_year}
           semester={semester}

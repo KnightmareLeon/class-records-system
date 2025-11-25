@@ -4,6 +4,7 @@ import Navbar from "./components/navbar";
 import Sidebar from "./components/sidebar";
 import { checkAuth } from "./utils/auth";
 import "./App.css";
+import 'react-datasheet-grid/dist/style.css'
 
 function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);

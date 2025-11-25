@@ -33,7 +33,7 @@ export default function SectionForm() {
 
   useEffect(() => {
     setTitle(titles[action] ?? "Error");
-    fetch("http://127.0.0.1:5000/api/section/academic_years")
+    fetch("/api/section/academic_years")
       .then(response => response.json())
       .then(
         data => {
@@ -51,7 +51,7 @@ export default function SectionForm() {
         academic_year,
         semester
       });
-      fetch(`http://127.0.0.1:5000/api/section/details?${params.toString()}`)
+      fetch(`/api/section/details?${params.toString()}`)
         .then(response => response.json())
         .then(
             data => {
@@ -71,7 +71,7 @@ export default function SectionForm() {
     event.preventDefault();
 
     if(action === 'add'){
-      fetch("http://127.0.0.1:5000/api/section/add", {
+      fetch("/api/section/add", {
         method: 'POST',
         headers: {'Content-Type': "application/json"},
         body: JSON.stringify({
@@ -92,7 +92,7 @@ export default function SectionForm() {
       })
     }
     else if (action === 'edit') {
-      fetch("http://127.0.0.1:5000/api/section/edit", {
+      fetch("/api/section/edit", {
         method: 'PUT',
         headers: {'Content-Type': "application/json"},
         body: JSON.stringify({
@@ -217,11 +217,15 @@ export default function SectionForm() {
             })}
           </div>
         </div>
-        <div className="section-form-buttons">
-          <button type="submit" className="submit">Submit</button>
+        <div className="cancel-confirm-buttons">
+          <button 
+            type="submit"
+            className="submit action-button primary-yellow-background">
+              Submit
+          </button>
           <button 
             type="button"
-            className="cancel" 
+            className="cancel action-button primary-red-background" 
             onClick={() => setTimeout(() => navigate("/dashboard"), 0)}
           >
             Cancel
