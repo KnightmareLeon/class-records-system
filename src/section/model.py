@@ -296,6 +296,20 @@ def duplicate_section_db(
                 )
 
                 assessments = cursor.fetchall()
+
+                cursor.execute(
+                    (
+                        "SELECT title, learning_outcome_code FROM assessment_learning_outcome WHERE "
+                        "section_code = %s AND "
+                        "subject_code = %s AND "
+                        "academic_year = %s AND "
+                        "semester = %s "
+                    ),
+                    (orig_section_code,orig_subject_code,orig_academic_year,orig_semester)
+                )
+
+                asmt_map_loc = cursor.fetchall()
+
                 for asmt in assessments:
                     cursor.execute(
                         (
@@ -304,6 +318,18 @@ def duplicate_section_db(
                             "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
                         ),
                         (asmt['title'],asmt['max_score'],asmt['date_taken'],asmt['benchmark'],asmt['description'],asmt['type'],asmt['weight'],
+                        section_code,academic_year,semester,subject_code)
+                    )
+                    db.commit()
+
+                for asmt_loc in asmt_map_loc:
+                    cursor.execute(
+                        (
+                            "INSERT INTO assessment_learning_outcome (title, learning_outcome_code, "
+                            "section_code, academic_year, semester, subject_code) "
+                            "VALUES (%s, %s, %s, %s, %s, %s)"
+                        ),
+                        (asmt_loc['title'],asmt_loc['learning_outcome_code'],
                         section_code,academic_year,semester,subject_code)
                     )
                     db.commit()
