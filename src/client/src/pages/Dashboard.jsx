@@ -51,7 +51,6 @@ function Dashboard() {
         setSubjects(data.subjects);
         const filters = [...new Set(data.subjects.map(s => `${s.academic_year} ${s.semester}`))].sort();
         setFilterOptions(filters);
-        setSelectedFilter('all');
         setFilteredSubjects(data.subjects);
       });
     }
@@ -89,7 +88,6 @@ function Dashboard() {
 
       setSectionToBeDuplicated(null);
       setDupModalOpen(false);
-      setSelectedFilter('all');
       
       setStatusText(data.message);
       setStatusDialogOpen(true);
@@ -108,10 +106,10 @@ function Dashboard() {
           onChange={(e) =>{
             setSelectedFilter(e.target.value);
             setFilteredSubjects(
-              selectedFilter === 'all'
+              e.target.value === 'all'
               ? subjects
-              : subjects.filter(subject => `${subject.academic_year} ${subject.semester}` === selectedFilter)
-            )
+              : subjects.filter(subject => `${subject.academic_year} ${subject.semester}` === e.target.value)
+            );
           }}>
           <option value="all">All</option>
           {filterOptions.map((option) => (
