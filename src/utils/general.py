@@ -5,7 +5,7 @@ import jwt
 _semester_map: dict[str, str] = {
     "1st Semester": "1",
     "2nd Semester": "2",
-    "Summer": "3"
+    "Summer Term": "3"
 }
 
 def get_current_user_id() -> int:

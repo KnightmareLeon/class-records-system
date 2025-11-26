@@ -210,3 +210,142 @@ def edit_section_db(
         return (f"Section {subject_code} {section_code}, A.Y. {academic_year} {_semester_value_map[semester]} already exists!", 409)
     except Exception as e:
         return (f"Internal server error", 500)
+
+def duplicate_section_db(
+        orig_section_code : str,
+        orig_academic_year : str,
+        orig_semester : str,
+        orig_subject_code : str,
+        section_code : str,
+        academic_year : str,
+        semester : str,
+        subject_code : str,
+        user_id: int,
+        include_asmts: bool
+    ) -> tuple[str]:
+        try:
+            db = get_connection()
+            cursor = db.cursor(cursor_factory=RealDictCursor)
+
+            cursor.execute(
+                (
+                    "SELECT subject_name FROM section "
+                    "WHERE "
+                    "section_code = %s AND "
+                    "subject_code = %s AND "
+                    "academic_year = %s AND "
+                    "semester = %s AND "
+                    "user_id = %s"
+                ),
+                (orig_section_code,orig_subject_code,orig_academic_year,orig_semester,user_id)
+            )
+
+            subject_name = cursor.fetchone()['subject_name']
+
+            cursor.execute(
+                (
+                    "SELECT code, description FROM learning_outcome "
+                    "WHERE "
+                    "section_code = %s AND "
+                    "subject_code = %s AND "
+                    "academic_year = %s AND "
+                    "semester = %s "
+                    "ORDER BY code ASC"
+                ),
+                (orig_section_code,orig_subject_code,orig_academic_year,orig_semester)
+            )
+
+            learning_outcomes = cursor.fetchall()
+
+            cursor.execute(
+                (
+                    "INSERT INTO section (section_code,academic_year,semester,subject_code,subject_name,user_id) "
+                    "VALUES (%s, %s, %s, %s, %s, %s) "
+                ),
+                (section_code,academic_year,semester,subject_code,subject_name,user_id)
+            )
+            db.commit()
+
+            param_values = []
+            query_values = []
+            for learning_outcome in learning_outcomes:
+                param_values = param_values + [learning_outcome['code'],section_code,academic_year,
+                                                semester,subject_code,learning_outcome['description']]
+                query_values.append("(%s, %s, %s, %s, %s, %s)")
+            query_values_str = ",".join(query_values)
+
+            cursor.execute(
+                (
+                    "INSERT INTO learning_outcome (code,section_code,academic_year,semester,subject_code,description) VALUES "
+                    f"{query_values_str}"
+                ),
+                tuple(param_values)
+            )
+            db.commit()
+
+            if include_asmts:
+                cursor.execute(
+                    (
+                        "SELECT title, max_score, date_taken, benchmark, description, type, weight FROM assessment WHERE "
+                        "section_code = %s AND "
+                        "subject_code = %s AND "
+                        "academic_year = %s AND "
+                        "semester = %s "
+                    ),
+                    (orig_section_code,orig_subject_code,orig_academic_year,orig_semester)
+                )
+
+                assessments = cursor.fetchall()
+
+                cursor.execute(
+                    (
+                        "SELECT title, learning_outcome_code FROM assessment_learning_outcome WHERE "
+                        "section_code = %s AND "
+                        "subject_code = %s AND "
+                        "academic_year = %s AND "
+                        "semester = %s "
+                    ),
+                    (orig_section_code,orig_subject_code,orig_academic_year,orig_semester)
+                )
+
+                asmt_map_loc = cursor.fetchall()
+
+                for asmt in assessments:
+                    cursor.execute(
+                        (
+                            "INSERT INTO assessment (title, max_score, date_taken, benchmark, description, type, weight, "
+                            "section_code, academic_year, semester, subject_code) "
+                            "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
+                        ),
+                        (asmt['title'],asmt['max_score'],asmt['date_taken'],asmt['benchmark'],asmt['description'],asmt['type'],asmt['weight'],
+                        section_code,academic_year,semester,subject_code)
+                    )
+                    db.commit()
+
+                for asmt_loc in asmt_map_loc:
+                    cursor.execute(
+                        (
+                            "INSERT INTO assessment_learning_outcome (title, learning_outcome_code, "
+                            "section_code, academic_year, semester, subject_code) "
+                            "VALUES (%s, %s, %s, %s, %s, %s)"
+                        ),
+                        (asmt_loc['title'],asmt_loc['learning_outcome_code'],
+                        section_code,academic_year,semester,subject_code)
+                    )
+                    db.commit()
+
+            return ((
+                f"Section {subject_code} {section_code}, A.Y. {academic_year} {semester} duplicated successfully from "
+                f"section {orig_subject_code} {orig_section_code}, A.Y. {orig_academic_year} {orig_semester}"
+                )   
+                , 200
+            )
+        except UniqueViolation as e:
+            print(f"Error: {e}")
+            return (f"Section {subject_code} {section_code}, A.Y. {academic_year} {_semester_value_map[semester]} already exists!", 409)
+        except Exception as e:
+            print(f"Error: {e}")
+            return (f"Internal server error", 500)
+        finally:
+            cursor.close()
+            release_connection(db)

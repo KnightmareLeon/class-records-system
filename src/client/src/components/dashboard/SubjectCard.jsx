@@ -7,7 +7,7 @@ import SubjectIcon2 from '../../assets/SubjectIcon2.svg';
 import SubjectIcon3 from '../../assets/SubjectIcon3.svg';
 import SubjectIcon4 from '../../assets/SubjectIcon4.svg';
 
-function SubjectCard({ subject, index, isMenuOpen, onMenuToggle }) {
+function SubjectCard({ subject, index, isMenuOpen, onMenuToggle, onDuplicate }) {
   const navigate = useNavigate();
   const colors = ['#A51D22', '#2563EB', '#9333EA', '#16A34A', '#4F46E5', '#EC4899'];
   const bgColor = colors[index % colors.length];
@@ -45,7 +45,7 @@ function SubjectCard({ subject, index, isMenuOpen, onMenuToggle }) {
     if (action === 'Edit') {
       navigate(`/section/edit/${subject.academic_year}/${subject.semester}/${encodeURIComponent(subject.section_code)}/${encodeURIComponent(subject.subject_code)}`);
     } else if (action === 'Duplicate') {
-      alert('Duplicating subject');
+      onDuplicate(subject);
     } else if (action === 'Delete') {
       alert('Deleting subject');
     }

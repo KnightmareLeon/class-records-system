@@ -1,0 +1,74 @@
+.duplicate-section-dialog-modal-content {
+  position: relative;
+  background: white;
+  padding: 24px;
+  border-radius: 12px;
+  width: clamp(400px, 50%, 700px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+.duplicate-section-dialog-modal-content header h2{
+  margin-right: 40px;
+}
+
+.duplicate-section-dialog-modal-content header button{
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: none;
+  border: none;
+  font-size: 28px;
+  cursor: pointer;
+  color: #333;
+}
+
+.duplicate-section-dialog-title{
+  margin: 0 0 16px 0;
+  font-weight: bold;
+}
+
+.form-row{
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+.form-row .form-rowcolumn input, select{
+  border-radius: 15px;
+  border: 1px solid #ddd;
+}
+
+.form-row .form-rowcolumn label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+}
+
+.form-row span{
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+}
+
+.form-row .form-rowcolumn input{
+  padding: 10px;
+}
+
+.checkbox-row{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+#includeAsmts {
+  margin: 0px 3px 0px 4px;
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: #8b3a3a;
+}

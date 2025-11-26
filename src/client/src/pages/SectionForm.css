@@ -20,9 +20,9 @@
   gap: 20px
 }
 
-.content input{
+.content input, select{
   border-radius: 15px;
-  border-color: #D9D9D9;
+  border: 1px solid #ddd;
   height: 40px;
 }
 
@@ -49,4 +49,10 @@
   flex: 1;
   min-width: 0;
   box-sizing: border-box;
+}
+
+.form-row label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
 }

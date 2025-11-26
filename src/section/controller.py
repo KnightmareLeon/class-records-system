@@ -1,7 +1,7 @@
 from flask import jsonify, request
 from . import sec_bp
 from .model import *
-from src.utils.general import get_current_user_id
+from src.utils.general import get_current_user_id, convert_semester_value
 
 @sec_bp.route("/api/section", methods=['GET'])
 def section():
@@ -13,7 +13,7 @@ def academic_years():
     academic_yrs = get_academic_years()
     return jsonify({"academic_years":academic_yrs})
 
-@sec_bp.route("/api/section/add", methods=["POST"])
+@sec_bp.route("/api/section", methods=["POST"])
 def add_section():
     data = request.get_json()
     section_code = data['sectionCodeValue']
@@ -33,6 +33,29 @@ def add_section():
     )
     return jsonify({"message": status[0]}), status[1]
 
+@sec_bp.route("/api/section/<orig_a_year>/<orig_sem>/<orig_sec_code>/<orig_sub_code>/duplicate", methods=["POST"])
+def duplicate_section(orig_a_year, orig_sem, orig_sec_code, orig_sub_code):
+    data = request.get_json()
+    academic_year = data['academic_year']
+    semester = data['semester']
+    section_code = data['section_code']
+    subject_code = data['subject_code']
+    include_asmts = data['include_asmts']
+
+    status = duplicate_section_db(
+        orig_section_code=orig_sec_code,
+        orig_academic_year=orig_a_year,
+        orig_semester=convert_semester_value(orig_sem),
+        orig_subject_code=orig_sub_code,
+        section_code=section_code,
+        academic_year=academic_year,
+        semester=convert_semester_value(semester),
+        subject_code=subject_code,
+        user_id=get_current_user_id(),
+        include_asmts=include_asmts
+    )
+    return jsonify({"message": f"{status[0]}"}), status[1]
+
 @sec_bp.route("/api/section/details", methods=["GET"])
 def section_details():
     academic_year = request.args.get("academic_year")
@@ -49,7 +72,7 @@ def section_details():
 
     return jsonify(section), 200
 
-@sec_bp.route("/api/section/edit", methods=["PUT"])
+@sec_bp.route("/api/section", methods=["PUT"])
 def edit_section():
     data = request.get_json()
     orig_section_code = data['section_code']
