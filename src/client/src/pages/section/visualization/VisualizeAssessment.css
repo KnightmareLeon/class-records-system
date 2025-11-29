@@ -1,0 +1,24 @@
+.card {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    padding: 20px;
+    margin: 20px 20px;
+    overflow: hidden;
+}
+
+.card-body {
+    padding: 20px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.chart-section {
+    width: 100%;
+    overflow: hidden;
+}
+
+.visualize-container {
+    overflow-x: hidden;
+    width: 100%;
+}
