@@ -349,10 +349,19 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
         }
     };
 
-    const filteredAssessments = assessments.filter(a =>
-        a.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        a.description.toLowerCase().includes(searchTerm.toLowerCase())
-    );
+    const filteredAssessments = assessments.filter(a => {
+        const searchLower = searchTerm.toLowerCase();
+
+        return (
+            a.title.toLowerCase().includes(searchLower) ||
+            a.type.toLowerCase().includes(searchLower) ||
+            a.description.toLowerCase().includes(searchLower) ||
+            `${a.weight * 100}%`.toLowerCase().includes(searchLower) ||
+            a.max_score.toString().includes(searchLower) ||
+            `${a.benchmark * 100}%`.toLowerCase().includes(searchLower) ||
+            new Date(a.date_taken).toLocaleDateString().toLowerCase().includes(searchLower)
+        );
+    });
 
     return (
         <div className="assessment-container margin-20">
