@@ -268,7 +268,7 @@
   background-color: #CA7C16;
 }
 
-/* Add Assessment Modal */
+/* Add/Edit Assessment Modal */
 .modal-add {
   width: 800px !important; 
   max-width: 90vw !important;
@@ -377,6 +377,21 @@
   outline: none;
   border-color: black;
   box-shadow: 0 0 0 2px rgba(124, 92, 219, 0.1);
+}
+
+.type-select {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 14px;
+    background-color: white;
+    cursor: pointer;
+}
+
+.type-select:focus {
+    outline: none;
+    border-color: #a51d22;
 }
 
 /* Error highlights */

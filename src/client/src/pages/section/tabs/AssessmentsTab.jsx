@@ -573,13 +573,21 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                             <div className="form-row">
                                 <div className="form-group">
                                     <label>Type</label>
-                                    <input
-                                        type="text"
+                                    <select
                                         name="type"
                                         value={formData.type}
                                         onChange={handleFormChange}
-                                        placeholder=""
-                                    />
+                                        className="type-select"
+                                    >
+                                        <option value="">Select type...</option>
+                                        <option value="Exam">Exam</option>
+                                        <option value="Long Quiz">Long Quiz</option>
+                                        <option value="Short Quiz">Short Quiz</option>
+                                        <option value="Assignment">Assignment</option>
+                                        <option value="Project">Project</option>
+                                        <option value="Presentation">Presentation</option>
+                                        <option value="Others">Others</option>
+                                    </select>
                                 </div>
 
                                 <div className="form-group">
