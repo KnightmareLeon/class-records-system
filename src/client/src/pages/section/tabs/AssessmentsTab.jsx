@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { NumericFormat } from "react-number-format";
 
 import './AssessmentsTab.css';
@@ -6,8 +7,9 @@ import './AssessmentsTab.css';
 import TrashIcon from "../../../assets/TrashIcon.svg";
 import EditIcon from "../../../assets/EditIcon.svg";
 import CheckIcon from "../../../assets/checkbox.svg";
-import EmptyIcon from "../../../assets/unchecked.svg";
 import XIcon from "../../../assets/x-symbol.svg";
+import PlusIcon from "../../../assets/plus.svg";
+import BarChart from "../../../assets/barchart.svg";
 
 export default function AssessmentsTab({ academic_year, semester, section_code, subject_code }) {
     // DATA STATES
@@ -32,6 +34,9 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
     const [showMissingFieldError, setShowMissingFieldError] = useState(false);
     const [showBenchmarkError, setShowBenchmarkError] = useState(false);
     const [showWeightError, setShowWeightError] = useState(false);
+
+    // ROUTING
+    const navigate = useNavigate();
 
     const [formData, setFormData] = useState({
         title: '',
@@ -167,9 +172,10 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
     const handleOutcomeChange = (outcomeCode) => {
         setFormData(prev => ({
             ...prev,
-            selectedOutcomes: prev.selectedOutcomes.includes(outcomeCode)
-                ? prev.selectedOutcomes.filter(oc => oc !== outcomeCode)
-                : [...prev.selectedOutcomes, outcomeCode]
+            selectedOutcomes:
+                prev.selectedOutcomes.includes(outcomeCode)
+                    ? []
+                    : [outcomeCode]
         }));
 
         if (showOutcomeError || showMissingFieldError) {
@@ -211,7 +217,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                 selectedOutcomes: assessmentToEdit.linked_outcomes || []
             };
 
-            const hasChanges = 
+            const hasChanges =
                 formData.title !== originalData.title ||
                 formData.date_held !== originalData.date_held ||
                 parseInt(formData.max_score) !== originalData.max_score ||
@@ -343,24 +349,50 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
         }
     };
 
-    const filteredAssessments = assessments.filter(a =>
-        a.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        a.description.toLowerCase().includes(searchTerm.toLowerCase())
-    );
+    const filteredAssessments = assessments.filter(a => {
+        const searchLower = searchTerm.toLowerCase();
+
+        return (
+            a.title.toLowerCase().includes(searchLower) ||
+            a.type.toLowerCase().includes(searchLower) ||
+            a.description.toLowerCase().includes(searchLower) ||
+            `${a.weight * 100}%`.toLowerCase().includes(searchLower) ||
+            a.max_score.toString().includes(searchLower) ||
+            `${a.benchmark * 100}%`.toLowerCase().includes(searchLower) ||
+            new Date(a.date_taken).toLocaleDateString().toLowerCase().includes(searchLower)
+        );
+    });
 
     return (
         <div className="assessment-container margin-20">
-            {/* SEARCH BAR */}
-            <div className="search-bar-container">
-                <label htmlFor="search">Search:</label>
-                <input
-                    id="search"
-                    type="text"
-                    placeholder=""
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="search-input"
-                />
+
+            {/* HEADER WITH BUTTONS AND SEARCH */}
+            <div className="header-controls">
+                <div className="button-container">
+                    <button className="btn-add-assessment" onClick={() => openModal('add')}>
+                        <img src={PlusIcon} alt="add" />
+                        Add Assessment
+                    </button>
+                    <button
+                        className="btn-visualize-asmt"
+                        onClick={() => navigate(`/section/${academic_year}/${semester}/${section_code}/${subject_code}/visualize_asmt`)}
+                    >
+                        <img src={BarChart} alt="visualize" />
+                        Visualize
+                    </button>
+                </div>
+
+                <div className="search-bar-container">
+                    <label htmlFor="search">Search:</label>
+                    <input
+                        id="search"
+                        type="text"
+                        placeholder=""
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="search-input"
+                    />
+                </div>
             </div>
 
             {/* ASSESSMENT TABLE */}
@@ -397,10 +429,8 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                                     <td>{new Date(assessment.date_taken).toLocaleDateString()}</td>
                                     {learningOutcomes.map(lo => (
                                         <td key={lo.code} className="checkbox-cell">
-                                            {(assessment.linked_outcomes || []).includes(lo.code) ? (
+                                            {(assessment.linked_outcomes || []).includes(lo.code) && (
                                                 <img src={CheckIcon} alt="Checked" className="check-icon" />
-                                            ) : (
-                                                <img src={EmptyIcon} alt="Unchecked" className="empty-icon" />
                                             )}
                                         </td>
                                     ))}
@@ -425,13 +455,6 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                         )}
                     </tbody>
                 </table>
-            </div>
-
-            {/* ADD ASSESSMENT BUTTON */}
-            <div className="button-container">
-                <button className="btn-add-assessment" onClick={() => openModal('add')}>
-                    Add Assessment
-                </button>
             </div>
 
             {/* SUCCESS MODAL */}
@@ -547,10 +570,10 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                                             const decimalValue = enteredPercent === "" ? "" : enteredPercent / 100;
 
                                             handleFormChange({
-                                            target: {
-                                                name: "benchmark",
-                                                value: decimalValue,
-                                            },
+                                                target: {
+                                                    name: "benchmark",
+                                                    value: decimalValue,
+                                                },
                                             });
                                         }}
                                         className={showBenchmarkError ? "input-error" : ""}
@@ -565,13 +588,21 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                             <div className="form-row">
                                 <div className="form-group">
                                     <label>Type</label>
-                                    <input
-                                        type="text"
+                                    <select
                                         name="type"
                                         value={formData.type}
                                         onChange={handleFormChange}
-                                        placeholder=""
-                                    />
+                                        className="type-select"
+                                    >
+                                        <option value="">Select type...</option>
+                                        <option value="Exam">Exam</option>
+                                        <option value="Long Quiz">Long Quiz</option>
+                                        <option value="Short Quiz">Short Quiz</option>
+                                        <option value="Assignment">Assignment</option>
+                                        <option value="Project">Project</option>
+                                        <option value="Presentation">Presentation</option>
+                                        <option value="Others">Others</option>
+                                    </select>
                                 </div>
 
                                 <div className="form-group">
@@ -589,10 +620,10 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                                             const decimalValue = enteredPercent === "" ? "" : enteredPercent / 100;
 
                                             handleFormChange({
-                                            target: {
-                                                name: "weight",
-                                                value: decimalValue,
-                                            },
+                                                target: {
+                                                    name: "weight",
+                                                    value: decimalValue,
+                                                },
                                             });
                                         }}
                                         className={showWeightError ? "input-error" : ""}
@@ -620,7 +651,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                             <h3>
                                 Learning outcomes
                                 {showOutcomeError && (
-                                    <span className="error-message-inline"> Please select at least one learning outcome</span>
+                                    <span className="error-message-inline"> Please select a learning outcome</span>
                                 )}
                             </h3>
                             {learningOutcomes.map(lo => (
@@ -629,10 +660,11 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                                         <strong>LO{lo.code}:</strong> {lo.description}
                                     </label>
                                     <input
-                                        type="checkbox"
-                                        checked={formData.selectedOutcomes.includes(lo.code)}
+                                        type="radio"
+                                        name="selectedOutcome"
+                                        checked={formData.selectedOutcomes[0] === lo.code}
                                         onChange={() => handleOutcomeChange(lo.code)}
-                                        className="outcome-checkbox"
+                                        className="outcome-radio"
                                     />
                                 </div>
                             ))}
