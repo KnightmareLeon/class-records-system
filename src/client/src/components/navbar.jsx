@@ -3,12 +3,14 @@ import SidebarIcon from "../assets/sidebar.svg";
 import DefaultProfile from "../assets/defaultuserpic.svg"
 import { NavLink } from "react-router-dom";
 import { useTitle } from "../context/TitleContext";
+import { useAuth } from "../context/AuthContext";
 
 export default function Navbar({ toggleSidebar }) {
 
   const [isMenuOpen, setIsMenuOpen] = useState(false); 
   const menuRef = useRef(null);
   const { title } = useTitle();
+  const { user } = useAuth();
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -29,7 +31,7 @@ export default function Navbar({ toggleSidebar }) {
         <h1 className="navbar-title">{title}</h1>
       </div>
       <div className="navbar-right" ref={menuRef}>
-        <img src={DefaultProfile} alt="User profile" className="user-pic" onClick={() => setIsMenuOpen((prev) => !prev)} />
+        <img src={user?.picture} alt="User profile" className="user-pic" onClick={() => setIsMenuOpen((prev) => !prev)} />
       </div>
 
       {isMenuOpen && (
@@ -37,7 +39,7 @@ export default function Navbar({ toggleSidebar }) {
             <button className="close-btn" onClick={() => setIsMenuOpen(false)}>
               &times;
             </button>
-            <img src={DefaultProfile} alt="User profile" className="modal-pic" />
+            <img src={user?.picture} alt="User profile" className="modal-pic" />
             <p className="modal-greeting">Hello, JUAN DELA CRUZ</p>
             <div className="modal-buttons">
               <NavLink to="/profile" className={({ isActive }) => `modal-btn ${isActive ? "active" : ""}`}>

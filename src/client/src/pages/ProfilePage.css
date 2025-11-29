@@ -1,0 +1,276 @@
+/* Reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: #fafafa;
+}
+
+/* NAVIGATION */
+.nav {
+  display: flex;
+  gap: 25px;
+  background: #b22222;
+  padding: 18px 40px;
+}
+
+.nav a {
+  color: #fff;
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.nav a:hover {
+  text-decoration: underline;
+}
+
+/* --- PAGE GRID (Final Layout) --- */
+.profile-grid {
+  display: flex;
+  gap: 40px;
+  width: 100%;
+  margin: 20px 20px;
+  padding: 40px;
+  background: #ffffff;
+  border-radius: 18px;
+  border: 1px solid #d9d9d9;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+}
+
+/* LEFT COLUMN — Side Profile */
+.left-column {
+  width: 280px;
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.side-profile-img {
+  width: 125px;
+  height: 125px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid #d2d2d2;
+}
+
+.side-profile-name {
+  margin-top: 18px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+}
+
+/* RIGHT COLUMN — Cards stacked */
+.right-column {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 35px;
+}
+
+/* --- PERSONAL DETAILS --- */
+.personal-details.card {
+  border-radius: 18px;
+  padding: 30px;
+  border: 1px solid #dcdcdc;
+  background: #fff;
+  width: 100%;
+  height:min-content;
+}
+
+.personal-details h2 {
+  font-size: 20px;
+  margin-bottom: 5px;
+  font-weight: 600;
+  color: #333;
+}
+
+.section-divider {
+  border: none;
+  border-top: 1px solid #dcdcdc;
+  margin: 15px 0 25px 0;
+}
+
+.details-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.field label {
+  font-weight: 600;
+  font-size: 15px;
+  color: #444;
+  min-width: 100px;
+}
+
+.field .value {
+  font-size: 15px;
+  color: #333;
+  padding: 8px 0;
+}
+
+/* --- ADMIN LOAD --- */
+.admin-load.card {
+  padding: 30px;
+  border-radius: 18px;
+  border: 1px solid #dcdcdc;
+  background: #ffffff;
+}
+
+.admin-load h2 {
+  margin-bottom: 10px;
+  font-size: 20px;
+  font-weight: 600;
+  color: #333;
+}
+
+/* TABLE */
+
+.table-container {
+  max-height: 370px; /* ← set any height you want */
+  overflow-y: auto;  /* ← enables vertical scrolling */
+  overflow-x: auto;  /* optional, for wide tables */
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  margin-top: 10px;
+}
+
+table th {
+  background: #8b1a1a;
+  color: #fff;
+  font-weight: 600;
+  padding: 12px;
+  border: 1px solid #6e1313;
+  text-align: left;
+}
+
+table td {
+  padding: 12px;
+  border: 1px solid #c9c9c9;
+  background: #f6f6f6;
+}
+
+tr:nth-child(even) td {
+  background: #e8e8e8;
+}
+
+/* CARD UNIVERSAL STYLE */
+.card {
+  box-shadow: none;
+}
+
+/* =========================
+      RESPONSIVENESS
+========================= */
+
+/* --- Medium Screens (Tablets) --- */
+@media (max-width: 1024px) {
+  .profile-grid {
+    padding: 30px;
+    gap: 25px;
+  }
+
+  .left-column {
+    width: 220px;
+  }
+
+  .side-profile-img {
+    width: 110px;
+    height: 110px;
+  }
+}
+
+/* --- Small Tablets & Large Phones --- */
+@media (max-width: 768px) {
+  .profile-grid {
+    flex-direction: column;
+    padding: 25px;
+    margin: 10px;
+  }
+
+  .left-column {
+    width: 100%;
+    text-align: center;
+  }
+
+  .right-column {
+    width: 100%;
+  }
+
+  .table-container {
+    max-height: 300px;
+  }
+
+  table {
+    font-size: 14px;
+  }
+
+  table th,
+  table td {
+    padding: 10px;
+  }
+}
+
+/* --- Mobile Phones --- */
+@media (max-width: 480px) {
+  .nav {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 18px;
+  }
+
+  .nav a {
+    font-size: 14px;
+  }
+
+  .profile-grid {
+    padding: 20px;
+  }
+
+  .side-profile-img {
+    width: 90px;
+    height: 90px;
+  }
+
+  .side-profile-name {
+    font-size: 16px;
+  }
+
+  .personal-details.card,
+  .admin-load.card {
+    padding: 20px;
+  }
+
+  .personal-details h2,
+  .admin-load h2 {
+    font-size: 18px;
+  }
+
+  .field label {
+    min-width: 80px;
+    font-size: 14px;
+  }
+
+  .field .value {
+    font-size: 14px;
+  }
+
+  .table-container {
+    max-height: 250px;
+  }
+}
