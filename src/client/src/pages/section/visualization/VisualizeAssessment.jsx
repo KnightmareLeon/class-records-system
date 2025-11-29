@@ -69,8 +69,7 @@ export default function VisualizeAssessment() {
         return sem;
     };
 
-    const COLORS = ['#A51D22', '#2563EB', '#9333EA', '#16A34A', '#4F46E5', 
-                    '#EC4899', '#F97316', '#EAB308', '#22D3EE' ];
+    const COLORS = ['#A51D22', '#2563EB', '#9333EA', '#16A34A', '#4F46E5', '#EAB308', '#22D3EE' ];
     return (
         <div className="visualize-container">
             <h2>Assessments Overview</h2>

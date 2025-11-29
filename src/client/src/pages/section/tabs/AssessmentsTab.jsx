@@ -8,6 +8,8 @@ import TrashIcon from "../../../assets/TrashIcon.svg";
 import EditIcon from "../../../assets/EditIcon.svg";
 import CheckIcon from "../../../assets/checkbox.svg";
 import XIcon from "../../../assets/x-symbol.svg";
+import PlusIcon from "../../../assets/plus.svg";
+import BarChart from "../../../assets/barchart.svg";
 
 export default function AssessmentsTab({ academic_year, semester, section_code, subject_code }) {
     // DATA STATES
@@ -354,17 +356,34 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
 
     return (
         <div className="assessment-container margin-20">
-            {/* SEARCH BAR */}
-            <div className="search-bar-container">
-                <label htmlFor="search">Search:</label>
-                <input
-                    id="search"
-                    type="text"
-                    placeholder=""
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="search-input"
-                />
+
+            {/* HEADER WITH BUTTONS AND SEARCH */}
+            <div className="header-controls">
+                <div className="button-container">
+                    <button className="btn-add-assessment" onClick={() => openModal('add')}>
+                        <img src={PlusIcon} alt="add" />
+                        Add Assessment
+                    </button>
+                    <button
+                        className="btn-visualize-asmt"
+                        onClick={() => navigate(`/section/${academic_year}/${semester}/${section_code}/${subject_code}/visualize_asmt`)}
+                    >
+                        <img src={BarChart} alt="visualize" />
+                        Visualize
+                    </button>
+                </div>
+
+                <div className="search-bar-container">
+                    <label htmlFor="search">Search:</label>
+                    <input
+                        id="search"
+                        type="text"
+                        placeholder=""
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="search-input"
+                    />
+                </div>
             </div>
 
             {/* ASSESSMENT TABLE */}
@@ -427,19 +446,6 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                         )}
                     </tbody>
                 </table>
-            </div>
-
-            {/* ADD ASSESSMENT BUTTON */}
-            <div className="button-container">
-                <button className="btn-add-assessment" onClick={() => openModal('add')}>
-                    Add Assessment
-                </button>
-                <button
-                    className="btn-visualize-asmt"
-                    onClick={() => navigate(`/section/${academic_year}/${semester}/${section_code}/${subject_code}/visualize_asmt`)}
-                >
-                    Visualize
-                </button>
             </div>
 
             {/* SUCCESS MODAL */}
