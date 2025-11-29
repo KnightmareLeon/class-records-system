@@ -170,9 +170,10 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
     const handleOutcomeChange = (outcomeCode) => {
         setFormData(prev => ({
             ...prev,
-            selectedOutcomes: prev.selectedOutcomes.includes(outcomeCode)
-                ? prev.selectedOutcomes.filter(oc => oc !== outcomeCode)
-                : [...prev.selectedOutcomes, outcomeCode]
+            selectedOutcomes:
+                prev.selectedOutcomes.includes(outcomeCode)
+                    ? []
+                    : [outcomeCode]
         }));
 
         if (showOutcomeError || showMissingFieldError) {
@@ -214,7 +215,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                 selectedOutcomes: assessmentToEdit.linked_outcomes || []
             };
 
-            const hasChanges = 
+            const hasChanges =
                 formData.title !== originalData.title ||
                 formData.date_held !== originalData.date_held ||
                 parseInt(formData.max_score) !== originalData.max_score ||
@@ -433,7 +434,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                 <button className="btn-add-assessment" onClick={() => openModal('add')}>
                     Add Assessment
                 </button>
-                <button 
+                <button
                     className="btn-visualize-asmt"
                     onClick={() => navigate(`/section/${academic_year}/${semester}/${section_code}/${subject_code}/visualize_asmt`)}
                 >
@@ -554,10 +555,10 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                                             const decimalValue = enteredPercent === "" ? "" : enteredPercent / 100;
 
                                             handleFormChange({
-                                            target: {
-                                                name: "benchmark",
-                                                value: decimalValue,
-                                            },
+                                                target: {
+                                                    name: "benchmark",
+                                                    value: decimalValue,
+                                                },
                                             });
                                         }}
                                         className={showBenchmarkError ? "input-error" : ""}
@@ -596,10 +597,10 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                                             const decimalValue = enteredPercent === "" ? "" : enteredPercent / 100;
 
                                             handleFormChange({
-                                            target: {
-                                                name: "weight",
-                                                value: decimalValue,
-                                            },
+                                                target: {
+                                                    name: "weight",
+                                                    value: decimalValue,
+                                                },
                                             });
                                         }}
                                         className={showWeightError ? "input-error" : ""}
@@ -627,7 +628,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                             <h3>
                                 Learning outcomes
                                 {showOutcomeError && (
-                                    <span className="error-message-inline"> Please select at least one learning outcome</span>
+                                    <span className="error-message-inline"> Please select a learning outcome</span>
                                 )}
                             </h3>
                             {learningOutcomes.map(lo => (
@@ -636,10 +637,11 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                                         <strong>LO{lo.code}:</strong> {lo.description}
                                     </label>
                                     <input
-                                        type="checkbox"
-                                        checked={formData.selectedOutcomes.includes(lo.code)}
+                                        type="radio"
+                                        name="selectedOutcome"
+                                        checked={formData.selectedOutcomes[0] === lo.code}
                                         onChange={() => handleOutcomeChange(lo.code)}
-                                        className="outcome-checkbox"
+                                        className="outcome-radio"
                                     />
                                 </div>
                             ))}
