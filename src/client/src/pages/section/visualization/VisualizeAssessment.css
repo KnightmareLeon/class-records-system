@@ -1,0 +1,44 @@
+.visualize-container {
+    overflow-x: hidden;
+    width: 100%;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.cards-row {
+    display: flex;
+    gap: 20px;
+    width: 100%;
+}
+
+.card {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    padding: 20px;
+    margin: 0;
+    overflow: hidden;
+    flex: 1;
+    box-sizing: border-box;
+}
+
+.card-header {
+    margin-bottom: 15px;
+}
+
+.card-header h2 {
+    margin: 0;
+    font-size: 1.25rem;
+    color: #333;
+}
+
+.card-body {
+    padding: 0;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.chart-section {
+    width: 100%;
+    overflow: hidden;
+}

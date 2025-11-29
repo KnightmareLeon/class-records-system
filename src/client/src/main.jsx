@@ -7,12 +7,13 @@ import { TitleProvider } from "./context/TitleContext";
 import { AuthProvider } from "./context/AuthContext";
 
 //Import pages
-import Dashboard from "./pages/Dashboard.jsx";
-import Profile from "./pages/Profile.jsx";
-import Signout from "./pages/Signout.jsx";
-import SignInWithMyiit from "./pages/SignInWithMyiit.jsx";
-import Section from "./pages/section/Section.jsx";
-import SectionForm from "./pages/SectionForm.jsx";
+import Dashboard from './pages/Dashboard.jsx'
+import Profile from './pages/Profile.jsx'
+import Signout from './pages/Signout.jsx'
+import SignInWithMyiit from './pages/SignInWithMyiit.jsx'
+import Section from './pages/section/Section.jsx'
+import SectionForm from './pages/SectionForm.jsx'
+import VisualizeAssessment from './pages/section/visualization/VisualizeAssessment.jsx'
 
 const router = createBrowserRouter([
   {
@@ -28,10 +29,8 @@ const router = createBrowserRouter([
       },
       { path: "profile", element: <Profile /> },
       { path: "signout", element: <Signout /> },
-      {
-        path: "section/:academic_year/:semester/:section_code/:subject_code",
-        element: <Section />,
-      },
+      { path: "section/:academic_year/:semester/:section_code/:subject_code", element: <Section />},
+      { path: "section/:academic_year/:semester/:section_code/:subject_code/visualize_asmt", element: <VisualizeAssessment />},
     ],
   },
 ]);

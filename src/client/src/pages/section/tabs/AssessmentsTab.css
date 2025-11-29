@@ -9,7 +9,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 12px;
+  margin-bottom: 0;
   justify-content: flex-end;
 }
 
@@ -104,10 +104,18 @@
   opacity: 0.6;
 }
 
+.header-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  gap: 16px;
+}
+
 .button-container {
   display: flex;
-  justify-content: flex-end;
-  margin-top: 16px;
+  gap: 10px;
+  margin-top: 0;
 }
 
 .btn-add-assessment {
@@ -120,9 +128,43 @@
   font-size: 14px;
   cursor: pointer;
   transition: background-color 0.2s ease;
+  margin-right: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-add-assessment img {
+  width: 20px;
+  height: 20px;
+  filter: brightness(0) invert(1);
 }
 
 .btn-add-assessment:hover {
+  background-color: #7f1d1d;
+}
+
+.btn-visualize-asmt {
+  background-color: #a51d22;
+  color: white;
+  padding: 10px 24px;
+  border-radius: 20px;
+  border: none;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-visualize-asmt img {
+  width: 20px;
+  height: 20px;
+  filter: brightness(0) invert(1);
+}
+
+.btn-visualize-asmt:hover {
   background-color: #7f1d1d;
 }
 
@@ -252,7 +294,7 @@
   background-color: #CA7C16;
 }
 
-/* Add Assessment Modal */
+/* Add/Edit Assessment Modal */
 .modal-add {
   width: 800px !important; 
   max-width: 90vw !important;
@@ -363,6 +405,21 @@
   box-shadow: 0 0 0 2px rgba(124, 92, 219, 0.1);
 }
 
+.type-select {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 14px;
+    background-color: white;
+    cursor: pointer;
+}
+
+.type-select:focus {
+    outline: none;
+    border-color: #a51d22;
+}
+
 /* Error highlights */
 .input-error {
     border: 2px solid #ef4444 !important;
@@ -391,7 +448,7 @@
   border: none;
 }
 
-.outcome-checkbox {
+.outcome-radio {
   width: 20px;
   height: 20px;
   cursor: pointer;
