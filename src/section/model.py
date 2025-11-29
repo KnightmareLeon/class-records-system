@@ -18,7 +18,7 @@ def get_all_sections(user_id : int):
         db = get_connection()
         cursor = db.cursor(cursor_factory=RealDictCursor)
         query = """
-            SELECT subject_code, section_code, academic_year, 
+            SELECT subject_code, section_code, academic_year, subject_name,
                    CASE semester
                        WHEN 1 THEN '1st Semester'
                        WHEN 2 THEN '2nd Semester'
