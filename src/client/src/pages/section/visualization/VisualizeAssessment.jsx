@@ -58,53 +58,55 @@ export default function VisualizeAssessment() {
 
     return (
         <div className="visualize-container">
-            <h1>Assessment Visualization</h1>
+            <h2>Assessments Overview</h2>
 
-            <div className="card">
-                <div className="card-header">
-                    <h2>Assessments per Learning Outcome</h2>
-                </div>
-                <div className="card-body">
-                    <div style={{ width: '100%', height: '400px' }}>
-                        <ResponsiveContainer width="100%" height="100%">
-                            <BarChart data={chartData}>
-                                <CartesianGrid strokeDasharray="3 3" />
-                                <XAxis dataKey="name" />
-                                <YAxis />
-                                <Tooltip />
-                                <Legend />
-                                <Bar dataKey="assessments" fill="#8884d8" />
-                            </BarChart>
-                        </ResponsiveContainer>
+            <div className="cards-row">
+                <div className="card">
+                    <div className="card-header">
+                        <h2>Assessments per Learning Outcome</h2>
+                    </div>
+                    <div className="card-body">
+                        <div style={{ width: '100%', height: '400px' }}>
+                            <ResponsiveContainer width="100%" height="100%">
+                                <BarChart data={chartData}>
+                                    <CartesianGrid strokeDasharray="3 3" />
+                                    <XAxis dataKey="name" />
+                                    <YAxis />
+                                    <Tooltip />
+                                    <Legend />
+                                    <Bar dataKey="assessments" fill="#8884d8" />
+                                </BarChart>
+                            </ResponsiveContainer>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <div className="card">
-                <div className="card-header">
-                    <h2>Assessment Distribution</h2>
-                </div>
-                <div className="card-body">
-                    <div style={{ width: '100%', height: '400px' }}>
-                        <ResponsiveContainer width="100%" height="100%">
-                            <PieChart>
-                                <Pie
-                                    data={chartData}
-                                    cx="50%"
-                                    cy="50%"
-                                    labelLine={false}
-                                    label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
-                                    outerRadius={120}
-                                    fill="#8884d8"
-                                    dataKey="assessments"
-                                >
-                                    {chartData.map((entry, index) => (
-                                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                                    ))}
-                                </Pie>
-                                <Tooltip />
-                            </PieChart>
-                        </ResponsiveContainer>
+                <div className="card">
+                    <div className="card-header">
+                        <h2>Assessment Distribution</h2>
+                    </div>
+                    <div className="card-body">
+                        <div style={{ width: '100%', height: '400px' }}>
+                            <ResponsiveContainer width="100%" height="100%">
+                                <PieChart>
+                                    <Pie
+                                        data={chartData}
+                                        cx="50%"
+                                        cy="50%"
+                                        labelLine={false}
+                                        label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                                        outerRadius={120}
+                                        fill="#8884d8"
+                                        dataKey="assessments"
+                                    >
+                                        {chartData.map((entry, index) => (
+                                            <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                                        ))}
+                                    </Pie>
+                                    <Tooltip />
+                                </PieChart>
+                            </ResponsiveContainer>
+                        </div>
                     </div>
                 </div>
             </div>
