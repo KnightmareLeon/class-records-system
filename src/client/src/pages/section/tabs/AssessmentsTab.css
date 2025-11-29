@@ -120,9 +120,25 @@
   font-size: 14px;
   cursor: pointer;
   transition: background-color 0.2s ease;
+  margin-right: 10px;
 }
 
 .btn-add-assessment:hover {
+  background-color: #7f1d1d;
+}
+
+.btn-visualize-asmt {
+  background-color: #a51d22;
+  color: white;
+  padding: 10px 24px;
+  border-radius: 20px;
+  border: none;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.btn-visualize-asmt:hover {
   background-color: #7f1d1d;
 }
 

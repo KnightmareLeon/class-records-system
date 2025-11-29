@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { NumericFormat } from "react-number-format";
 
 import './AssessmentsTab.css';
@@ -32,6 +33,9 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
     const [showMissingFieldError, setShowMissingFieldError] = useState(false);
     const [showBenchmarkError, setShowBenchmarkError] = useState(false);
     const [showWeightError, setShowWeightError] = useState(false);
+
+    // ROUTING
+    const navigate = useNavigate();
 
     const [formData, setFormData] = useState({
         title: '',
@@ -431,6 +435,12 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
             <div className="button-container">
                 <button className="btn-add-assessment" onClick={() => openModal('add')}>
                     Add Assessment
+                </button>
+                <button 
+                    className="btn-visualize-asmt"
+                    onClick={() => navigate(`/section/${academic_year}/${semester}/${section_code}/${subject_code}/visualize_asmt`)}
+                >
+                    Visualize
                 </button>
             </div>
 
