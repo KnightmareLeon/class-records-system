@@ -7,7 +7,6 @@ import './AssessmentsTab.css';
 import TrashIcon from "../../../assets/TrashIcon.svg";
 import EditIcon from "../../../assets/EditIcon.svg";
 import CheckIcon from "../../../assets/checkbox.svg";
-import EmptyIcon from "../../../assets/unchecked.svg";
 import XIcon from "../../../assets/x-symbol.svg";
 
 export default function AssessmentsTab({ academic_year, semester, section_code, subject_code }) {
@@ -401,10 +400,8 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                                     <td>{new Date(assessment.date_taken).toLocaleDateString()}</td>
                                     {learningOutcomes.map(lo => (
                                         <td key={lo.code} className="checkbox-cell">
-                                            {(assessment.linked_outcomes || []).includes(lo.code) ? (
+                                            {(assessment.linked_outcomes || []).includes(lo.code) && (
                                                 <img src={CheckIcon} alt="Checked" className="check-icon" />
-                                            ) : (
-                                                <img src={EmptyIcon} alt="Unchecked" className="empty-icon" />
                                             )}
                                         </td>
                                     ))}
