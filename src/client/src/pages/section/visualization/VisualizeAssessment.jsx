@@ -7,6 +7,7 @@ import './VisualizeAssessment.css';
 export default function VisualizeAssessment() {
     const { academic_year, semester, section_code, subject_code } = useParams();
     const [chartData, setChartData] = useState([]);
+    const [typeChartData, setTypeChartData] = useState([]);
 
     useEffect(() => {
         fetchAssessmentData();
@@ -39,6 +40,20 @@ export default function VisualizeAssessment() {
             }));
 
             setChartData(formattedData);
+
+            const typeCounts = {};
+            data.assessments.forEach(assessment => {
+                const type = assessment.type;
+                typeCounts[type] = (typeCounts[type] || 0) + 1;
+            });
+
+            const typeData = Object.entries(typeCounts).map(([type, count]) => ({
+                name: type,
+                value: count
+            }));
+
+            setTypeChartData(typeData);
+
         } catch (error) {
             console.error('Error fetching assessment data:', error);
         }
@@ -54,8 +69,8 @@ export default function VisualizeAssessment() {
         return sem;
     };
 
-    const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884D8', '#82CA9D'];
-
+    const COLORS = ['#A51D22', '#2563EB', '#9333EA', '#16A34A', '#4F46E5', 
+                    '#EC4899', '#F97316', '#EAB308', '#22D3EE' ];
     return (
         <div className="visualize-container">
             <h2>Assessments Overview</h2>
@@ -71,10 +86,17 @@ export default function VisualizeAssessment() {
                                 <BarChart data={chartData}>
                                     <CartesianGrid strokeDasharray="3 3" />
                                     <XAxis dataKey="name" />
-                                    <YAxis />
+                                    <YAxis
+                                        label={{
+                                            value: 'Number of Assessments',
+                                            angle: -90,
+                                            position: 'insideLeft',
+                                            style: { textAnchor: 'middle' }
+                                        }}
+                                    />
                                     <Tooltip />
                                     <Legend />
-                                    <Bar dataKey="assessments" fill="#8884d8" />
+                                    <Bar dataKey="assessments" fill="#a51d22" />
                                 </BarChart>
                             </ResponsiveContainer>
                         </div>
@@ -83,27 +105,28 @@ export default function VisualizeAssessment() {
 
                 <div className="card">
                     <div className="card-header">
-                        <h2>Assessment Distribution</h2>
+                        <h2>Assessment Distribution by Type</h2>
                     </div>
                     <div className="card-body">
                         <div style={{ width: '100%', height: '400px' }}>
                             <ResponsiveContainer width="100%" height="100%">
                                 <PieChart>
                                     <Pie
-                                        data={chartData}
+                                        data={typeChartData}
                                         cx="50%"
                                         cy="50%"
                                         labelLine={false}
-                                        label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                                        label={({ name, percent, value }) => `${name}: ${value} (${(percent * 100).toFixed(0)}%)`}
                                         outerRadius={120}
                                         fill="#8884d8"
-                                        dataKey="assessments"
+                                        dataKey="value"
                                     >
-                                        {chartData.map((entry, index) => (
+                                        {typeChartData.map((entry, index) => (
                                             <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                                         ))}
                                     </Pie>
-                                    <Tooltip />
+                                    <Tooltip formatter={(value) => [value, 'Assessments']} />
+                                    <Legend />
                                 </PieChart>
                             </ResponsiveContainer>
                         </div>
