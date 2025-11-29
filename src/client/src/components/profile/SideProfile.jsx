@@ -1,19 +1,15 @@
 import React from "react";
-import '../../pages/ProfilePage.css';
+import "../../pages/ProfilePage.css";
 import { useAuth } from "../../context/AuthContext";
 
 const SideProfile = () => {
-    const { user } = useAuth();
+  const { user } = useAuth();
 
   return (
-    <section className="profile-summary card">
+    <section className="personal-details.card">
       {/* Side Profile */}
       <div className="side-profile">
-        <img
-          src={user?.picture}
-          alt="Profile"
-          className="side-profile-img"
-        />
+        <img src={user?.picture} alt="Profile" className="side-profile-img" />
       </div>
 
       <hr className="section-divider" />
@@ -24,7 +20,9 @@ const SideProfile = () => {
         <div className="details-grid">
           <div className="field">
             <label>Name:</label>
-            <h5>{user?.name}</h5>
+            <div className="value">
+              <h5>{user?.name}</h5>
+            </div>
           </div>
           <div className="field">
             <label>Faculty ID:</label>

@@ -1,4 +1,3 @@
-import PersonalDetails from "../components/profile/PersonalDetails";
 import AdministrativeLoad from "../components/profile/AdministrativeLoad";
 import SideProfile from "../components/profile/SideProfile";
 import { useTitle } from "../context/TitleContext";
