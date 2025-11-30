@@ -138,3 +138,61 @@ def get_student_by_id(student_id):
     cursor.close()
     release_connection(db)
   return student
+
+#students are list of student IDs
+#The list of student IDs are from the filtering of viable_students function
+def enroll_by_import(students, section_code, subject_code, a_year, sem, grade=0):
+  try:
+    db = get_connection()
+    cursor = db.cursor()
+
+    student_full = [(student, section_code, subject_code, a_year, sem, grade) for student in students]    
+    query = "INSERT INTO enrolls (student_id, section_code, subject_code, academic_year, semester, grade) VALUES (%s, %s, %s, %s, %s, %s)"
+    cursor.executemany(query, student_full)
+    db.commit()
+  except Exception as e:
+    print(f"Error: {e}")
+  finally:
+    cursor.close()
+    release_connection(db)
+
+#Check the viable and non students from imported csv file
+#students are list of student ids
+def viable_students(students, section_code, subject_code, a_year, sem):
+  try:
+    db = get_connection()
+    cursor = db.cursor()
+
+    #checks all ids from import if exists in student table
+    placeholders = ",".join(["%s"] * len(students))
+    query = f"SELECT student_id FROM student WHERE student_id IN ({placeholders})"
+    cursor.execute(query, students)
+    exist_students = [row[0] for row in cursor.fetchall()]
+
+    #store non existing students
+    non_existent_students = list(set(students) - set(exist_students))
+
+    #Takes all enrolled students
+    query = """
+            SELECT student_id FROM enrolls 
+            WHERE section_code = %s AND 
+            subject_code = %s AND 
+            academic_year = %s AND 
+            semester = %s
+            """
+    cursor.execute(query, (section_code, subject_code, a_year, sem))
+    all_enrolled = [row[0] for row in cursor.fetchall()]
+
+    #check if students from import already enrolled then store it
+    already_enrolled = list(set(exist_students) & set(all_enrolled))
+    
+    #Viable students
+    viable = list(set(exist_students) - set(already_enrolled))
+
+    return viable, already_enrolled, non_existent_students
+
+  except Exception as e:
+    print(f"Error: {e}")
+  finally:
+    cursor.close()
+    release_connection(db)
