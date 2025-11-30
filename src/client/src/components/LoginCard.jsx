@@ -3,9 +3,11 @@ import "../app.css";
 import IITLogo from "../assets/IITLogo.png";
 import BackgroundForLogin from "../assets/Background-Login.png";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 export default function LoginCard() {
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   useEffect(() => {
     /* global google */
@@ -45,6 +47,10 @@ export default function LoginCard() {
       });
 
       const data = await res.json();
+      if (data.user) {
+        login(data.user); // ← Store globally
+      }
+
       console.log(data);
 
       if (res.ok) {
