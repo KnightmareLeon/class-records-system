@@ -1,6 +1,8 @@
 from flask import request, jsonify
 from . import std_bp
 from .model import *
+import csv
+from io import StringIO
 
 from src.utils.general import convert_semester_value
 
@@ -77,3 +79,47 @@ def api_edit_student():
     return jsonify({"success": False, "error": f"Field must be filled."})
   except Exception as e:
     return jsonify({"success": False, "error": str(e)})
+
+@std_bp.route("/api/import/student", methods=["POST"])
+def api_import_student():
+  sec_code = request.args.get("sec_code")
+  sub_code = request.args.get("sub_code")
+  a_year = request.args.get("a_year")
+  sem = convert_semester_value(request.args.get("sem"))
+
+  # Check if a file was uploaded
+  if "file" not in request.files:
+    return jsonify({"error": "No file uploaded"}), 400
+
+  file = request.files["file"]
+
+  if file.filename == "":
+    return jsonify({"error": "No file selected"}), 400
+
+  if not file.filename.endswith(".csv"):
+    return jsonify({"error": "File must be CSV"}), 400
+
+  # Read CSV in memory
+  file_contents = file.stream.read().decode("utf-8")
+  csv_reader = csv.DictReader(StringIO(file_contents))
+
+  # Extract student IDs
+  student_ids = [row['student_id'].strip() for row in csv_reader]
+
+  try:
+    # Check viability
+    viable, already_enrolled, non_existent = viable_students(
+        student_ids, sec_code, sub_code, a_year, sem
+    )
+
+    # Enroll viable students
+    enroll_by_import(viable, sec_code, sub_code, a_year, sem)
+
+    return jsonify({
+      "inserted": viable,
+      "already_enrolled": already_enrolled,
+      "non_existent": non_existent
+    })
+
+  except Exception as e:
+    return jsonify({"error": str(e)}), 500
