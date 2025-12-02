@@ -8,6 +8,7 @@ import WarningIcon from "../../../assets/exclamation-circle.svg";
 import CheckIcon from "../../../assets/check-circle.svg";
 import SaveIcon from "../../../assets/floppy-fill.svg";
 import RefreshIcon from "../../../assets/arrow-clockwise.svg";
+import PrintIcon from "../../../assets/printer.svg";
 
 import './ClassRecordsTab.css'
 
@@ -161,6 +162,12 @@ export default function ClassRecordsTab({academic_year, semester, section_code, 
             <span className={status.class}>{status.text}</span>
           </div>
           <div className='cls-rcd-tab-buttons'>
+            <button
+              className='button action-button primary-red-background'
+              onClick={() => alert('Printing')}>
+              <img src={PrintIcon}></img>
+              Print
+            </button>
             <button
               className='button action-button primary-red-background'
               onClick={() => {
