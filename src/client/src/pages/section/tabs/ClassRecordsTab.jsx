@@ -141,42 +141,10 @@ export default function ClassRecordsTab({
     setOpenConfirmDialog(false);
   };
 
-  const handleSendEmailSingle = async (student) => {
-    const emailPayload = [
-      {
-        to: student.email,
-        subject: `Grades for ${subject_code} (${academic_year} - Semester ${semester})`,
-        html: `
-        <h2>Dear ${student.first_name} ${student.last_name},</h2>
-        <p>Here are your grades for ${subject_code} - ${section_code}: </p>
-        <p><strong>Percentage:</strong> ${student.percentage}%</p>
-        <p><strong>GWA:</strong> ${student.gwa}</p>
-        <p>Regards,<br/>${user?.name}</p>
-      `,
-      },
-    ];
+  // Add this state
+  const [isSendingEmail, setIsSendingEmail] = useState(false);
 
-    try {
-      const response = await fetch("/api/class_record/send-grades", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(emailPayload),
-      });
-
-      const results = await response.json();
-      const result = results[0];
-
-      if (result.success) {
-        alert(`Email sent successfully to ${result.to}`);
-      } else {
-        alert(`Failed to send email to ${result.to}`);
-      }
-    } catch (err) {
-      console.error("Error sending email:", err);
-      alert("Failed to send email. Check console for details.");
-    }
-  };
-
+  // Update the email icon column component
   const emailIconColumn = {
     component: ({ rowData }) => (
       <img
@@ -187,12 +155,66 @@ export default function ClassRecordsTab({
           height: "22px",
           display: "block",
           margin: "0 auto",
-          cursor: "pointer",
+          cursor: isSendingEmail ? "not-allowed" : "pointer",
+          opacity: isSendingEmail ? 0.5 : 1,
         }}
-        onClick={() => handleSendEmailSingle(rowData)}
+        onClick={() => {
+          if (!isSendingEmail) {
+            setIsSendingEmail(true);
+            handleSendEmailSingle(rowData).finally(() => {
+              // Re-enable after 2 seconds
+              setTimeout(() => setIsSendingEmail(false), 2000);
+            });
+          }
+        }}
       />
     ),
     disabled: true,
+  };
+
+  // Update the handleSendEmailSingle function
+  const handleSendEmailSingle = async (student) => {
+    const emailPayload = [
+      {
+        to: student.email,
+        subject: `Grades for ${subject_code} (${academic_year} - Semester ${semester})`,
+        html: `
+      <h2>Dear ${student.first_name} ${student.last_name},</h2>
+      <p>Here are your grades for ${subject_code} - ${section_code}: </p>
+      <p><strong>Percentage:</strong> ${student.percentage}%</p>
+      <p><strong>GWA:</strong> ${student.gwa}</p>
+      <p>Regards,<br/>${user?.name}</p>
+    `,
+      },
+    ];
+
+    try {
+      const response = await fetch("/api/class_record/send-grades", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(emailPayload),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const results = await response.json();
+      const result = results[0];
+
+      if (result.success) {
+        alert(`Email sent successfully to ${result.to}`);
+      } else {
+        alert(
+          `Failed to send email to ${result.to}: ${
+            result.error || "Unknown error"
+          }`
+        );
+      }
+    } catch (err) {
+      console.error("Error sending email:", err);
+      alert("Failed to send email. Please try again in a few seconds.");
+    }
   };
 
   useEffect(() => {
