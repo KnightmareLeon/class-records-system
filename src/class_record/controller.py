@@ -40,13 +40,27 @@ def save_class_records():
     
 @cls_rcd_bp.route("/api/class_record/send-grades", methods=["POST"])
 def send_grades():
-    data = request.json  # expecting either a dict or a list of dicts
-
+    data = request.json
+    
+    # Validate input
+    if not data:
+        return jsonify({"error": "No data provided"}), 400
+    
     # Ensure data is always a list
     if isinstance(data, dict):
         data = [data]
-
-    # Each dict in data should have keys: 'to', 'subject', 'html'
-    results = send_emails_batch(data)
-
-    return jsonify(results)
+    
+    # Validate each email data has required fields
+    for email_data in data:
+        if not all(key in email_data for key in ['to', 'subject', 'html']):
+            return jsonify({
+                "error": "Each email must have 'to', 'subject', and 'html' fields"
+            }), 400
+    
+    try:
+        results = send_emails_batch(data)
+        return jsonify(results)
+    except Exception as e:
+        return jsonify({
+            "error": f"Failed to send emails: {str(e)}"
+        }), 500
