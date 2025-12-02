@@ -36,11 +36,6 @@ def get_smtp_connection():
             raise
 
 def send_emails_batch(email_list, max_retries=2):
-    """
-    Sends multiple emails using a single SMTP connection to Mailtrap.
-    email_list: List[Dict] with keys: 'to', 'subject', 'html'
-    Returns a list of results for each email.
-    """
     results = []
     server = None
     
@@ -72,8 +67,6 @@ def send_emails_batch(email_list, max_retries=2):
                         "success": False,
                         "error": str(e)
                     })
-            
-            # If we get here, all emails were processed
             break
             
         except Exception as e:
@@ -100,12 +93,3 @@ def send_emails_batch(email_list, max_retries=2):
             pass
     
     return results
-
-# Alternative: Simple single email function with rate limiting
-def send_email_single(to, subject, html, max_retries=2):
-    """Send a single email with proper rate limiting and retry logic"""
-    return send_emails_batch([{
-        "to": to,
-        "subject": subject,
-        "html": html
-    }], max_retries=max_retries)
