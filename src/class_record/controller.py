@@ -1,6 +1,7 @@
 from flask import request, jsonify
 from . import cls_rcd_bp
 from .model import *
+from src.utils.send_grades import *
 
 from src.utils.general import convert_semester_value
 
@@ -36,3 +37,16 @@ def save_class_records():
         return jsonify({"message":"Data successfully saved!"}), 200
     except Exception as e:
         return jsonify({"message":"ERROR"}), 500
+    
+@cls_rcd_bp.route("/api/class_record/send-grades", methods=["POST"])
+def send_grades():
+    data = request.json  # expecting either a dict or a list of dicts
+
+    # Ensure data is always a list
+    if isinstance(data, dict):
+        data = [data]
+
+    # Each dict in data should have keys: 'to', 'subject', 'html'
+    results = send_emails_batch(data)
+
+    return jsonify(results)
