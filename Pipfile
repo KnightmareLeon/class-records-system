@@ -10,6 +10,10 @@ google-auth = "*"
 pyjwt = "*"
 requests = "*"
 python-dotenv = "*"
+google-auth-oauthlib = "*"
+google-auth-httplib2 = "*"
+google-api-python-client = "*"
+flask-mail = "*"
 
 [dev-packages]
 
