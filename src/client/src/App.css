@@ -150,23 +150,50 @@
   margin-bottom: 20px;
   text-transform: uppercase;
 }
+
 .modal-buttons {
   display: flex;
-  justify-content: space-around;
+  flex-direction: row;
+  gap: 15px; 
+  justify-content: center;
+  margin-top: 10px; 
 }
+
 .modal-btn {
-  padding: 8px 20px;
-  border: 2px solid black;
-  border-radius: 8px;
-  background-color: white;
-  cursor: pointer;
+  width: 120px;
+  padding: 10px 0;
   font-size: 16px;
-  transition: 0.2s;
+  font-weight: 600;
+  border-radius: 12px;
+  border: 2px solid black;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+  text-decoration: none;
 }
-.modal-btn:hover {
-  background-color: #D9D9D9;
-  color: black;
+
+/* Profile button */
+.modal-btn:first-child {
+  background-color: #ffffff;
+  color: #000000;
 }
+
+.modal-btn:first-child:hover {
+  background-color: #f3f3f3;
+}
+
+/* Sign Out button */
+.modal-btn:last-child {
+  background-color: #a51d22;
+  color: #ffffff;
+  border: 2px solid #a51d22;
+}
+
+.modal-btn:last-child:hover {
+  background-color: #7f1d1d;
+  border-color: #7f1d1d;
+}
+
 
 /* Sidebar */
 .sidebar {
