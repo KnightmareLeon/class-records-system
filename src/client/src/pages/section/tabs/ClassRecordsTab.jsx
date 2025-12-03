@@ -3,6 +3,7 @@ import {DynamicDataSheetGrid, textColumn, floatColumn, keyColumn } from 'react-d
 
 import ConfirmationDialog from "../../../components/utils/ConfirmationDialog";
 import StatusDialog from "../../../components/utils/StatusDialog";
+import PrintContent from "../../../components/utils/PrintContent";
 
 import WarningIcon from "../../../assets/exclamation-circle.svg";
 import CheckIcon from "../../../assets/check-circle.svg";
@@ -93,6 +94,10 @@ export default function ClassRecordsTab({academic_year, semester, section_code, 
     setStatus(statusStates.unsaved)
   };
 
+  const handlePrint = () => {
+    window.print();
+  };
+
   const handleConfirm = async (e) => {
     e.preventDefault();
     if(JSON.stringify(action) === JSON.stringify(actionStates.save)){
@@ -164,8 +169,9 @@ export default function ClassRecordsTab({academic_year, semester, section_code, 
           <div className='cls-rcd-tab-buttons'>
             <button
               className='button action-button primary-red-background'
-              onClick={() => alert('Printing')}>
-              <img src={PrintIcon}></img>
+              onClick={handlePrint}
+              disabled={noStudents || noAssessments}>
+              <img src={PrintIcon} alt="Print"></img>
               Print
             </button>
             <button
@@ -212,6 +218,14 @@ export default function ClassRecordsTab({academic_year, semester, section_code, 
           title="Save Status"
         >
         </StatusDialog>
+        <PrintContent
+          academic_year={academic_year}
+          semester={semester}
+          section_code={section_code}
+          subject_code={subject_code}
+          data={data}          
+        >
+        </PrintContent>
       </div>
     )
 }
