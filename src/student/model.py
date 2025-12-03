@@ -156,43 +156,67 @@ def enroll_by_import(students, section_code, subject_code, a_year, sem, grade=0)
     cursor.close()
     release_connection(db)
 
-#Check the viable and non students from imported csv file
-#students are list of student ids
+# Check viable and non-viable students
 def viable_students(students, section_code, subject_code, a_year, sem):
+    if not students:
+        return [], [], []
+
+    try:
+        db = get_connection()
+        cursor = db.cursor()
+
+        placeholders = ",".join(["%s"] * len(students))
+        query = f"SELECT student_id FROM students WHERE student_id IN ({placeholders})"
+        cursor.execute(query, students)
+        exist_students = [row[0] for row in cursor.fetchall()]
+
+        non_existent_students = list(set(students) - set(exist_students))
+
+        query = """
+            SELECT student_id FROM enrolls
+            WHERE section_code = %s AND
+                  subject_code = %s AND
+                  academic_year = %s AND
+                  semester = %s
+        """
+        cursor.execute(query, (section_code, subject_code, a_year, sem))
+        all_enrolled = [row[0] for row in cursor.fetchall()]
+
+        already_enrolled = list(set(exist_students) & set(all_enrolled))
+
+        viable = list(set(exist_students) - set(already_enrolled))
+
+        return viable, already_enrolled, non_existent_students
+
+    except Exception as e:
+        print(f"Error: {e}")
+        return [], [], []
+    finally:
+        cursor.close()
+        release_connection(db)
+
+
+# Get student data for table display
+def get_viable_students_data(students):
+  if not students:
+    return []
+
   try:
     db = get_connection()
-    cursor = db.cursor()
+    cursor = db.cursor(cursor_factory=RealDictCursor)
 
-    #checks all ids from import if exists in student table
     placeholders = ",".join(["%s"] * len(students))
-    query = f"SELECT student_id FROM student WHERE student_id IN ({placeholders})"
-    cursor.execute(query, students)
-    exist_students = [row[0] for row in cursor.fetchall()]
-
-    #store non existing students
-    non_existent_students = list(set(students) - set(exist_students))
-
-    #Takes all enrolled students
-    query = """
-            SELECT student_id FROM enrolls 
-            WHERE section_code = %s AND 
-            subject_code = %s AND 
-            academic_year = %s AND 
-            semester = %s
+    query = f"""
+            SELECT student_id, first_name, last_name, program_code, year_level, email
+            FROM students
+            WHERE student_id IN ({placeholders})
             """
-    cursor.execute(query, (section_code, subject_code, a_year, sem))
-    all_enrolled = [row[0] for row in cursor.fetchall()]
-
-    #check if students from import already enrolled then store it
-    already_enrolled = list(set(exist_students) & set(all_enrolled))
-    
-    #Viable students
-    viable = list(set(exist_students) - set(already_enrolled))
-
-    return viable, already_enrolled, non_existent_students
+    cursor.execute(query, students)
+    return cursor.fetchall()
 
   except Exception as e:
     print(f"Error: {e}")
+    return []
   finally:
     cursor.close()
     release_connection(db)
