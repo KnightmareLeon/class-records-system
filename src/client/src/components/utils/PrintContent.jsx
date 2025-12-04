@@ -5,8 +5,10 @@ export default function PrintContent({
   academic_year, 
   semester, 
   section_code, 
-  subject_code, 
-  data 
+  subject_code,
+  subject_name, 
+  data,
+  facultyName 
 }) {
   const formatFullName = (record) => {
     const lastName = record.last_name || '';
@@ -45,7 +47,7 @@ export default function PrintContent({
 
         <div className="course-info">
           <strong>SY {academic_year} {semester}</strong><br/>
-          <strong>Subject: {subject_code} {section_code}</strong>
+          <strong>Subject: {subject_code} {section_code && `${section_code}`}     {subject_name}</strong>
         </div>
 
         <table className="print-table">
@@ -105,7 +107,7 @@ export default function PrintContent({
 
         <div className="footer-section">
           <div className="footer-left">
-            <div className="signature-line"></div>
+            <div className="faculty-name">{facultyName || ''}</div>
             <div>Faculty</div>
           </div>
           <div className="footer-right">

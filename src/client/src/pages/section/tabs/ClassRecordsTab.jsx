@@ -14,7 +14,7 @@ import PrintIcon from "../../../assets/printer.svg";
 
 import './ClassRecordsTab.css'
 
-export default function ClassRecordsTab({academic_year, semester, section_code, subject_code}) {
+export default function ClassRecordsTab({academic_year, semester, section_code, subject_code, subject_name}) {
 
   const { user } = useAuth();
 
@@ -226,6 +226,7 @@ export default function ClassRecordsTab({academic_year, semester, section_code, 
           semester={semester}
           section_code={section_code}
           subject_code={subject_code}
+          subject_name={subject_name}
           data={data}
           facultyName={user?.name || ''}
         >
