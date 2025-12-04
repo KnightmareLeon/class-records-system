@@ -4,11 +4,13 @@ import StudentsTable from "../../../components/student/studentTable";
 import { AddStudentButton } from "../../../components/student/studentButtons";
 import { ImportCsv } from "../../../components/student/studentButtons";
 import EnrollStudentModal from "../../../components/student/enrollStudentModal";
+import ImportModal from "../../../components/student/importModal";
 import './StudentsTab.css'
 
 export default function StudentsTab({academic_year, semester, section_code, subject_code}) {
 
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+    const [isImportCsvOpen, setIsImportCsvOpen] = useState(false);
     const [students, setStudents] = useState([]);
 
     const [loading, setLoading] = useState(true);
@@ -43,7 +45,7 @@ export default function StudentsTab({academic_year, semester, section_code, subj
                 />
             </div>
             <div className="button-row">
-                <ImportCsv />
+                <ImportCsv onClick={() => setIsImportCsvOpen(true)} />
                 <AddStudentButton onClick={() => setIsAddModalOpen(true)}/>
             </div>
 
@@ -59,6 +61,19 @@ export default function StudentsTab({academic_year, semester, section_code, subj
                 a_year={academic_year}
                 sem={semester}
             />
+            )}
+
+            { isImportCsvOpen && (
+                <ImportModal 
+                    onClose={() => setIsImportCsvOpen(false)}
+                    onSave={(data) => {
+                    setStudents(prev => [...prev, ...data.viable_data]);
+                    }}
+                    sec_code={section_code}
+                    sub_code={subject_code}
+                    a_year={academic_year}
+                    sem={semester}
+                />
             )}
 
         </div>

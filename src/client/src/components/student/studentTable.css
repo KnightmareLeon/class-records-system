@@ -22,3 +22,8 @@
   background-color: white;
   gap: 5px;
 }
+
+.table-container{
+  max-height: 450px;
+  overflow-y: auto;
+}
