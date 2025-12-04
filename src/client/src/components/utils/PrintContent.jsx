@@ -52,7 +52,7 @@ export default function PrintContent({
           <thead>
             <tr>
               <th className="col-number"></th>
-              <th className="col-id">IDNO</th>
+              <th className="col-id">ID NO</th>
               <th className="col-name">Name</th>
               <th className="col-final">Final</th>
               <th className="col-remarks">Remarks</th>
@@ -109,7 +109,6 @@ export default function PrintContent({
             <div>Faculty</div>
           </div>
           <div className="footer-right">
-            <div>Date/Time Logged: {getCurrentDateTime()}</div>
             <div>Date/Time Printed: {getCurrentDateTime()}</div>
           </div>
         </div>

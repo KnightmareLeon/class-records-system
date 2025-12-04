@@ -1,5 +1,6 @@
 import { useEffect, useState} from 'react'
 import {DynamicDataSheetGrid, textColumn, floatColumn, keyColumn } from 'react-datasheet-grid'
+import { useAuth } from "../../../context/AuthContext";
 
 import ConfirmationDialog from "../../../components/utils/ConfirmationDialog";
 import StatusDialog from "../../../components/utils/StatusDialog";
@@ -14,6 +15,8 @@ import PrintIcon from "../../../assets/printer.svg";
 import './ClassRecordsTab.css'
 
 export default function ClassRecordsTab({academic_year, semester, section_code, subject_code}) {
+
+  const { user } = useAuth();
 
   const statusStates = {
     saved: {
@@ -163,7 +166,7 @@ export default function ClassRecordsTab({academic_year, semester, section_code, 
       <div className='margin-20'>
         <div className='cls-rcd-content-header'>
           <div className={`cls-rcd-status-message ${status.class}`}>
-            <img src={status.icon}></img>
+            <img src={status.icon} alt={status.class}></img>
             <span className={status.class}>{status.text}</span>
           </div>
           <div className='cls-rcd-tab-buttons'>
@@ -223,7 +226,8 @@ export default function ClassRecordsTab({academic_year, semester, section_code, 
           semester={semester}
           section_code={section_code}
           subject_code={subject_code}
-          data={data}          
+          data={data}
+          facultyName={user?.name || ''}
         >
         </PrintContent>
       </div>
