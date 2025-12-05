@@ -13,7 +13,7 @@ export default function PrintContent({
   const formatFullName = (record) => {
     const lastName = record.last_name || '';
     const firstName = record.first_name || '';
-    return `${lastName.toUpperCase()}, ${firstName}`;
+    return `${lastName.toUpperCase()}, ${firstName.toUpperCase()}`;
   };
 
   const getCurrentDateTime = () => {
@@ -39,15 +39,15 @@ export default function PrintContent({
     <div id="print-content">
       <div className="print-document">
         <div className="document-header">
-          <h3>Mindanao State University - Iligan Institute of Technology</h3>
+          <p>Mindanao State University - Iligan Institute of Technology</p>
           <h2>Report of Grades</h2>
         </div>
 
         <div className="page-info">Page 1 of 1</div>
 
         <div className="course-info">
-          <strong>SY {academic_year} {semester}</strong><br/>
-          <strong>Subject: {subject_code} {section_code && `${section_code}`} {subject_name}</strong>
+          <p>SY {academic_year} {semester}</p><br/>
+          <p>Subject: {subject_code} {section_code && `${section_code}`} {subject_name}</p>
         </div>
 
         <table className="print-table">
