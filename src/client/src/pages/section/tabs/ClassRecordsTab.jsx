@@ -66,6 +66,8 @@ export default function ClassRecordsTab({
   const [action, setAction] = useState(actionStates.save);
   const [openEmailConfirmDialog, setOpenEmailConfirmDialog] = useState(false);
   const [emailStudent, setEmailStudent] = useState(null);
+  const [openBatchEmailConfirmDialog, setOpenBatchEmailConfirmDialog] =
+    useState(false);
 
   const [openEmailStatusDialog, setOpenEmailStatusDialog] = useState(false);
   const [emailStatusText, setEmailStatusText] = useState("");
@@ -157,7 +159,6 @@ export default function ClassRecordsTab({
       setData(lastSavedData);
       setStatus(statusStates.saved);
     }
-
     setOpenConfirmDialog(false);
   };
 
@@ -177,7 +178,7 @@ export default function ClassRecordsTab({
         onClick={() => {
           if (!isSendingEmail) {
             setEmailStudent(rowData);
-            setOpenEmailConfirmDialog(true); 
+            setOpenEmailConfirmDialog(true);
           }
         }}
       />
@@ -233,6 +234,85 @@ export default function ClassRecordsTab({
       setOpenEmailStatusDialog(true);
     }
   };
+
+const handleConfirmSendEmailBatch = async () => {
+  setOpenBatchEmailConfirmDialog(false);
+  setIsSendingEmail(true);
+
+  try {
+    // Build emails array
+    const emails_data = data.map((student, i) => {
+      const emailHTML = generateGradeEmail({
+        student: {
+          first_name: student.first_name,
+          last_name: student.last_name,
+          percentage: student.percentage,
+          gwa: student.gwa,
+          email: student.email,
+        },
+        subject_code,
+        section_code,
+        academic_year,
+        semester,
+        user: { name: user?.name },
+      });
+
+      // Sandbox mode - sends emails to test inbox
+      const SANDBOX_MODE = true;
+      
+      // Handle missing emails
+      let toEmail;
+      if (SANDBOX_MODE) {
+        toEmail = `delivered+${i}@resend.dev`;
+      } else {
+        toEmail = student.email;
+        if (!toEmail || !toEmail.includes('@')) {
+          console.warn(`Invalid or missing email for student: ${student.first_name} ${student.last_name}`);
+          // Skip this student or use a fallback
+          return null; // We'll filter these out
+        }
+      }
+
+      return {
+        to: [toEmail], // Ensure this is always an array
+        subject: `Grades for ${subject_code} - ${section_code}`,
+        html: emailHTML, 
+        text: `Grades for ${student.first_name} ${student.last_name}: ${student.percentage}% (GWA: ${student.gwa})`, 
+      };
+    }).filter(email => email !== null); // Filter out skipped students
+
+    // Check if we have any emails to send
+    if (emails_data.length === 0) {
+      setEmailStatusText("No valid emails to send.");
+      setIsSendingEmail(false);
+      return;
+    }
+
+    console.log("Sending emails:", emails_data); // For debugging
+
+    const response = await fetch("/api/class_record/send_email_batch", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ emails: emails_data }),
+    });
+
+    const result = await response.json();
+
+    if (response.ok) {
+      setEmailStatusText("Batch emails sent successfully!");
+    } else {
+      setEmailStatusText(
+        `Failed to send batch emails: ${result.error || result.message}`
+      );
+    }
+  } catch (err) {
+    console.error("Error sending batch emails:", err);
+    setEmailStatusText("Failed to send batch emails. Network error.");
+  } finally {
+    setIsSendingEmail(false);
+    setOpenEmailStatusDialog(true); // show status dialog
+  }
+};
 
   useEffect(() => {
     const params = new URLSearchParams({
@@ -303,6 +383,16 @@ export default function ClassRecordsTab({
             <img src={SaveIcon}></img>
             Save
           </button>
+          <button
+            className="button action-button primary-red-background send-email-button"
+            onClick={() => setOpenBatchEmailConfirmDialog(true)}
+            disabled={isSendingEmail}
+          >
+            <div>
+              <img src={SendEmailIcon} alt="Send All Emails" />
+              Send Emails
+            </div>
+          </button>
         </div>
       </div>
       {!noAssessments && !noStudents && (
@@ -327,6 +417,21 @@ export default function ClassRecordsTab({
         text={saveStatusText}
         title="Save Status"
       ></StatusDialog>
+
+      <ConfirmationDialog
+        isOpen={openBatchEmailConfirmDialog}
+        onClose={() => setOpenBatchEmailConfirmDialog(false)}
+        title="Send All Emails?"
+        text="Are you sure you want to send all students' grades?"
+        onConfirm={handleConfirmSendEmailBatch}
+      />
+
+      <StatusDialog
+        isOpen={openEmailStatusDialog}
+        onClose={() => setOpenEmailStatusDialog(false)}
+        title="Email Status"
+        text={emailStatusText}
+      />
 
       <ConfirmationDialog
         isOpen={openEmailConfirmDialog}
