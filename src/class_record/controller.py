@@ -46,7 +46,7 @@ def send_class_record_email():
     if not data:
         return jsonify({"message":"No data provided"}), 400
 
-    to_email = data.get("to") or "francis+test1@gmail.com"
+    to_email = data.get("to")
     subject = data.get("subject")
     html_content = data.get("html_content")
     text_content = data.get("text_content")
@@ -72,20 +72,62 @@ def send_class_record_email_batch():
     data = request.json
 
     if not data:
-        return jsonify({"message":"No data provided"}), 400
+        return jsonify({"message": "No data provided"}), 400
 
     emails_data = data.get("emails")
-
     if not isinstance(emails_data, list) or not emails_data:
         return jsonify({"message": "'emails' must be a non-empty list"}), 400
-    
+
     if not email_service:
-        return jsonify({"message":"Email service not initialized"}), 500
+        return jsonify({"message": "Email service not initialized"}), 500
+
+    # Normalize payload for Resend
+    normalized_emails = []
+    for idx, email in enumerate(emails_data):
+        try:
+            # Ensure `to` is always a list
+            to_email = email.get("to")
+            if isinstance(to_email, str):
+                to_email = [to_email]
+            elif not isinstance(to_email, list):
+                return jsonify({
+                    "message": f"`to` must be a string or an array (email index {idx})",
+                    "email_data": email
+                }), 400
+            
+            # Validate email addresses
+            for addr in to_email:
+                if not isinstance(addr, str) or '@' not in addr:
+                    return jsonify({
+                        "message": f"Invalid email address: {addr} (email index {idx})"
+                    }), 400
+
+            # Rename html_content to html if necessary
+            html_content = email.get("html_content") or email.get("html")
+            if not html_content:
+                return jsonify({
+                    "message": f"Each email must have html content (email index {idx})"
+                }), 400
+
+            normalized_emails.append({
+                "to": to_email,
+                "subject": email.get("subject", ""),
+                "html": html_content,
+                "text": email.get("text")  # optional
+            })
+        except Exception as e:
+            return jsonify({
+                "message": f"Error processing email at index {idx}: {str(e)}"
+            }), 400
 
     try:
-        email_service.send_emails_batch(
-            emails_data=emails_data
-        )
-        return jsonify({"message":"Batch emails sent successfully!"}), 200
+        # Make sure we're passing the normalized emails
+        resp = email_service.send_emails_batch(emails_data=normalized_emails)
+        return jsonify({
+            "message": "Batch emails sent successfully!",
+            "response": resp
+        }), 200
     except Exception as e:
-        return jsonify({"message":"ERROR", "error": str(e)}), 500
+        # Log the actual error for debugging
+        print(f"Email service error: {str(e)}")
+        return jsonify({"message": "ERROR", "error": str(e)}), 500
