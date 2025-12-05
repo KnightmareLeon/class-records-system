@@ -15,6 +15,7 @@ import SaveIcon from "../../../assets/floppy-fill.svg";
 import RefreshIcon from "../../../assets/arrow-clockwise.svg";
 import SendEmailIcon from "../../../assets/sendicon.png";
 import SendEmailIconBlackVer from "../../../assets/sendemailiconblack.png";
+import { generateGradeEmail } from "../../../utils/emailTemplate";
 
 import { useAuth } from "../../../context/AuthContext";
 
@@ -173,49 +174,58 @@ export default function ClassRecordsTab({
   };
 
   // Update the handleSendEmailSingle function
-  const handleSendEmailSingle = async (student) => {
-    const emailPayload = [
-      {
-        to: student.email,
-        subject: `Grades for ${subject_code} (${academic_year} - Semester ${semester})`,
-        html: `
-      <h2>Dear ${student.first_name} ${student.last_name},</h2>
-      <p>Here are your grades for ${subject_code} - ${section_code}: </p>
-      <p><strong>Percentage:</strong> ${student.percentage}%</p>
-      <p><strong>GWA:</strong> ${student.gwa}</p>
-      <p>Regards,<br/>${user?.name}</p>
-    `,
-      },
-    ];
+const handleSendEmailSingle = async (student) => {
+  // Generate the HTML email
+  const emailHTML = generateGradeEmail({
+    student: {
+      first_name: student.first_name,
+      last_name: student.last_name,
+      percentage: student.percentage,
+      gwa: student.gwa,
+      email: student.email
+    },
+    subject_code,
+    section_code,
+    academic_year,
+    semester,
+    user: { name: user?.name }
+  });
 
-    try {
-      const response = await fetch("/api/class_record/send-grades", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(emailPayload),
-      });
+  console.log("Generated email HTML:", emailHTML ? "Yes" : "No");
+  console.log("Email HTML length:", emailHTML?.length);
+  console.log("htmlContentType:", typeof emailHTML);
 
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-
-      const results = await response.json();
-      const result = results[0];
-
-      if (result.success) {
-        alert(`Email sent successfully to ${result.to}`);
-      } else {
-        alert(
-          `Failed to send email to ${result.to}: ${
-            result.error || "Unknown error"
-          }`
-        );
-      }
-    } catch (err) {
-      console.error("Error sending email:", err);
-      alert("Failed to send email. Please try again in a few seconds.");
-    }
+  // Match backend's expected key names
+  const emailPayload = {
+    to: student.email,
+    subject: `Grades for ${subject_code} - ${section_code}`,
+    html_content: emailHTML,  // Changed from 'html' to 'html_content'
+    // Optional: Add plain text version if you have one
+    // text_content: plainTextVersion
   };
+
+  console.log("Email payload:", emailPayload);
+
+
+  try {
+    const response = await fetch("/api/class_record/send_email", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(emailPayload),
+    });
+
+    const result = await response.json();
+    
+    if (response.ok) {
+      alert(`Email sent successfully to ${student.email}`);
+    } else {
+      alert(`Failed to send email: ${result.error || result.message || "Unknown error"}`);
+    }
+  } catch (err) {
+    console.error("Error sending email:", err);
+    alert("Failed to send email. Please try again in a few seconds.");
+  }
+};
 
   useEffect(() => {
     const params = new URLSearchParams({
