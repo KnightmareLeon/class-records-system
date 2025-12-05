@@ -174,7 +174,7 @@ export default function ClassRecordsTab({academic_year, semester, section_code, 
               className='button action-button primary-red-background'
               onClick={handlePrint}
               disabled={noStudents || noAssessments}>
-              <img src={PrintIcon} alt="Print"></img>
+              <img src={PrintIcon} className="white-icon"></img>
               Print
             </button>
             <button
