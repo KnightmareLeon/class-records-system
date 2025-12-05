@@ -95,25 +95,46 @@ class EmailService:
     ):
         if len(emails_data) > batch_limit:
             raise EmailError(f"Batch exceeds limit of {batch_limit} emails.")
+        
+        prepared_emails = []
+        for email in emails_data:
+            to = email.get("to")
+            if not to:
+                raise EmailError("Each email must have a 'to' field with at least one recipient")
+            if isinstance(to, str):
+                to = [to]
 
-        batch_payload = {
-            "from": self._get_default_from_email(),
-            "emails": emails_data
-        }
+            html = email.get("html")
+            text = email.get("text")
+            if not html and not text:
+                raise EmailError("Each email must have either 'html' or 'text' content")
+
+            prepared_email = {
+                "from": email.get("from", self._get_default_from_email()),
+                "to": to,
+                "subject": email.get("subject", "No Subject"),
+                "html": html,
+                "text": text,
+            }
+
+            optional_fields = ["cc", "bcc", "reply_to", "tags", "attachments", "headers"]
+            for field in optional_fields:
+                if email.get(field):
+                    prepared_email[field] = email[field]
+
+            prepared_emails.append(prepared_email)
 
         try:
-            resp = resend.Batch.send(batch_payload)
-
+            resp = resend.Batch.send(prepared_emails)
             return {
                 "total_sent": len(emails_data),
                 "total_failed": 0,
                 "response": resp
             }
-
         except Exception as e:
             logger.error(f"Batch send failed: {e}")
             return {
                 "total_sent": 0,
-                "total_failed": len(emails_data),
+                "total_failed": len(prepared_emails),
                 "error": str(e)
             }
