@@ -104,7 +104,7 @@ export default function ImportModal({ onClose, onSave, sec_code, sub_code, a_yea
 
   return (
     <div className='modal-overlay'>
-      <div className='modal-content'>
+      <div className='modal-content import-modal-content'>
         <button className='x-button' onClick={onClose}><img src={XIcon} alt="close" /></button>
         <h2>Upload CSV</h2>
         <h3>CSV Format:</h3>
