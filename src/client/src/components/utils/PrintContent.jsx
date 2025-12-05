@@ -10,6 +10,8 @@ export default function PrintContent({
   data,
   facultyName 
 }) {
+  const ROWS_PER_PAGE = 20;
+  
   const formatFullName = (record) => {
     const lastName = record.last_name || '';
     const firstName = record.first_name || '';
@@ -35,81 +37,105 @@ export default function PrintContent({
     return grade <= 3.0 ? 'Passing' : 'Failed';
   };
 
+  const totalPages = Math.ceil((data?.length || 0) / ROWS_PER_PAGE);
+  const pages = [];
+  
+  for (let i = 0; i < totalPages; i++) {
+    const startIndex = i * ROWS_PER_PAGE;
+    const endIndex = startIndex + ROWS_PER_PAGE;
+    const pageData = data.slice(startIndex, endIndex);
+    pages.push({ pageNumber: i + 1, data: pageData, startIndex });
+  }
+
   return (
     <div id="print-content">
-      <div className="print-document">
-        <div className="document-header">
-          <p>Mindanao State University - Iligan Institute of Technology</p>
-          <h2>Report of Grades</h2>
-        </div>
+      {pages.map((page, pageIndex) => (
+        <div key={pageIndex} className="print-document" style={{ pageBreakAfter: pageIndex < pages.length - 1 ? 'always' : 'auto' }}>
+          {page.pageNumber === 1 && (
+            <>
+              <div className="document-header">
+                <p>Mindanao State University - Iligan Institute of Technology</p>
+                <h2>Report of Grades</h2>
+              </div>
+            </>
+          )}
 
-        <div className="page-info">Page 1 of 1</div>
+          <div className="page-info">Page {page.pageNumber} of {totalPages}</div>
 
-        <div className="course-info">
-          <p>SY {academic_year} {semester}</p><br/>
-          <p>Subject: {subject_code} {section_code && `${section_code}`} {subject_name}</p>
-        </div>
+          {page.pageNumber === 1 && (
+            <div className="course-info">
+              <p>SY {academic_year} {semester}</p><br/>
+              <p>Subject: {subject_code} {section_code && `${section_code}`} {subject_name}</p>
+            </div>
+          )}
 
-        <table className="print-table">
-          <thead>
-            <tr>
-              <th className="col-number"></th>
-              <th className="col-id">ID NO</th>
-              <th className="col-name">Name</th>
-              <th className="col-final">Final</th>
-              <th className="col-remarks">Remarks</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data && data.map((record, index) => (
-              <tr key={record.student_id || index}>
-                <td className="col-number">{index + 1}</td>
-                <td className="col-id">{record.student_id}</td>
-                <td className="col-name">{formatFullName(record)}</td>
-                <td className="col-final">{record.gwa || 'P'}</td>
-                <td className="col-remarks">{getRemarks(record.gwa)}</td>
+          <table className="print-table">
+            <thead>
+              <tr>
+                <th className="col-number"></th>
+                <th className="col-id">ID NO</th>
+                <th className="col-name">Name</th>
+                <th className="col-final">Final</th>
+                <th className="col-remarks">Remarks</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {page.data.map((record, index) => (
+                <tr key={record.student_id || index}>
+                  <td className="col-number">{page.startIndex + index + 1}</td>
+                  <td className="col-id">{record.student_id}</td>
+                  <td className="col-name">{formatFullName(record)}</td>
+                  <td className="col-final">{record.gwa || 'P'}</td>
+                  <td className="col-remarks">{getRemarks(record.gwa)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
 
-        <div className="nothing-follows">
-          ***** NOTHING FOLLOWS *****
+          {page.pageNumber === totalPages && (
+            <>
+              <div className="nothing-follows">
+                ***** NOTHING FOLLOWS *****
+              </div>
+
+              <table className="print-table">
+                <thead>
+                  <tr>
+                    <th className="date-received">DATE<br/>RECEIVED:</th>
+                    <th className="department">Department</th>
+                    <th className="college">College/School</th>
+                    <th className="registrar">Registrar</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td className="date-received">Signature:</td>
+                    <td className="department">
+                      <div className="signature-line"></div>
+                    </td>
+                    <td className="college">
+                      <div className="signature-line"></div>
+                    </td>
+                    <td className="registrar">
+                      <div className="signature-line"></div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div className="footer-section">
+                <div className="footer-left">
+                  <div className="faculty-name">{facultyName || ''}</div>
+                  <div>Faculty</div>
+                </div>
+                <div className="footer-right">
+                  <div>Date/Time Printed: {getCurrentDateTime()}</div>
+                </div>
+              </div>
+            </>
+          )}
         </div>
-
-        <table className="print-table">
-          <thead>
-            <th className="date-received">DATE<br/>RECEIVED:</th>
-            <th className="department">Department</th>
-            <th className="college">College/School</th>
-            <th className="registrar">Registrar</th>
-          </thead>
-          <tbody>
-            <td className="date-received">Signature:</td>
-            <td className="department">
-              <div className="signature-line"></div>
-            </td>
-            <td className="college">
-              <div className="signature-line"></div>
-            </td>
-            <td className="registrar">
-              <div className="signature-line"></div>
-            </td>
-          </tbody>
-        </table>
-
-        <div className="signature-line"></div>
-
-        <div className="footer-section">
-          <div className="footer-left">
-            <div className="faculty-name">{facultyName || ''}</div>
-            <div>Faculty</div>
-          </div>
-          <div className="footer-right">
-            <div>Date/Time Printed: {getCurrentDateTime()}</div>
-          </div>
-        </div>
-      </div>
+      ))}
     </div>
   );
 }
