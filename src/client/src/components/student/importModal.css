@@ -1,0 +1,58 @@
+.drop-area {
+  border: 2px dashed #aaa;
+  border-radius: 12px;
+  padding: 40px;
+  text-align: center;
+  background-color: #f9f9f9;
+  cursor: pointer;
+  transition: 0.2s;
+  margin-top: 20px;
+}
+
+.drop-area:hover {
+  background-color: #f0f0f0;
+}
+
+.drop-area.dragging {
+  background-color: #e6f2ff;
+  border-color: #4a90e2;
+}
+
+.file-preview {
+  margin-top: 10px;
+  color: green;
+  font-weight: bold;
+}
+
+.viable-table {
+  max-height: 400px;
+  overflow-y: auto;
+  border-collapse: collapse;
+}
+
+.viable-table table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+.viable-table th,
+.viable-table td {
+  border: 2px solid black;
+  padding: 10px;
+  text-align: center;
+}
+
+.viable-table th {
+  background-color: #A51D22;
+  color: white;
+}
+
+.modal-content {
+  max-height: 50%;
+  overflow-y: auto;
+}
+
+hr {
+  border: 1px solid #ccc;
+  margin: 20px 0;
+}
