@@ -47,7 +47,7 @@ export default function PrintContent({
 
         <div className="course-info">
           <strong>SY {academic_year} {semester}</strong><br/>
-          <strong>Subject: {subject_code} {section_code && `${section_code}`}     {subject_name}</strong>
+          <strong>Subject: {subject_code} {section_code && `${section_code}`} {subject_name}</strong>
         </div>
 
         <table className="print-table">
@@ -77,33 +77,26 @@ export default function PrintContent({
           ***** NOTHING FOLLOWS *****
         </div>
 
-        <div className="signature-section">
-          <div className="signature-row">
-            <div className="signature-field">
-              <div className="signature-label">DATE RECEIVED:</div>
+        <table className="print-table">
+          <thead>
+            <th className="date-received">DATE RECEIVED:</th>
+            <th className="department">Department</th>
+            <th className="college">College/School</th>
+            <th className="registrar">Registrar</th>
+          </thead>
+          <tbody>
+            <td className="date-received">Signature:</td>
+            <td className="department">
               <div className="signature-line"></div>
-            </div>
-            <div className="signature-field">
-              <div className="signature-label">Department</div>
+            </td>
+            <td className="college">
               <div className="signature-line"></div>
-            </div>
-            <div className="signature-field">
-              <div className="signature-label">College/School</div>
+            </td>
+            <td className="registrar">
               <div className="signature-line"></div>
-            </div>
-            <div className="signature-field">
-              <div className="signature-label">Registrar</div>
-              <div className="signature-line"></div>
-            </div>
-          </div>
-
-          <div className="signature-row">
-            <div className="signature-field">
-              <div className="signature-label">Signature:</div>
-              <div className="signature-line"></div>
-            </div>
-          </div>
-        </div>
+            </td>
+          </tbody>
+        </table>
 
         <div className="footer-section">
           <div className="footer-left">

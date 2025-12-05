@@ -17,7 +17,6 @@ export default function Section() {
 
   useEffect(() => {
     const fetchSectionDetails = async () => {
-      try {
         const params = new URLSearchParams({
           academic_year,
           semester,
@@ -28,10 +27,6 @@ export default function Section() {
         const response = await fetch(`/api/section/details?${params.toString()}`);
         const data = await response.json();
         setSubjectName(data.subject_name || '');
-      } catch (error) {
-        console.error('Error fetching section details:', error);
-        setSubjectName('');
-      }
     };
 
     fetchSectionDetails();
