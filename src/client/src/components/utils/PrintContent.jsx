@@ -79,7 +79,7 @@ export default function PrintContent({
 
         <table className="print-table">
           <thead>
-            <th className="date-received">DATE RECEIVED:</th>
+            <th className="date-received">DATE<br/>RECEIVED:</th>
             <th className="department">Department</th>
             <th className="college">College/School</th>
             <th className="registrar">Registrar</th>
@@ -97,6 +97,8 @@ export default function PrintContent({
             </td>
           </tbody>
         </table>
+
+        <div className="signature-line"></div>
 
         <div className="footer-section">
           <div className="footer-left">
