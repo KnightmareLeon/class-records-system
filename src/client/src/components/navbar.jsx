@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import SidebarIcon from "../assets/sidebar.svg";
 import DefaultProfile from "../assets/defaultuserpic.svg";
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import { useTitle } from "../context/TitleContext";
 import { useAuth } from "../context/AuthContext";
 
@@ -10,6 +10,7 @@ export default function Navbar({ toggleSidebar }) {
   const menuRef = useRef(null);
   const { title } = useTitle();
   const { user } = useAuth();
+  const navigate = useNavigate();
 
   const handleSignOut = async (e) => {
     e.preventDefault();
@@ -65,11 +66,9 @@ export default function Navbar({ toggleSidebar }) {
             >
               Profile
             </NavLink>
-            <NavLink
-              to="/login"
-              className={({ isActive }) => `modal-btn ${isActive ? "active" : ""}` }onClick={handleSignOut}>
+            <a href="#" className="modal-btn" onClick={handleSignOut}>
               Sign Out
-            </NavLink>
+            </a>
           </div>
         </div>
       )}
