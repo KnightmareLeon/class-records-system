@@ -57,12 +57,18 @@ export default function ClassRecordsTab({
   const [columns, setColumns] = useState([]);
   const [asmts, setAsmts] = useState({});
   const [status, setStatus] = useState(statusStates.saved);
+  const [isSendingEmail, setIsSendingEmail] = useState(false);
 
   /* DIALOG STATES */
   const [openConfirmDialog, setOpenConfirmDialog] = useState(false);
   const [openSaveStatusDialog, setOpenSaveStatusDialog] = useState(false);
   const [saveStatusText, setSaveStatusText] = useState("");
   const [action, setAction] = useState(actionStates.save);
+  const [openEmailConfirmDialog, setOpenEmailConfirmDialog] = useState(false);
+  const [emailStudent, setEmailStudent] = useState(null);
+
+  const [openEmailStatusDialog, setOpenEmailStatusDialog] = useState(false);
+  const [emailStatusText, setEmailStatusText] = useState("");
 
   /* CASE WHERE THERE ARE NO STUDENTS AND ASSESSMENTS YET */
   const [noStudents, setNoStudents] = useState(false);
@@ -112,6 +118,19 @@ export default function ClassRecordsTab({
     setStatus(statusStates.unsaved);
   };
 
+  const handleConfirmSendEmail = async () => {
+    if (!emailStudent) return;
+
+    setOpenEmailConfirmDialog(false); // close confirmation dialog
+    setIsSendingEmail(true); // disable icon while sending
+
+    try {
+      await handleSendEmailSingle(emailStudent);
+    } finally {
+      setTimeout(() => setIsSendingEmail(false), 2000);
+    }
+  };
+
   const handleConfirm = async (e) => {
     e.preventDefault();
     if (JSON.stringify(action) === JSON.stringify(actionStates.save)) {
@@ -142,10 +161,6 @@ export default function ClassRecordsTab({
     setOpenConfirmDialog(false);
   };
 
-  // Add this state
-  const [isSendingEmail, setIsSendingEmail] = useState(false);
-
-  // Update the email icon column component
   const emailIconColumn = {
     component: ({ rowData }) => (
       <img
@@ -161,11 +176,8 @@ export default function ClassRecordsTab({
         }}
         onClick={() => {
           if (!isSendingEmail) {
-            setIsSendingEmail(true);
-            handleSendEmailSingle(rowData).finally(() => {
-              // Re-enable after 2 seconds
-              setTimeout(() => setIsSendingEmail(false), 2000);
-            });
+            setEmailStudent(rowData);
+            setOpenEmailConfirmDialog(true); 
           }
         }}
       />
@@ -174,58 +186,53 @@ export default function ClassRecordsTab({
   };
 
   // Update the handleSendEmailSingle function
-const handleSendEmailSingle = async (student) => {
-  // Generate the HTML email
-  const emailHTML = generateGradeEmail({
-    student: {
-      first_name: student.first_name,
-      last_name: student.last_name,
-      percentage: student.percentage,
-      gwa: student.gwa,
-      email: student.email
-    },
-    subject_code,
-    section_code,
-    academic_year,
-    semester,
-    user: { name: user?.name }
-  });
-
-  console.log("Generated email HTML:", emailHTML ? "Yes" : "No");
-  console.log("Email HTML length:", emailHTML?.length);
-  console.log("htmlContentType:", typeof emailHTML);
-
-  // Match backend's expected key names
-  const emailPayload = {
-    to: student.email,
-    subject: `Grades for ${subject_code} - ${section_code}`,
-    html_content: emailHTML,  // Changed from 'html' to 'html_content'
-    // Optional: Add plain text version if you have one
-    // text_content: plainTextVersion
-  };
-
-  console.log("Email payload:", emailPayload);
-
-
-  try {
-    const response = await fetch("/api/class_record/send_email", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(emailPayload),
+  const handleSendEmailSingle = async (student) => {
+    const emailHTML = generateGradeEmail({
+      student: {
+        first_name: student.first_name,
+        last_name: student.last_name,
+        percentage: student.percentage,
+        gwa: student.gwa,
+        email: student.email,
+      },
+      subject_code,
+      section_code,
+      academic_year,
+      semester,
+      user: { name: user?.name },
     });
 
-    const result = await response.json();
-    
-    if (response.ok) {
-      alert(`Email sent successfully to ${student.email}`);
-    } else {
-      alert(`Failed to send email: ${result.error || result.message || "Unknown error"}`);
+    const emailPayload = {
+      to: student.email,
+      subject: `Grades for ${subject_code} - ${section_code}`,
+      html_content: emailHTML,
+    };
+
+    console.log("Email payload:", emailPayload);
+
+    try {
+      const response = await fetch("/api/class_record/send_email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(emailPayload),
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        setEmailStatusText(`Email successfully sent to ${student.email}`);
+        setOpenEmailStatusDialog(true);
+      } else {
+        setEmailStatusText(
+          `Failed to send email: ${result.error || result.message}`
+        );
+        setOpenEmailStatusDialog(true);
+      }
+    } catch (err) {
+      setEmailStatusText("Failed to send email. Network error.");
+      setOpenEmailStatusDialog(true);
     }
-  } catch (err) {
-    console.error("Error sending email:", err);
-    alert("Failed to send email. Please try again in a few seconds.");
-  }
-};
+  };
 
   useEffect(() => {
     const params = new URLSearchParams({
@@ -320,6 +327,21 @@ const handleSendEmailSingle = async (student) => {
         text={saveStatusText}
         title="Save Status"
       ></StatusDialog>
+
+      <ConfirmationDialog
+        isOpen={openEmailConfirmDialog}
+        onClose={() => setOpenEmailConfirmDialog(false)}
+        title="Send Email?"
+        text={`Are you sure you want to send this student's grade to ${emailStudent?.email}?`}
+        onConfirm={handleConfirmSendEmail}
+      />
+
+      <StatusDialog
+        isOpen={openEmailStatusDialog}
+        onClose={() => setOpenEmailStatusDialog(false)}
+        title="Email Status"
+        text={emailStatusText}
+      />
     </div>
   );
 }
