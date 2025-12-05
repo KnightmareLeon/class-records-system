@@ -1,9 +1,10 @@
 from flask import request, jsonify
 from . import cls_rcd_bp
 from .model import *
-from src.utils.send_grades import *
+from src.utils.email_service import *
 
 from src.utils.general import convert_semester_value
+from src.__init__ import email_service
 
 @cls_rcd_bp.route("/api/class_record", methods=["GET"])
 def api_class_record():
@@ -37,30 +38,54 @@ def save_class_records():
         return jsonify({"message":"Data successfully saved!"}), 200
     except Exception as e:
         return jsonify({"message":"ERROR"}), 500
-    
-@cls_rcd_bp.route("/api/class_record/send-grades", methods=["POST"])
-def send_grades():
+
+@cls_rcd_bp.route("/api/class_record/send_email", methods=["POST"])
+def send_class_record_email():
     data = request.json
-    
-    # Validate input
+
     if not data:
-        return jsonify({"error": "No data provided"}), 400
-    
-    # Ensure data is always a list
-    if isinstance(data, dict):
-        data = [data]
-    
-    # Validate each email data has required fields
-    for email_data in data:
-        if not all(key in email_data for key in ['to', 'subject', 'html']):
-            return jsonify({
-                "error": "Each email must have 'to', 'subject', and 'html' fields"
-            }), 400
-    
+        return jsonify({"message":"No data provided"}), 400
+
+    to_email = data.get("to") or "francis+test1@gmail.com"
+    subject = data.get("subject")
+    html_content = data.get("html_content")
+    text_content = data.get("text_content")
+
+    if not subject or (not html_content and not text_content):
+        return jsonify({"message": "Missing subject or email content"}), 400
+
     try:
-        results = send_emails_batch(data)
-        return jsonify(results)
+        from src.__init__ import email_service
+
+        email_service.send_email(
+            to="delivered@resend.dev",
+            subject=subject,
+            html_content=html_content,
+            text_content=text_content
+        )
+        return jsonify({"message":"Email sent successfully!"}), 200
     except Exception as e:
-        return jsonify({
-            "error": f"Failed to send emails: {str(e)}"
-        }), 500
+        return jsonify({"message":"ERROR", "error": str(e)}), 500
+
+@cls_rcd_bp.route("/api/class_record/send_email_batch", methods=["POST"])
+def send_class_record_email_batch():
+    data = request.json
+
+    if not data:
+        return jsonify({"message":"No data provided"}), 400
+
+    emails_data = data.get("emails")
+
+    if not isinstance(emails_data, list) or not emails_data:
+        return jsonify({"message": "'emails' must be a non-empty list"}), 400
+    
+    if not email_service:
+        return jsonify({"message":"Email service not initialized"}), 500
+
+    try:
+        email_service.send_emails_batch(
+            emails_data=emails_data
+        )
+        return jsonify({"message":"Batch emails sent successfully!"}), 200
+    except Exception as e:
+        return jsonify({"message":"ERROR", "error": str(e)}), 500
