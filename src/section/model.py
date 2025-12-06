@@ -181,29 +181,61 @@ def edit_section_db(
                 user_id
                 )
         )
+
+        existing_lo_code = execute_query(
+            query=(
+                "SELECT code from learning_outcome "
+                "WHERE "
+                "section_code = %s AND "
+                "academic_year = %s AND "
+                "semester = %s AND "
+                "subject_code = %s"
+            ),
+            params=(
+                section_code,
+                academic_year,
+                semester,
+                subject_code
+            ),
+            fetch=FetchMode.ALL
+        )
+        existing_codes = [row[0] for row in existing_lo_code]
+
         index = 1   
         for learning_outcome in learning_outcomes:
-            execute_query(
-                query=(
-                    "UPDATE learning_outcome "
-                    "SET "
-                    "description = %s "
-                    "WHERE "
-                    "code = %s AND "
-                    "section_code = %s AND "
-                    "subject_code = %s AND "
-                    "academic_year = %s AND "
-                    "semester = %s"
-                    ),
-                params=(
-                    learning_outcome,
-                    index,
-                    section_code,
-                    subject_code,
-                    academic_year,
-                    semester
+            if index in existing_codes:
+                execute_query(
+                    query=(
+                        "UPDATE learning_outcome "
+                        "SET "
+                        "description = %s "
+                        "WHERE "
+                        "code = %s AND "
+                        "section_code = %s AND "
+                        "subject_code = %s AND "
+                        "academic_year = %s AND "
+                        "semester = %s"
+                        ),
+                    params=(
+                        learning_outcome,
+                        index,
+                        section_code,
+                        subject_code,
+                        academic_year,
+                        semester
+                    )
                 )
-            )
+
+            else:
+                execute_query(
+                    query=(
+                        "INSERT INTO learning_outcome (code,section_code,academic_year,semester,subject_code,description) VALUES (%s, %s, %s, %s, %s, %s)"
+                    ),
+                    params=(
+                        index,section_code,academic_year,semester,subject_code,learning_outcome
+                    )
+                )
+
             index = index + 1
         return (f"Section {subject_code} {section_code}, A.Y. {academic_year} {_semester_value_map[semester]} updated successfully!", 200)
     except UniqueViolation as e:
