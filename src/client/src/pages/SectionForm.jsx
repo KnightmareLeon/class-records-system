@@ -15,7 +15,11 @@ export default function SectionForm() {
   const [sectionCodeValue, setSectionCodeValue] = useState("");
   const [subjectCodeValue, setSubjectCodeValue] = useState("");
   const [subjectNameValue, setSubjectNameValue] = useState("");
-  const [learningOutcomeValues, setLearningOutcomeValues] = useState(["","","",""])
+  const [learningOutcomeValues, setLearningOutcomeValues] = useState(["","","",""]) //change this too probably
+
+  const addLearningOutcome = () => {  //my code
+    setLearningOutcomeValues([...learningOutcomeValues, ""]);
+  };
 
   const titles = {
     'add' : 'Add Section',
@@ -194,9 +198,9 @@ export default function SectionForm() {
             </div>
           </div>
         </div>
-        <div className="form-section">
+        <div className="form-section">    {/* Change this til */}
           <div className="margin-20 content">
-            <span className="form-section-title">Learning Outcomes</span>
+            <span className="form-section-title">Learning Outcomes</span> 
             {learningOutcomeValues.map((loutc, index) => {
               const id = `l${index + 1}`
               const label = `L0${index + 1}`
@@ -218,8 +222,11 @@ export default function SectionForm() {
                 </div>
               )
             })}
+            {/* my code here to here*/}
+            <button type="button" onClick={addLearningOutcome} className="add-lo">Add Learning Outcome</button>
+            {/* my code here to here*/}
           </div>
-        </div>
+        </div> {/* Changes stops here*/}
         <div className="cancel-confirm-buttons">
           <button 
             type="submit"
