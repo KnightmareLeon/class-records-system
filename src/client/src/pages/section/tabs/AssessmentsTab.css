@@ -29,7 +29,7 @@
 
 .search-input:focus {
   outline: none;
-  border-color: #991b1b;
+  border-color: #a51d22;
   box-shadow: 0 0 0 2px rgba(153, 27, 27, 0.1);
 }
 
@@ -58,6 +58,7 @@
   border: 2px solid #000;
   font-size: 16px;
   letter-spacing: 0.5px;
+  background-color: #a51d22;
 }
 
 .assessment-table tbody tr {
@@ -89,7 +90,6 @@
   font-size: 18px;
   cursor: pointer;
   padding: 4px;
-  transition: opacity 0.2s ease;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -127,7 +127,6 @@
   font-weight: 600;
   font-size: 14px;
   cursor: pointer;
-  transition: background-color 0.2s ease;
   margin-right: 10px;
   display: flex;
   align-items: center;
@@ -452,5 +451,5 @@
   width: 20px;
   height: 20px;
   cursor: pointer;
-  accent-color: #8b3a3a;
+  accent-color: #a51d22;
 }

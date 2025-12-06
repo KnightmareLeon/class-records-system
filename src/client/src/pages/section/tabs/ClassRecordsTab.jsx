@@ -1,17 +1,22 @@
 import { useEffect, useState} from 'react'
 import {DynamicDataSheetGrid, textColumn, floatColumn, keyColumn } from 'react-datasheet-grid'
+import { useAuth } from "../../../context/AuthContext";
 
 import ConfirmationDialog from "../../../components/utils/ConfirmationDialog";
 import StatusDialog from "../../../components/utils/StatusDialog";
+import PrintContent from "../../../components/utils/PrintContent";
 
 import WarningIcon from "../../../assets/exclamation-circle.svg";
 import CheckIcon from "../../../assets/check-circle.svg";
 import SaveIcon from "../../../assets/floppy-fill.svg";
 import RefreshIcon from "../../../assets/arrow-clockwise.svg";
+import PrintIcon from "../../../assets/printer.svg";
 
 import './ClassRecordsTab.css'
 
-export default function ClassRecordsTab({academic_year, semester, section_code, subject_code}) {
+export default function ClassRecordsTab({academic_year, semester, section_code, subject_code, subject_name}) {
+
+  const { user } = useAuth();
 
   const statusStates = {
     saved: {
@@ -92,6 +97,10 @@ export default function ClassRecordsTab({academic_year, semester, section_code, 
     setStatus(statusStates.unsaved)
   };
 
+  const handlePrint = () => {
+    window.print();
+  };
+
   const handleConfirm = async (e) => {
     e.preventDefault();
     if(JSON.stringify(action) === JSON.stringify(actionStates.save)){
@@ -157,10 +166,17 @@ export default function ClassRecordsTab({academic_year, semester, section_code, 
       <div className='margin-20'>
         <div className='cls-rcd-content-header'>
           <div className={`cls-rcd-status-message ${status.class}`}>
-            <img src={status.icon}></img>
+            <img src={status.icon} alt={status.class}></img>
             <span className={status.class}>{status.text}</span>
           </div>
           <div className='cls-rcd-tab-buttons'>
+            <button
+              className='button action-button primary-red-background'
+              onClick={handlePrint}
+              disabled={noStudents || noAssessments}>
+              <img src={PrintIcon} className="white-icon"></img>
+              Print
+            </button>
             <button
               className='button action-button primary-red-background'
               onClick={() => {
@@ -205,6 +221,16 @@ export default function ClassRecordsTab({academic_year, semester, section_code, 
           title="Save Status"
         >
         </StatusDialog>
+        <PrintContent
+          academic_year={academic_year}
+          semester={semester}
+          section_code={section_code}
+          subject_code={subject_code}
+          subject_name={subject_name}
+          data={data}
+          facultyName={user?.name || ''}
+        >
+        </PrintContent>
       </div>
     )
 }

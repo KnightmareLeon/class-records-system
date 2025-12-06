@@ -25,6 +25,10 @@
   color: #A51D22 !important
 }
 
+.white-icon {
+  filter: brightness(0) invert(1);
+}
+
 .cls-rcd-tab-buttons{
   display: inline-flex;
   gap: 10px;
