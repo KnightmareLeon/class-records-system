@@ -56,3 +56,19 @@
   font-weight: 500;
   color: #333;
 }
+
+.add-lo {
+  border-radius: 15px;
+  color: white;
+  background-color: #FBAC45;
+  border: none;
+  padding: 10px 24px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.add-lo:hover {
+  background-color: #CA7C16;
+}
