@@ -47,8 +47,8 @@
   color: white;
 }
 
-.modal-content {
-  max-height: 50%;
+.import-modal-content {
+  max-height: 80vh;
   overflow-y: auto;
 }
 

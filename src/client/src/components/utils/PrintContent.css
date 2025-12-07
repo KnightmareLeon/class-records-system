@@ -1,0 +1,187 @@
+@media screen {
+  #print-content {
+    display: none;
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  
+  #print-content,
+  #print-content * {
+    visibility: visible;
+  }
+  
+  #print-content {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+  
+  @page {
+    size: portrait;
+    margin: 0.75in;
+  }
+  
+  body {
+    margin: 0;
+    padding: 0;
+  }
+  
+  .print-document {
+    font-family: Arial, Helvetica, sans-serif;
+    color: #000;
+    background: white;
+  }
+  
+  .document-header {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  
+  /* PRINT CONTENT HEADER */
+  .document-header p {
+    font-size: 12pt;
+    font-weight: normal;
+    margin-bottom: 10px;
+  }
+  
+  .document-header h2 {
+    font-size: 14pt;
+    font-weight: bold;
+    margin: 10px 0;
+  }
+  
+  .page-info {
+    text-align: right;
+    font-size: 12pt;
+    margin-bottom: 15px;
+  }
+  
+  .course-info {
+    font-size: 12pt;
+    margin-bottom: 0;
+    line-height: 1rem;
+  }
+  
+  /* TABLE STYLES */
+  .print-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+  }
+  
+  .print-table th,
+  .print-table td {
+    border: 1px solid #000;
+    padding: 8px 10px;
+    font-size: 12pt;
+  }
+  
+  .print-table th {
+    background-color: #fff;
+    color: #000;
+    font-weight: bold;
+    text-align: left;
+    vertical-align: middle;
+  }
+  
+  .print-table td {
+    vertical-align: middle;
+  }
+  
+  .print-table .col-number {
+    text-align: center;
+    width: 40px;
+  }
+  
+  .print-table .col-id {
+    text-align: left;
+    width: 110px;
+  }
+  
+  .print-table .col-name {
+    text-align: left;
+    min-width: 180px;
+  }
+  
+  .print-table .col-final {
+    text-align: left;
+    width: 80px;
+  }
+  
+  .print-table .col-remarks {
+    text-align: left;
+    width: 100px;
+  }
+  
+  .nothing-follows {
+    margin: 20px 0 50px 0;
+    font-size: 10pt;
+    text-align: left;
+  }
+  
+  /* PRINT CONTENT FOOTER */
+  .print-table .date-received,
+  .print-table .department,
+  .print-table .college,
+  .print-table .registrar {
+    width: 25%;
+    text-align: left;
+    vertical-align: top !important;
+  }
+
+  .footer-section {
+    margin-top: 50px;
+    font-size: 10pt;
+    display: flex;
+    justify-content: space-between;
+    page-break-inside: avoid;
+  }
+
+  .signature-line {
+    border-bottom: 1px solid #000;
+    min-height: 20px;
+    margin-bottom: 3px;
+    vertical-align: center;
+  }
+  
+  .footer-left {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  } 
+  
+  .footer-right {
+    flex: 1;
+    text-align: right;
+    font-style: italic;
+  }
+  
+  .footer-left .signature-line {
+    width: 250px;
+    margin-bottom: 3px;
+  }
+  
+  .signature-section,
+  .footer-section {
+    page-break-inside: avoid;
+  }
+
+  .faculty-name {
+    text-decoration: underline;
+  }
+  
+  table {
+    page-break-inside: auto;
+  }
+  
+  tr {
+    page-break-inside: avoid;
+    page-break-after: auto;
+  }
+}
