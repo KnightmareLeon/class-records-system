@@ -20,8 +20,6 @@ import SendEmailIcon from "../../../assets/sendicon.png";import PrintIcon from "
 import SendEmailIconBlackVer from "../../../assets/sendemailiconblack.png";
 import { generateGradeEmail } from "../../../utils/emailTemplate";
 
-import { useAuth } from "../../../context/AuthContext";
-
 import "./ClassRecordsTab.css";
 
 export default function ClassRecordsTab({
@@ -29,6 +27,7 @@ export default function ClassRecordsTab({
   semester,
   section_code,
   subject_code,
+  subject_name,
 }) {
   const statusStates = {
     saved: {
