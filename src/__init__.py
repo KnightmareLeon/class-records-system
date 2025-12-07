@@ -1,7 +1,11 @@
 from flask import Flask
+from .utils.email_service import EmailService
+
+email_service = EmailService()
 
 def start_server() -> Flask:
     server = Flask(__name__, static_folder="client/dist", static_url_path="/")
+    email_service.init_app(server)
 
     from .assessment import asmt_bp
     from .section import sec_bp
