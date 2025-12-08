@@ -131,3 +131,27 @@ def send_class_record_email_batch():
         # Log the actual error for debugging
         print(f"Email service error: {str(e)}")
         return jsonify({"message": "ERROR", "error": str(e)}), 500
+    
+@cls_rcd_bp.route("/api/clo", methods=["GET"])
+def api_clo():
+    sec_code = request.args.get("section_code")
+    sub_code = request.args.get("subject_code")
+    a_year = request.args.get("academic_year")
+    sem = convert_semester_value(request.args.get("semester"))
+    try:
+        clo = get_clo(sec_code, sub_code, a_year, sem)
+        return jsonify(clo)
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)})
+    
+@cls_rcd_bp.route("/api/achievements", methods=["GET"])
+def api_achievement():
+    sec_code = request.args.get("section_code")
+    sub_code = request.args.get("subject_code")
+    a_year = request.args.get("academic_year")
+    sem = convert_semester_value(request.args.get("semester"))
+    try:
+        data = get_data_for_achievement(sec_code, sub_code, a_year, sem)
+        return jsonify({"success": True, "data": data})
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)})
