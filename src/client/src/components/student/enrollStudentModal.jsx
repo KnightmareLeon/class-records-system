@@ -4,6 +4,7 @@ import XIcon from "../../assets/x-symbol.svg"
 
 export default function EnrollStudentModal({ onClose, onSave, sec_code, sub_code, a_year, sem}){
   const [student, setStudent] = useState("")
+  const [errorMessage, setErrorMessage] = useState("");
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -19,8 +20,12 @@ export default function EnrollStudentModal({ onClose, onSave, sec_code, sub_code
 
       const data = await response.json();
       if (data.success === false) {
-        alert(data.error); 
+        setErrorMessage(data.error); 
+        setTimeout(() => {
+          setErrorMessage("");
+        }, 2000);
       } else {
+        setErrorMessage("");
         onSave(data);
         onClose();
       }
@@ -46,6 +51,7 @@ export default function EnrollStudentModal({ onClose, onSave, sec_code, sub_code
                 className="student-input" 
                 onChange={e => setStudent(e.target.value)}/>
             </div>
+            {errorMessage && <div className="error-message">{errorMessage}</div>}
             <div className="modal-buttons">
               <button type="submit" className="add-button">Enroll</button>
               <button type="button" className="cancel-button" onClick={onClose}>
