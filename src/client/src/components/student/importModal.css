@@ -56,3 +56,9 @@ hr {
   border: 1px solid #ccc;
   margin: 20px 0;
 }
+
+.error-message {
+  color: red;
+  margin-top: 10px;
+  font-weight: bold;
+}

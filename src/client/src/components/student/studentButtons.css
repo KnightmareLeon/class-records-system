@@ -9,3 +9,9 @@
   border-radius: 90px;
   border: 1px solid white;
 }
+
+.add-student-button:hover,
+.import-button:hover{
+  background-color: #7f1d1d;
+  border-color: #7f1d1d;
+}

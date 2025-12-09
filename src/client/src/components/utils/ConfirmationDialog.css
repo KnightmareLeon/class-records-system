@@ -10,3 +10,7 @@
   margin: 0 0 16px 0;
   font-weight: bold;
 }
+
+.confirmation-dialog-modal-content p{
+  margin-bottom: 16px;
+}

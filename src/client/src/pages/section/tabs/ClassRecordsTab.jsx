@@ -20,6 +20,8 @@ import SendEmailIcon from "../../../assets/sendicon.png";import PrintIcon from "
 import SendEmailIconBlackVer from "../../../assets/sendemailiconblack.png";
 import { generateGradeEmail } from "../../../utils/emailTemplate";
 
+import AchievementTable from "../../../components/classrecord/achievementTable";
+
 import "./ClassRecordsTab.css";
 
 export default function ClassRecordsTab({
@@ -85,6 +87,9 @@ export default function ClassRecordsTab({
     "percentage",
     "gwa",
   ];
+
+  //For achievement table
+  const [refreshKey, setRefreshKey] = useState(0);
 
   const { user } = useAuth();
 
@@ -158,6 +163,7 @@ export default function ClassRecordsTab({
         setOpenSaveStatusDialog(true);
         setLastSavedData(data);
         setStatus(statusStates.saved);
+        setRefreshKey(prev => prev + 1);
       });
     } else if (
       JSON.stringify(action) === JSON.stringify(actionStates.refresh)
@@ -417,6 +423,18 @@ const handleConfirmSendEmailBatch = async () => {
           disableExpandSelection={true}
         />
       )}
+
+      {/*Code here*/}
+      {!noAssessments && !noStudents && (
+        <AchievementTable
+          key={`${section_code}-${subject_code}-${academic_year}-${semester}-${refreshKey}`}
+          sec_code={section_code}
+          sub_code={subject_code}
+          a_year={academic_year}
+          sem={semester}
+        />
+      )}
+      
       <ConfirmationDialog
         isOpen={openConfirmDialog}
         onClose={() => setOpenConfirmDialog(false)}

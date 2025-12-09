@@ -12,13 +12,18 @@ export default function ImportModal({ onClose, onSave, sec_code, sub_code, a_yea
   const [nonViable, setNonViable] = useState([]);
   const [alreadyEnrolled, setAlreadyEnrolled] = useState([]);
   const [nonExistent, setNonExistent] = useState([]);
+  const [errorMessage, setErrorMessage] = useState("");
 
   const fileInputRef = useRef(null);
+  const showError = (message) => {
+    setErrorMessage(message);
+    setTimeout(() => setErrorMessage(""), 2000); // <-- clear after 2 seconds
+  };
 
   const handleFile = (file) => {
     if (!file) return;
     if (!file.name.endsWith(".csv")) {
-      alert("Only CSV files allowed.");
+      showError("Only CSV files allowed.");
       return;
     }
 
@@ -32,21 +37,21 @@ export default function ImportModal({ onClose, onSave, sec_code, sub_code, a_yea
       const lines = csv.split(/\r?\n/).map(line => line.trim()).filter(line => line);
 
       if (csv.trim() === "") {
-        alert("CSV file is empty.");
+        showError("CSV file is empty.")
         setSelectedFile(null);
         setFileName("");
         return;
       }
 
       if (lines[0].toLowerCase() !== "student_id") {
-        alert("CSV must contain a 'student_id' header in the first row.");
+        showError("CSV must contain a 'student_id' header in the first row.");
         setSelectedFile(null);
         setFileName("");
         return;
       }
 
       if (ids.length === 0) {
-        alert("CSV does not contain any student IDs.");
+        showError("CSV does not contain any student IDs.");
         setSelectedFile(null);
         setFileName("");
         return;
@@ -79,7 +84,7 @@ export default function ImportModal({ onClose, onSave, sec_code, sub_code, a_yea
   const handleDrop = (e) => { e.preventDefault(); setIsDragging(false); handleFile(e.dataTransfer.files[0]); };
 
   const handleUpload = async () => {
-    if (!selectedFile) { alert("Upload a CSV first"); return; }
+    if (!selectedFile) { showError("Upload a CSV first");  return; }
 
     const formData = new FormData();
     formData.append("file", selectedFile);
@@ -91,7 +96,7 @@ export default function ImportModal({ onClose, onSave, sec_code, sub_code, a_yea
 
     const data = await response.json();
     if (data.error) {
-      alert(data.error);
+      showError(data.error);
       setViableData([]);
       setNonViable([]);
       setNonExistent([]);
@@ -128,7 +133,7 @@ export default function ImportModal({ onClose, onSave, sec_code, sub_code, a_yea
             hidden
           />
         </div>
-
+        {errorMessage && <div className="error-message">{errorMessage}</div>}
         {viableData.length > 0 && (
           <div className="viable-table">
             <h3>Students to be Enrolled</h3>

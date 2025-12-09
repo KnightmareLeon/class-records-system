@@ -1,0 +1,25 @@
+.achievement-table th {
+  position: sticky;
+  top: 0;
+  padding-top: 16px;
+  padding-bottom: 16px;
+  z-index: 2;
+}
+
+.achievement-table {
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.achievement-table tfoot {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+}
+
+.achievement-table tfoot tr {
+  border: 1px;
+  border-color: black;
+  margin: 0;
+  padding: 0;
+}
