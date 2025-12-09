@@ -15,7 +15,9 @@ export default function SectionForm() {
   const [sectionCodeValue, setSectionCodeValue] = useState("");
   const [subjectCodeValue, setSubjectCodeValue] = useState("");
   const [subjectNameValue, setSubjectNameValue] = useState("");
-  const [learningOutcomeValues, setLearningOutcomeValues] = useState(["","","",""]) //change this too probably
+  const [learningOutcomeValues, setLearningOutcomeValues] = useState(["","","",""])
+  const [dialogMessage, setDialogMessage] = useState("");
+  const [showDialog, setShowDialog] = useState(false);
 
   const addLearningOutcome = () => {  //my code
     setLearningOutcomeValues([...learningOutcomeValues, ""]);
@@ -89,9 +91,10 @@ export default function SectionForm() {
       })
       .then(async (response) => {
         const data = await response.json();
-        alert(data.message)
+        setDialogMessage(data.message);
+        setShowDialog(true);
         if (response.status === 201) {
-          setTimeout(() => navigate("/dashboard"), 0);
+          setTimeout(() => navigate("/dashboard"), 2000);
         }
       })
     }
@@ -114,9 +117,10 @@ export default function SectionForm() {
       })
       .then(async (response) => {
         const data = await response.json();
-        alert(data.message)
+        setDialogMessage(data.message);
+        setShowDialog(true);
         if (response.status === 200) {
-          setTimeout(() => navigate("/dashboard"), 0);
+          setTimeout(() => navigate("/dashboard"), 2000);
         }
       })
     }
@@ -198,7 +202,7 @@ export default function SectionForm() {
             </div>
           </div>
         </div>
-        <div className="form-section">    {/* Change this til */}
+        <div className="form-section">
           <div className="margin-20 content">
             <span className="form-section-title">Learning Outcomes</span> 
             {learningOutcomeValues.map((loutc, index) => {
@@ -222,11 +226,11 @@ export default function SectionForm() {
                 </div>
               )
             })}
-            {/* my code here to here*/}
+            
             <button type="button" onClick={addLearningOutcome} className="add-lo">Add Learning Outcome</button>
-            {/* my code here to here*/}
+            
           </div>
-        </div> {/* Changes stops here*/}
+        </div>
         <div className="cancel-confirm-buttons">
           <button 
             type="submit"
@@ -242,6 +246,16 @@ export default function SectionForm() {
           </button>
         </div>
       </form>
+
+      {showDialog && (
+        <div className="modal-overlay">
+          <div className="dialog-box">
+            <p>{dialogMessage}</p>
+          </div>
+        </div>
+      )}
+
     </div>
+
   );
 }
