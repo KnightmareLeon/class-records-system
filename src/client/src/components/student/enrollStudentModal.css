@@ -38,6 +38,14 @@
   background-color: #A51D22;
 }
 
+.add-button:hover{
+  background-color: #CA7C16;
+}
+
+.cancel-button:hover{
+  background-color: #7f1d1d;
+}
+
 .modal-buttons{
   margin: 30px;
   gap: 10px;
@@ -63,4 +71,10 @@
   right: 10px;
   background-color: white;
   border: none;
+}
+
+.error-message {
+  color: red;
+  margin-top: 10px;
+  font-weight: bold;
 }
