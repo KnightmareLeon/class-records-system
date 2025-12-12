@@ -40,7 +40,7 @@ def get_class_record(section_code, subject_code, academic_year, semester):
             "WHERE "
             "t.section_code = %s AND t.subject_code = %s AND\n"
             "t.academic_year = %s AND t.semester = %s\n"
-            "GROUP BY s.student_id ORDER BY s.student_id ASC"
+            "GROUP BY s.student_id ORDER BY s.last_name ASC"
         )
 
         cursor.execute(
