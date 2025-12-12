@@ -101,7 +101,6 @@ export default function ClassRecordsTab({
           : 0
       )
     );
-    console.log(asmtValues);
     const percentage = asmtValues.reduce((a, b) => a + b, 0);
 
     let gwa = 5;
@@ -120,6 +119,22 @@ export default function ClassRecordsTab({
       percentage: percentage.toFixed(2),
       gwa: gwa.toFixed(2),
     };
+  }
+
+  function computeColumnWidth(colTitle){
+    switch(colTitle){
+      case "STUDENT ID":
+        return 120;
+      case "FIRST NAME":
+      case "LAST NAME":
+        return 170
+      case "PERCENTAGE":
+        return 130;
+      case "GWA":
+        return 70;
+      default:
+        return colTitle.length * 10
+    }
   }
 
   const handleDataChange = (newData) => {
@@ -247,84 +262,84 @@ export default function ClassRecordsTab({
     }
   };
 
-const handleConfirmSendEmailBatch = async () => {
-  setOpenBatchEmailConfirmDialog(false);
-  setIsSendingEmail(true);
+  const handleConfirmSendEmailBatch = async () => {
+    setOpenBatchEmailConfirmDialog(false);
+    setIsSendingEmail(true);
 
-  try {
-    // Build emails array
-    const emails_data = data.map((student, i) => {
-      const emailHTML = generateGradeEmail({
-        student: {
-          first_name: student.first_name,
-          last_name: student.last_name,
-          percentage: student.percentage,
-          gwa: student.gwa,
-          email: student.email,
-        },
-        subject_code,
-        section_code,
-        academic_year,
-        semester,
-        user: { name: user?.name },
-      });
+    try {
+      // Build emails array
+      const emails_data = data.map((student, i) => {
+        const emailHTML = generateGradeEmail({
+          student: {
+            first_name: student.first_name,
+            last_name: student.last_name,
+            percentage: student.percentage,
+            gwa: student.gwa,
+            email: student.email,
+          },
+          subject_code,
+          section_code,
+          academic_year,
+          semester,
+          user: { name: user?.name },
+        });
 
-      // Sandbox mode - sends emails to test inbox
-      const SANDBOX_MODE = true;
-      
-      // Handle missing emails
-      let toEmail;
-      if (SANDBOX_MODE) {
-        toEmail = `delivered+${i}@resend.dev`;
-      } else {
-        toEmail = student.email;
-        if (!toEmail || !toEmail.includes('@')) {
-          console.warn(`Invalid or missing email for student: ${student.first_name} ${student.last_name}`);
-          // Skip this student or use a fallback
-          return null; // We'll filter these out
+        // Sandbox mode - sends emails to test inbox
+        const SANDBOX_MODE = true;
+        
+        // Handle missing emails
+        let toEmail;
+        if (SANDBOX_MODE) {
+          toEmail = `delivered+${i}@resend.dev`;
+        } else {
+          toEmail = student.email;
+          if (!toEmail || !toEmail.includes('@')) {
+            console.warn(`Invalid or missing email for student: ${student.first_name} ${student.last_name}`);
+            // Skip this student or use a fallback
+            return null; // We'll filter these out
+          }
         }
+
+        return {
+          to: [toEmail], // Ensure this is always an array
+          subject: `Grades for ${subject_code} - ${section_code}`,
+          html: emailHTML, 
+          text: `Grades for ${student.first_name} ${student.last_name}: ${student.percentage}% (GWA: ${student.gwa})`, 
+        };
+      }).filter(email => email !== null); // Filter out skipped students
+
+      // Check if we have any emails to send
+      if (emails_data.length === 0) {
+        setEmailStatusText("No valid emails to send.");
+        setIsSendingEmail(false);
+        return;
       }
 
-      return {
-        to: [toEmail], // Ensure this is always an array
-        subject: `Grades for ${subject_code} - ${section_code}`,
-        html: emailHTML, 
-        text: `Grades for ${student.first_name} ${student.last_name}: ${student.percentage}% (GWA: ${student.gwa})`, 
-      };
-    }).filter(email => email !== null); // Filter out skipped students
+      console.log("Sending emails:", emails_data); // For debugging
 
-    // Check if we have any emails to send
-    if (emails_data.length === 0) {
-      setEmailStatusText("No valid emails to send.");
+      const response = await fetch("/api/class_record/send_email_batch", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ emails: emails_data }),
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        setEmailStatusText("Batch emails sent successfully!");
+      } else {
+        setEmailStatusText(
+          `Failed to send batch emails: ${result.error || result.message}`
+        );
+      }
+    } catch (err) {
+      console.error("Error sending batch emails:", err);
+      setEmailStatusText("Failed to send batch emails. Network error.");
+    } finally {
       setIsSendingEmail(false);
-      return;
+      setOpenEmailStatusDialog(true); // show status dialog
     }
-
-    console.log("Sending emails:", emails_data); // For debugging
-
-    const response = await fetch("/api/class_record/send_email_batch", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ emails: emails_data }),
-    });
-
-    const result = await response.json();
-
-    if (response.ok) {
-      setEmailStatusText("Batch emails sent successfully!");
-    } else {
-      setEmailStatusText(
-        `Failed to send batch emails: ${result.error || result.message}`
-      );
-    }
-  } catch (err) {
-    console.error("Error sending batch emails:", err);
-    setEmailStatusText("Failed to send batch emails. Network error.");
-  } finally {
-    setIsSendingEmail(false);
-    setOpenEmailStatusDialog(true); // show status dialog
-  }
-};
+  };
 
   useEffect(() => {
     const params = new URLSearchParams({
@@ -353,6 +368,7 @@ const handleConfirmSendEmailBatch = async () => {
               readOnlyColumns.includes(col.key) ? textColumn : floatColumn
             ),
             title: col.title,
+            minWidth: computeColumnWidth(col.title),
             disabled: readOnlyColumns.includes(col.key),
           };
         });
@@ -421,6 +437,7 @@ const handleConfirmSendEmailBatch = async () => {
           columns={columns}
           lockRows={true}
           disableExpandSelection={true}
+          className="cls-record-grid"
         />
       )}
 
