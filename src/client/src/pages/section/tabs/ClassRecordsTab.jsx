@@ -15,9 +15,9 @@ import WarningIcon from "../../../assets/exclamation-circle.svg";
 import CheckIcon from "../../../assets/check-circle.svg";
 import SaveIcon from "../../../assets/floppy-fill.svg";
 import RefreshIcon from "../../../assets/arrow-clockwise.svg";
-import SendEmailIcon from "../../../assets/sendicon.png";import PrintIcon from "../../../assets/printer.svg";
-
-import SendEmailIconBlackVer from "../../../assets/sendemailiconblack.png";
+import SendEmailIcon from "../../../assets/send-svgrepo-com-white.svg";
+import PrintIcon from "../../../assets/printer.svg";
+import SendEmailIconBlackVer from "../../../assets/send-svgrepo-com.svg";
 import { generateGradeEmail } from "../../../utils/emailTemplate";
 
 import AchievementTable from "../../../components/classrecord/achievementTable";
@@ -419,14 +419,12 @@ export default function ClassRecordsTab({
             Save
           </button>
           <button
-            className="button action-button primary-red-background send-email-button"
+            className="button action-button primary-red-background email-button"
             onClick={() => setOpenBatchEmailConfirmDialog(true)}
             disabled={isSendingEmail}
           >
-            <div>
-              <img src={SendEmailIcon} alt="Send All Emails" />
-              Send Emails
-            </div>
+            <img src={SendEmailIcon} alt="Send All Emails"></img>
+            Send Emails
           </button>
         </div>
       </div>
