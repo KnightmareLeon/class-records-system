@@ -75,6 +75,7 @@ export default function PrintContent({
                 <th className="col-number"></th>
                 <th className="col-id">ID NO</th>
                 <th className="col-name">Name</th>
+                <th className="col-perc">Percentage</th>
                 <th className="col-final">Final</th>
                 <th className="col-remarks">Remarks</th>
               </tr>
@@ -85,6 +86,7 @@ export default function PrintContent({
                   <td className="col-number">{page.startIndex + index + 1}</td>
                   <td className="col-id">{record.student_id}</td>
                   <td className="col-name">{formatFullName(record)}</td>
+                  <td className="col-perc">{record.percentage || '0.00'}</td>
                   <td className="col-final">{record.gwa || 'P'}</td>
                   <td className="col-remarks">{getRemarks(record.gwa)}</td>
                 </tr>

@@ -107,7 +107,12 @@
     text-align: left;
     min-width: 180px;
   }
-  
+
+  .print-table .col-perc {
+    text-align: center;
+    width: 80px;
+  }
+
   .print-table .col-final {
     text-align: left;
     width: 80px;
