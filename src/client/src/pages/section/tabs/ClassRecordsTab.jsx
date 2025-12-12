@@ -1,15 +1,11 @@
 import { useEffect, useState } from "react";
-import {
-  DynamicDataSheetGrid,
-  textColumn,
-  floatColumn,
-  keyColumn,
-} from "react-datasheet-grid";
+import { DynamicDataSheetGrid, textColumn, keyColumn} from "react-datasheet-grid";
 import { useAuth } from "../../../context/AuthContext";
 
 import ConfirmationDialog from "../../../components/utils/ConfirmationDialog";
 import StatusDialog from "../../../components/utils/StatusDialog";
 import PrintContent from "../../../components/utils/PrintContent";
+import { maxFloatColumn } from "../../../components/utils/MaxFloatColumn";
 
 import WarningIcon from "../../../assets/exclamation-circle.svg";
 import CheckIcon from "../../../assets/check-circle.svg";
@@ -18,6 +14,7 @@ import RefreshIcon from "../../../assets/arrow-clockwise.svg";
 import SendEmailIcon from "../../../assets/send-svgrepo-com-white.svg";
 import PrintIcon from "../../../assets/printer.svg";
 import SendEmailIconBlackVer from "../../../assets/send-svgrepo-com.svg";
+
 import { generateGradeEmail } from "../../../utils/emailTemplate";
 
 import AchievementTable from "../../../components/classrecord/achievementTable";
@@ -365,7 +362,7 @@ export default function ClassRecordsTab({
           return {
             ...keyColumn(
               col.key,
-              readOnlyColumns.includes(col.key) ? textColumn : floatColumn
+              readOnlyColumns.includes(col.key) ? textColumn : maxFloatColumn(data.assessments[col.key].max_score)
             ),
             title: col.title,
             minWidth: computeColumnWidth(col.title),
