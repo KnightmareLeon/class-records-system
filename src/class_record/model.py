@@ -55,7 +55,7 @@ def get_class_record(section_code, subject_code, academic_year, semester):
             {'title' : 'LAST NAME', 'key' : 'last_name'}
         ]
         for a in asmts:
-            columns.append({"title": f"{a['title']} ({a['max_score']}) ({a['weight'] * 100}%)", "key": a['key']})
+            columns.append({"title": f"{a['title']} ({a['max_score']}) ({int(a['weight'] * 100)}%)", "key": a['key']})
 
         columns += [
             {'title' : 'PERCENTAGE', 'key' : 'percentage'},

@@ -130,7 +130,7 @@ export default function ClassRecordsTab({
       case "GWA":
         return 70;
       default:
-        return colTitle.length * 10
+        return colTitle.length <= 17 ? 100 : colTitle.length * 5
     }
   }
 
