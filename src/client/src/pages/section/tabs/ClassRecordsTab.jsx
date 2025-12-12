@@ -212,6 +212,20 @@ export default function ClassRecordsTab({
 
   // Update the handleSendEmailSingle function
   const handleSendEmailSingle = async (student) => {
+
+    const student_assessments = Object.fromEntries(
+      Object.entries(student).filter(([key]) => !readOnlyColumns.includes(key))
+    );
+
+    Object.keys(student_assessments).forEach((key)=>{
+      let value = student_assessments[key]
+      student_assessments[key] = {
+        weight: asmts[key].weight,
+        max_score: asmts[key].max_score,
+        score: value
+      }
+    })
+
     const emailHTML = generateGradeEmail({
       student: {
         first_name: student.first_name,
@@ -219,6 +233,7 @@ export default function ClassRecordsTab({
         percentage: student.percentage,
         gwa: student.gwa,
         email: student.email,
+        assessments: student_assessments
       },
       subject_code,
       section_code,
@@ -266,6 +281,20 @@ export default function ClassRecordsTab({
     try {
       // Build emails array
       const emails_data = data.map((student, i) => {
+
+        const student_assessments = Object.fromEntries(
+          Object.entries(student).filter(([key]) => !readOnlyColumns.includes(key))
+        );
+
+        Object.keys(student_assessments).forEach((key)=>{
+          let value = student_assessments[key]
+          student_assessments[key] = {
+            weight: asmts[key].weight,
+            max_score: asmts[key].max_score,
+            score: value
+          }
+        })
+
         const emailHTML = generateGradeEmail({
           student: {
             first_name: student.first_name,
@@ -273,6 +302,7 @@ export default function ClassRecordsTab({
             percentage: student.percentage,
             gwa: student.gwa,
             email: student.email,
+            assessments: student_assessments
           },
           subject_code,
           section_code,
@@ -435,8 +465,6 @@ export default function ClassRecordsTab({
           className="cls-record-grid"
         />
       )}
-
-      {/*Code here*/}
       {!noAssessments && !noStudents && (
         <AchievementTable
           key={`${section_code}-${subject_code}-${academic_year}-${semester}-${refreshKey}`}
@@ -490,16 +518,16 @@ export default function ClassRecordsTab({
         title="Email Status"
         text={emailStatusText}
       />
-        <PrintContent
-          academic_year={academic_year}
-          semester={semester}
-          section_code={section_code}
-          subject_code={subject_code}
-          subject_name={subject_name}
-          data={data}
-          facultyName={user?.name || ''}
-        >
-        </PrintContent>
+      <PrintContent
+        academic_year={academic_year}
+        semester={semester}
+        section_code={section_code}
+        subject_code={subject_code}
+        subject_name={subject_name}
+        data={data}
+        facultyName={user?.name || ''}
+      >
+      </PrintContent>
     </div>
   );
 }
