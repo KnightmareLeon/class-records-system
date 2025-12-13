@@ -84,6 +84,79 @@ def get_class_record(section_code, subject_code, academic_year, semester):
         cursor.close()
         release_connection(db)
 
+def update_class_record_v2(
+    section_code: str,
+    subject_code: str,
+    academic_year: str,
+    semester: str,
+    asmt_title: str,
+    asmt_score: float,
+    percentage: float,
+    student_id: str
+    ):
+
+    try:
+        db = get_connection()
+        cursor = db.cursor(cursor_factory=RealDictCursor)
+
+        asmt_update_query = (
+                    "UPDATE takes SET "
+                    "score = %s "
+                    "WHERE "
+                    "section_code = %s AND "
+                    "subject_code = %s AND "
+                    "academic_year = %s AND "
+                    "semester = %s AND "
+                    "student_id = %s AND "
+                    "title = %s"
+                    )
+        cursor.execute(
+            asmt_update_query,
+            (
+            asmt_score,
+            section_code,
+            subject_code,
+            academic_year,
+            semester,
+            student_id,
+            asmt_title
+            )
+        )
+        db.commit()
+
+        grade_update_query = (
+            "UPDATE enrolls SET "
+            "grade = %s "
+            "WHERE "
+            "section_code = %s AND "
+            "subject_code = %s AND "
+            "academic_year = %s AND "
+            "semester = %s AND "
+            "student_id = %s"
+        )
+
+        cursor.execute(
+            grade_update_query,
+            (
+                percentage,
+                section_code,
+                subject_code,
+                academic_year,
+                semester,
+                student_id
+            )
+        )
+
+        db.commit()
+
+    except Exception as e:
+        print(f"Error: {e}")
+        db.rollback()
+        raise e
+    finally:
+        cursor.close()
+        release_connection(db)
+
 def update_class_record(
     section_code: str,
     subject_code: str,

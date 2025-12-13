@@ -19,7 +19,34 @@ def api_class_record():
     except Exception as e:
         return jsonify({"success": False, "error": str(e)})
 
-@cls_rcd_bp.route("/api/class_record", methods=["PUT"])
+@cls_rcd_bp.route("/api/v2/class_record", methods=["PUT"])
+def save_class_record():
+    data = request.json
+    print(data)
+    sec_code = data.get("section_code")
+    sub_code = data.get("subject_code")
+    a_year = data.get("academic_year")
+    sem = convert_semester_value(data.get("semester"))
+    asmt_title = data.get("asmtId").replace("_"," ")
+    asmt_score = data.get("asmtScore")
+    percentage = data.get("percentage")
+    student_id = data.get("student_id")
+    try:
+        update_class_record_v2(
+            section_code=sec_code,
+            subject_code=sub_code,
+            academic_year=a_year,
+            semester=sem,
+            asmt_title=asmt_title,
+            asmt_score=asmt_score,
+            percentage=percentage,
+            student_id=student_id
+        )
+        return jsonify({"message":"Data successfully saved!"}), 200
+    except Exception as e:
+        return jsonify({"message":"ERROR"}), 500
+
+@cls_rcd_bp.route("/api/v1/class_record", methods=["PUT"])
 def save_class_records():
     data = request.json
     sec_code = data.get("section_code")

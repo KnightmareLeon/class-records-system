@@ -141,7 +141,6 @@ export default function ClassRecordsTab({
 
   const handleDataChange = (newData) => {
     setData(newData.map((row) => computeRow(row, asmts)));
-    console.log(newData);
     setStatus(statusStates.unsaved);
   };
 
@@ -162,35 +161,35 @@ export default function ClassRecordsTab({
     window.print();
   };
 
-  const handleConfirm = async (e) => {
-    e.preventDefault();
-    if (JSON.stringify(action) === JSON.stringify(actionStates.save)) {
-      fetch("/api/class_record", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          academic_year,
-          semester,
-          section_code,
-          subject_code,
-          data,
-        }),
-      }).then(async (response) => {
-        const resp_data = await response.json();
-        setSaveStatusText(resp_data.message);
-        setOpenSaveStatusDialog(true);
-        setLastSavedData(data);
-        setStatus(statusStates.saved);
-        setRefreshKey(prev => prev + 1);
-      });
-    } else if (
-      JSON.stringify(action) === JSON.stringify(actionStates.refresh)
-    ) {
-      setData(lastSavedData);
-      setStatus(statusStates.saved);
-    }
-    setOpenConfirmDialog(false);
-  };
+  // const handleConfirm = async (e) => {
+  //   e.preventDefault();
+  //   if (JSON.stringify(action) === JSON.stringify(actionStates.save)) {
+  //     fetch("/api/v1/class_record", {
+  //       method: "PUT",
+  //       headers: { "Content-Type": "application/json" },
+  //       body: JSON.stringify({
+  //         academic_year,
+  //         semester,
+  //         section_code,
+  //         subject_code,
+  //         data,
+  //       }),
+  //     }).then(async (response) => {
+  //       const resp_data = await response.json();
+  //       setSaveStatusText(resp_data.message);
+  //       setOpenSaveStatusDialog(true);
+  //       setLastSavedData(data);
+  //       setStatus(statusStates.saved);
+  //       setRefreshKey(prev => prev + 1);
+  //     });
+  //   } else if (
+  //     JSON.stringify(action) === JSON.stringify(actionStates.refresh)
+  //   ) {
+  //     setData(lastSavedData);
+  //     setStatus(statusStates.saved);
+  //   }
+  //   setOpenConfirmDialog(false);
+  // };
 
   const emailIconColumn = {
     component: ({ rowData }) => (
@@ -374,6 +373,30 @@ export default function ClassRecordsTab({
     }
   };
 
+  const onCellBlur = async (cellData) => {
+    const asmtId = cellData.cell.colId;
+    const asmtScore = data[cellData.cell.row][asmtId]
+    const percentage = data[cellData.cell.row].percentage
+    const student_id = data[cellData.cell.row].student_id
+    fetch("/api/v2/class_record", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        academic_year,
+        semester,
+        section_code,
+        subject_code,
+        asmtId,
+        asmtScore,
+        percentage,
+        student_id
+      }),
+    }).then(async (response) => {
+        const resp_data = await response.json();
+        setRefreshKey(prev => prev + 1);
+    });
+  }
+
   useEffect(() => {
     const params = new URLSearchParams({
       academic_year,
@@ -431,10 +454,10 @@ export default function ClassRecordsTab({
       </div>
       {!noAssessments && !noStudents && showGrdTable && (<div className="grd-table">
         <div className="grd-tbl-content-header">
-          <div className={`cls-rcd-status-message ${status.class}`}>
+          {/* <div className={`cls-rcd-status-message ${status.class}`}>
             <img src={status.icon} alt={status.class}></img>
             <span className={status.class}>{status.text}</span>
-          </div>
+          </div> */}
           <div className="cls-rcd-tab-buttons">
               <button
                 className='button action-button primary-red-background'
@@ -443,7 +466,7 @@ export default function ClassRecordsTab({
                 <img src={PrintIcon} className="white-icon"></img>
                 Print
               </button>
-            <button
+            {/* <button
               className="button action-button primary-red-background"
               onClick={() => {
                 setAction(actionStates.refresh);
@@ -462,7 +485,7 @@ export default function ClassRecordsTab({
             >
               <img src={SaveIcon}></img>
               Save
-            </button>
+            </button> */}
             <button
               className="button action-button primary-red-background email-button"
               onClick={() => setOpenBatchEmailConfirmDialog(true)}
@@ -481,6 +504,7 @@ export default function ClassRecordsTab({
           disableExpandSelection={true}
           height={700}
           headerRowHeight={50}
+          onBlur={onCellBlur}
           className="cls-record-grid"
         />
       </div>)}
@@ -505,7 +529,7 @@ export default function ClassRecordsTab({
         />
       )}
       
-      <ConfirmationDialog
+      {/* <ConfirmationDialog
         isOpen={openConfirmDialog}
         onClose={() => setOpenConfirmDialog(false)}
         text={action.text}
@@ -517,7 +541,7 @@ export default function ClassRecordsTab({
         onClose={() => setOpenSaveStatusDialog(false)}
         text={saveStatusText}
         title="Save Status"
-      ></StatusDialog>
+      ></StatusDialog> */}
 
       <ConfirmationDialog
         isOpen={openBatchEmailConfirmDialog}
