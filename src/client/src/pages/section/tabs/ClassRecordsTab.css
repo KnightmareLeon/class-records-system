@@ -1,5 +1,17 @@
-.cls-rcd-content-header{
+.tbl-content-header{
   display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+.tbl-content-header.ac-table{
+  margin-top: 20px;
+}
+
+.grd-tbl-content-header{
+  display: flex;
   align-items: center;
   justify-content: space-between;
   width: 100%;

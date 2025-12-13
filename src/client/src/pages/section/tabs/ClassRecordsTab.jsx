@@ -76,6 +76,11 @@ export default function ClassRecordsTab({
   /* CASE WHERE THERE ARE NO STUDENTS AND ASSESSMENTS YET */
   const [noStudents, setNoStudents] = useState(false);
   const [noAssessments, setNoAssessments] = useState(false);
+
+  /* TABLE COLLAPSE STATES */
+  const [showGrdTable, setShowGrdTable] = useState(true);
+  const [showAchTable, setShowAchTable] = useState(true);
+
   const readOnlyColumns = [
     "student_id",
     "first_name",
@@ -136,6 +141,7 @@ export default function ClassRecordsTab({
 
   const handleDataChange = (newData) => {
     setData(newData.map((row) => computeRow(row, asmts)));
+    console.log(newData);
     setStatus(statusStates.unsaved);
   };
 
@@ -412,60 +418,84 @@ export default function ClassRecordsTab({
 
   return (
     <div className="margin-20">
-      <div className="cls-rcd-content-header">
-        <div className={`cls-rcd-status-message ${status.class}`}>
-          <img src={status.icon} alt={status.class}></img>
-          <span className={status.class}>{status.text}</span>
+      <div className="tbl-content-header">
+        <div>
+          <h2>Grading Table</h2>
         </div>
-        <div className="cls-rcd-tab-buttons">
-            <button
-              className='button action-button primary-red-background'
-              onClick={handlePrint}
-              disabled={noStudents || noAssessments}>
-              <img src={PrintIcon} className="white-icon"></img>
-              Print
-            </button>
-          <button
-            className="button action-button primary-red-background"
-            onClick={() => {
-              setAction(actionStates.refresh);
-              setOpenConfirmDialog(true);
-            }}
-          >
-            <img src={RefreshIcon}></img>
-            Refresh
-          </button>
-          <button
-            className="button action-button primary-red-background"
-            onClick={() => {
-              setAction(actionStates.save);
-              setOpenConfirmDialog(true);
-            }}
-          >
-            <img src={SaveIcon}></img>
-            Save
-          </button>
-          <button
-            className="button action-button primary-red-background email-button"
-            onClick={() => setOpenBatchEmailConfirmDialog(true)}
-            disabled={isSendingEmail}
-          >
-            <img src={SendEmailIcon} alt="Send All Emails"></img>
-            Send Emails
-          </button>
-        </div>
+        <button
+          className='action-button primary-red-background'
+          onClick={() => setShowGrdTable(!showGrdTable)}
+        >
+          {showGrdTable ? 'Collapse' : 'Show'}
+        </button>
       </div>
-      {!noAssessments && !noStudents && (
+      {!noAssessments && !noStudents && showGrdTable && (<div className="grd-table">
+        <div className="grd-tbl-content-header">
+          <div className={`cls-rcd-status-message ${status.class}`}>
+            <img src={status.icon} alt={status.class}></img>
+            <span className={status.class}>{status.text}</span>
+          </div>
+          <div className="cls-rcd-tab-buttons">
+              <button
+                className='button action-button primary-red-background'
+                onClick={handlePrint}
+                disabled={noStudents || noAssessments}>
+                <img src={PrintIcon} className="white-icon"></img>
+                Print
+              </button>
+            <button
+              className="button action-button primary-red-background"
+              onClick={() => {
+                setAction(actionStates.refresh);
+                setOpenConfirmDialog(true);
+              }}
+            >
+              <img src={RefreshIcon}></img>
+              Refresh
+            </button>
+            <button
+              className="button action-button primary-red-background"
+              onClick={() => {
+                setAction(actionStates.save);
+                setOpenConfirmDialog(true);
+              }}
+            >
+              <img src={SaveIcon}></img>
+              Save
+            </button>
+            <button
+              className="button action-button primary-red-background email-button"
+              onClick={() => setOpenBatchEmailConfirmDialog(true)}
+              disabled={isSendingEmail}
+            >
+              <img src={SendEmailIcon} alt="Send All Emails"></img>
+              Send Emails
+            </button>
+          </div>
+        </div>
         <DynamicDataSheetGrid
           value={data}
           onChange={handleDataChange}
           columns={columns}
           lockRows={true}
           disableExpandSelection={true}
+          height={700}
+          headerRowHeight={50}
           className="cls-record-grid"
         />
-      )}
-      {!noAssessments && !noStudents && (
+      </div>)}
+      <div className="tbl-content-header ac-table">
+        <div>
+          <h2>Achievements Table</h2>
+        </div>
+        <button
+          className='button action-button primary-red-background'
+          onClick={() => setShowAchTable(!showAchTable)}
+        >
+          {showAchTable ? 'Collapse' : 'Show'}
+        </button>
+      </div>
+      {!noAssessments && !noStudents && showAchTable && (
         <AchievementTable
           key={`${section_code}-${subject_code}-${academic_year}-${semester}-${refreshKey}`}
           sec_code={section_code}
