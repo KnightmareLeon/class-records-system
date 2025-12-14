@@ -273,10 +273,12 @@
   border-radius: 16px;
   overflow: hidden;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-  width: 800px;
-  max-width: 95%;
-  height: 450px;
+
+  width: 100%;
+  max-width: 820px;
+  min-height: 420px;
 }
+
 
 .login-left {
   flex: 1;
@@ -285,6 +287,19 @@
   justify-content: center;
   padding: 40px;
 }
+
+@media (max-width: 768px) {
+  .login-left {
+    padding: 32px 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  .login-left {
+    padding: 24px 20px;
+  }
+}
+
 
 .logo-placeholder {
   width: 80px;
@@ -474,3 +489,48 @@
     display: none;
   }
 }
+
+.app-name {
+  font-size: 18px;
+  font-weight: 700;
+  color: #A51D22; /* maroon */
+  position: relative;
+  margin-bottom: 20px;
+}
+
+.app-name::after {
+  content: "";
+  display: block;
+  width: 48px;
+  height: 4px;
+  background-color: #FBAC45; /* yellow accent */
+  margin-top: 6px;
+  border-radius: 2px;
+}
+
+@media (max-width: 768px) {
+  .app-name {
+    font-size: 16px;
+    margin-bottom: 16px;
+  }
+
+  .app-name::after {
+    width: 36px;
+    height: 3px;
+    margin-top: 5px;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-name {
+    font-size: 15px;
+    text-align: center;
+  }
+
+  .app-name::after {
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+

@@ -71,6 +71,9 @@ export default function LoginCard() {
       <div className="login-container">
         <div className="login-card">
           <div className="login-left">
+            <div className="app-name">
+              MY.IIT CLASS RECORD SYSTEM
+            </div>
             <div className="welcome-header">
               <div className="logo-placeholder">
                 <img src={IITLogo} alt="IIT Logo" />
