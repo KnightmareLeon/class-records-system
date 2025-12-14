@@ -2,25 +2,29 @@ import React, { useState, useEffect } from "react";
 import "../../pages/ProfilePage.css";
 
 export default function AdministrativeLoad() {
-  const [sections, setSections] = useState([]);
+  const [subjects, setSubjects] = useState([]);
+  const [selectedFilter, setSelectedFilter] = useState("all");
+  const [filterOptions, setFilterOptions] = useState([]);
+  const [filteredSubjects, setFilteredSubjects] = useState([]);
 
-  // Fetch API Route
   useEffect(() => {
     fetchSections();
   }, []);
 
-  const fetchSections = async () => {
+  const fetchSections = () => {
     fetch("/api/section")
       .then((response) => response.json())
       .then((data) => {
-        // Expect: data.subjects = array of sections
-        setSections(
-          data.subjects.map((s) => ({
-            code: s.subject_code,        // course id
-            section: s.section_code,     // section code
-            title: s.subject_name        // course title
-          }))
-        );
+        setSubjects(data.subjects);
+
+        const filters = [
+          ...new Set(
+            data.subjects.map((s) => `${s.academic_year} ${s.semester}`)
+          ),
+        ].sort();
+
+        setFilterOptions(filters);
+        setFilteredSubjects(data.subjects);
       })
       .catch((err) => console.error("Error:", err));
   };
@@ -28,27 +32,54 @@ export default function AdministrativeLoad() {
   return (
     <section className="admin-load card">
       <h2>Administrative Load</h2>
-      <hr className="section-divider" />
-      <div className="table-container">
-      <table>
-        <thead>
-          <tr>
-            <th>Course Code</th>
-            <th>Section</th>
-            <th>Course Title</th>
-          </tr>
-        </thead>
 
-        <tbody>
-          {sections.map((item, idx) => (
-            <tr key={idx}>
-              <td>{item.code}</td>
-              <td>{item.section}</td>
-              <td>{item.title}</td>
-            </tr>
+      <div className="admin-load-filter">
+        <label htmlFor="filter">Academic Year & Semester:</label>
+        <select
+          id="filter"
+          value={selectedFilter}
+          onChange={(e) => {
+            const value = e.target.value;
+            setSelectedFilter(value);
+            setFilteredSubjects(
+              value === "all"
+                ? subjects
+                : subjects.filter(
+                    (s) => `${s.academic_year} ${s.semester}` === value
+                  )
+            );
+          }}
+        >
+          <option value="all">All</option>
+          {filterOptions.map((option) => (
+            <option key={option} value={option}>
+              {option}
+            </option>
           ))}
-        </tbody>
-      </table>
+        </select>
+      </div>
+
+      <hr className="section-divider" />
+
+      <div className="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Course Code</th>
+              <th>Section</th>
+              <th>Course Title</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filteredSubjects.map((s, idx) => (
+              <tr key={idx}>
+                <td>{s.subject_code}</td>
+                <td>{s.section_code}</td>
+                <td>{s.subject_name}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </section>
   );

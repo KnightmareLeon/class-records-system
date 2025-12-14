@@ -33,7 +33,7 @@ function Dashboard() {
 
   // Fetch API Route
   useEffect(() => {
-    setTitle("Dashboard");
+    setTitle("MCS | Dashboard");
     fetchSections();
     fetch("/api/section/academic_years")
       .then(response => response.json())
