@@ -1,5 +1,17 @@
-.cls-rcd-content-header{
+.tbl-content-header{
   display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+.tbl-content-header.ac-table{
+  margin-top: 20px;
+}
+
+.grd-tbl-content-header{
+  display: flex;
   align-items: center;
   justify-content: space-between;
   width: 100%;
@@ -83,21 +95,7 @@
   animation: spinner 0.8s ease infinite;
 }
 
-/* Button styles */
-.send-email-button {
-  width: 100px; /* button width */
-  padding: 5px; /* uniform padding */
-  display: flex;
-  align-items: center; /* vertical center */
-  justify-content: center; /* horizontal center */
-  gap: 6px; /* spacing between icon and text */
-  box-sizing: border-box; /* include padding in width */
-}
-
-/* Icon inside the button */
-.send-email-button img {
-  width: 23px;
-  height: 23px;
-  display: inline-block;
-  vertical-align: middle; /* ensures icon aligns with text */
+.email-button {
+  gap: 20px;
+  min-width: 170px;
 }

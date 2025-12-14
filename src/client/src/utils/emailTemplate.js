@@ -14,7 +14,8 @@ export const generateGradeEmail = (props) => {
     last_name = "",
     percentage = "0.0",
     gwa = "0.0",
-    email = ""
+    email = "",
+    assessments = {}
   } = student;
 
   const percentageNum = parseFloat(percentage) || 0;
@@ -33,6 +34,14 @@ export const generateGradeEmail = (props) => {
   }
 
   const currentYear = new Date().getFullYear();
+
+  let assessments_rows = ""
+
+  const asmt_td = `<td style="padding: 10px 12px; color: #555555; border-bottom: 1px solid #f0d9c2; background-color: #ffffff;">`
+  Object.keys(assessments).forEach((key)=>{
+    assessments_rows += `          <tr>${asmt_td}${key.replaceAll("_", " ")} (${assessments[key].weight*100}%) `
+    assessments_rows += `(${assessments[key].max_score})</td>${asmt_td}${assessments[key].score}</td></tr>\n` 
+  });
 
   return `
 <!DOCTYPE html>
@@ -75,7 +84,7 @@ export const generateGradeEmail = (props) => {
                 </td>
             </tr>
         </table>
-        
+
         <!-- Content Section -->
         <table width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse: collapse;">
             <tr>
@@ -160,6 +169,18 @@ export const generateGradeEmail = (props) => {
             </tr>
         </table>
         
+        <div style="margin: 30px 20px; padding: 20px; background-color: #fff8f0; border-radius: 8px;">
+            <h2 style="color: #800000; font-size: 22px; font-weight: 600; margin-bottom: 20px;">Assessments Breakdown</h2>
+
+            <table width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%; border-collapse: collapse; font-size: 16px;">
+                <tr>
+                    <th style="background-color: #800000; color: #f1c40f; padding: 12px; text-align: left; border-bottom: 2px solid #a52a2a;">Assessments</th>
+                    <th style="background-color: #800000; color: #f1c40f; padding: 12px; text-align: left; border-bottom: 2px solid #a52a2a;">Score</th>
+                </tr>
+                ${assessments_rows}
+            </table>
+        </div>
+
         <!-- Footer Section -->
         <table width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse: collapse;">
             <tr>

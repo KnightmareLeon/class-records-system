@@ -72,7 +72,7 @@ export default function AchievementTable({ sec_code, sub_code, a_year, sem }) {
   return (
     <div>
 
-      <div style={{ marginBottom: "10px", marginTop: "30px" }}>
+      <div style={{ marginBottom: "10px"}}>
         <label style={{ fontWeight: "bold" }}>
           Course Target (%):{" "}
           <input
