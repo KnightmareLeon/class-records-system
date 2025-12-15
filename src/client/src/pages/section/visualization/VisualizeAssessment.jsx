@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 
 import './VisualizeAssessment.css';
 
 export default function VisualizeAssessment() {
     const { academic_year, semester, section_code, subject_code } = useParams();
+    const navigate = useNavigate();
     const [chartData, setChartData] = useState([]);
     const [typeChartData, setTypeChartData] = useState([]);
 
@@ -69,9 +70,25 @@ export default function VisualizeAssessment() {
         return sem;
     };
 
-    const COLORS = ['#A51D22', '#2563EB', '#9333EA', '#16A34A', '#4F46E5', '#EAB308', '#22D3EE' ];
+    const handleBackClick = () => {
+        navigate(`/section/${academic_year}/${semester}/${section_code}/${subject_code}`, {
+            state: { activeTab: 1 }
+        });
+    };
+
+    const COLORS = ['#A51D22', '#2563EB', '#9333EA', '#16A34A', '#4F46E5', '#EAB308', '#22D3EE'];
+    
     return (
         <div className="visualize-container">
+            <div className="back-button-container">
+                <button 
+                    onClick={handleBackClick}
+                    className="button action-button primary-red-background"
+                >
+                    ← Back to Assessments
+                </button>
+            </div>
+
             <h2>Assessments Overview</h2>
 
             <div className="cards-row">

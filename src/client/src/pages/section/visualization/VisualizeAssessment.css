@@ -5,6 +5,10 @@
     box-sizing: border-box;
 }
 
+.back-button-container {
+    margin-bottom: 20px;
+}
+
 .cards-row {
     display: flex;
     gap: 20px;
