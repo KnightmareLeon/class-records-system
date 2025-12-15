@@ -34,6 +34,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
     const [showMissingFieldError, setShowMissingFieldError] = useState(false);
     const [showBenchmarkError, setShowBenchmarkError] = useState(false);
     const [showWeightError, setShowWeightError] = useState(false);
+    const [showWeightExceedsError, setShowWeightExceedsError] = useState(false);
 
     // ROUTING
     const navigate = useNavigate();
@@ -132,6 +133,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
         setShowMissingFieldError(false);
         setShowBenchmarkError(false);
         setShowWeightError(false);
+        setShowWeightExceedsError(false);
         setFormData({
             title: '',
             date_held: '',
@@ -159,8 +161,9 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
             setShowBenchmarkError(false);
         }
 
-        if (name === 'weight' && showWeightError) {
+        if (name === 'weight' && (showWeightError || showWeightExceedsError)) {
             setShowWeightError(false);
+            setShowWeightExceedsError(false);
         }
 
         if (showMissingFieldError || showOutcomeError) {
@@ -184,6 +187,17 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
         }
     };
 
+    const calculateTotalWeight = (excludeAssessment = null) => {
+        return assessments
+            .filter(a => {
+                if (excludeAssessment) {
+                    return a.title !== excludeAssessment.title;
+                }
+                return true;
+            })
+            .reduce((sum, a) => sum + a.weight, 0);
+    };
+
     const handleSubmit = async () => {
         if (!formData.title || !formData.date_held || !formData.max_score || !formData.benchmark || !formData.type || !formData.weight || !formData.description) {
             setShowMissingFieldError(true);
@@ -197,6 +211,14 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
 
         if (parseFloat(formData.benchmark) > 1) {
             setShowBenchmarkError(true);
+            return;
+        }
+
+        const currentTotalWeight = calculateTotalWeight(modalMode === 'edit' ? assessmentToEdit : null);
+        const newTotalWeight = currentTotalWeight + parseFloat(formData.weight);
+
+        if (newTotalWeight > 1) {
+            setShowWeightExceedsError(true);
             return;
         }
 
@@ -512,6 +534,11 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                                 Assessment details
                                 {showMissingFieldError && (
                                     <span className="error-message-inline"> Please fill in all the required fields</span>
+                                )}
+                                {showWeightExceedsError && (
+                                    <span className="error-message-inline">
+                                        Total weight would exceed 100%. Current total: {(calculateTotalWeight(modalMode === 'edit' ? assessmentToEdit : null) * 100).toFixed(2)}%
+                                    </span>
                                 )}
                             </h3>
 
