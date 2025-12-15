@@ -44,8 +44,6 @@ function SubjectRow({ subject, index, isMenuOpen, onMenuToggle, onDuplicate }) {
             navigate(`/section/edit/${subject.academic_year}/${subject.semester}/${encodeURIComponent(subject.section_code)}/${encodeURIComponent(subject.subject_code)}`);
         } else if (action === 'Duplicate') {
             onDuplicate(subject);
-        } else if (action === 'Delete') {
-            alert('Deleting subject');
         }
         onMenuToggle();
     };
@@ -85,7 +83,6 @@ function SubjectRow({ subject, index, isMenuOpen, onMenuToggle, onDuplicate }) {
                     <div className="row-dropdown-menu" onClick={(e) => e.stopPropagation()}>
                         <button onClick={() => handleMenuAction('Edit')}>Edit</button>
                         <button onClick={() => handleMenuAction('Duplicate')}>Duplicate</button>
-                        <button onClick={() => handleMenuAction('Delete')}>Delete</button>
                     </div>
                 )}
             </div>
