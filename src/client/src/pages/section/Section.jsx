@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from 'react-router-dom';
+import { useParams, useLocation } from 'react-router-dom';
 import { useTitle } from "../../context/TitleContext";
 import { Tabs, TabList, Tab, TabPanel } from "react-tabs";
 import "react-tabs/style/react-tabs.css";
@@ -13,7 +13,9 @@ import StudentsTab from "./tabs/StudentsTab";
 export default function Section() {
   const { setTitle } = useTitle();
   const { academic_year, semester, section_code, subject_code } = useParams();
+  const location = useLocation();
   const [subject_name, setSubjectName] = useState('');
+  const [tabIndex, setTabIndex] = useState(location.state?.activeTab || 0);
 
   useEffect(() => {
     const fetchSectionDetails = async () => {
@@ -33,8 +35,18 @@ export default function Section() {
     setTitle(`${subject_code} ${section_code}, A.Y. ${academic_year} ${semester}`);
   }, [academic_year, semester, section_code, subject_code, setTitle]);
 
+  useEffect(() => {
+    if (location.state?.activeTab !== undefined) {
+      setTabIndex(location.state.activeTab);
+    }
+  }, [location.state]);
+
   return (
-    <Tabs focusTabOnClick={false} >
+    <Tabs 
+      focusTabOnClick={false}
+      selectedIndex={tabIndex}
+      onSelect={(index) => setTabIndex(index)}
+    >
       <TabList>
         <Tab>Class Records</Tab>
         <Tab>Assessments</Tab>
