@@ -89,8 +89,6 @@ export default function VisualizeAssessment() {
                 </button>
             </div>
 
-            <h2>Assessments Overview</h2>
-
             <div className="cards-row">
                 <div className="card">
                     <div className="card-header">
