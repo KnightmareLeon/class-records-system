@@ -293,6 +293,26 @@
   background-color: #CA7C16;
 }
 
+/* Weight Limit Modal */
+.weight-limit-modal {
+  width: 400px !important;
+  max-width: 90vw !important;
+}
+
+.weight-limit-modal h2 {
+  margin: 0 0 16px 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: #333;
+}
+
+.weight-limit-modal span {
+  margin-top: 12px;
+  margin-bottom: 12px;
+  font-size: 1.25rem;
+  color: black;
+}
+
 /* Add/Edit Assessment Modal */
 .modal-add {
   width: 800px !important; 

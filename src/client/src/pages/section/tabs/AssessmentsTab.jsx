@@ -27,6 +27,7 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
     const [showSuccessModal, setShowSuccessModal] = useState(false);
     const [successMessage, setSuccessMessage] = useState('');
     const [successTitle, setSuccessTitle] = useState('Success');
+    const [showWeightLimitModal, setShowWeightLimitModal] = useState(false);
 
     // ERROR STATES
     const [showDuplicateError, setShowDuplicateError] = useState(false);
@@ -97,6 +98,15 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
 
     // ADD/EDIT MODAL
     const openModal = (mode, assessment = null) => {
+        // CHECK WEIGHT LIMIT BEFORE ADDING NEW ASSESSMENT
+        if (mode === 'add') {
+            const currentTotalWeight = calculateTotalWeight();
+            if (currentTotalWeight >= 1) {
+                setShowWeightLimitModal(true);
+                return;
+            }
+        }
+
         setModalMode(mode);
 
         if (mode === 'add') {
@@ -514,6 +524,26 @@ export default function AssessmentsTab({ academic_year, semester, section_code, 
                             </button>
                             <button className="btn-cancel" onClick={closeDeleteModal}>
                                 Cancel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* WEIGHT LIMIT MODAL */}
+            {showWeightLimitModal && (
+                <div className="modal-overlay">
+                    <div className="modal-content weight-limit-modal">
+                        <button className="modal-close" onClick={() => setShowWeightLimitModal(false)}>
+                            <img src={XIcon} alt="close" />
+                        </button>
+                        <h2>Cannot Add Assessment</h2>
+                        <span>
+                            Total assessment weight is already 100%. Please modify or delete an assessment.
+                        </span>
+                        <div className="modal-buttons">
+                            <button className="action-button primary-red-background" onClick={() => setShowWeightLimitModal(false)}>
+                                Confirm
                             </button>
                         </div>
                     </div>
