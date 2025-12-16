@@ -16,38 +16,6 @@ const StudentsTable = ({ students, setStudents, sec_code, sub_code, a_year, sem 
     setIsDelModalOpen(true);
   };
 
-  const handleEditClick = (student) => {
-    setSelectedStudent(student);
-    setIsEditModalOpen(true);
-    setOriginalId(student.student_id);
-  };
-
-  const handleEdit = async (updatedStudent) => {
-    try {
-      const res = await fetch("/api/edit/student", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...updatedStudent, originalId: selectedStudent.student_id }),
-      });
-
-      const data = await res.json();
-
-      if (data.success) {
-        setStudents(prev =>
-          prev.map(s =>
-            s.student_id === selectedStudent.student_id ? updatedStudent : s
-          )
-        );
-      }
-
-      return data;
-    } catch (err) {
-      console.error("Error editing student:", err);
-      return { success: false, error: "Unexpected error occurred." };
-    }
-  };
-
-
   return (
     <>
       <div className="table-container">
@@ -73,7 +41,6 @@ const StudentsTable = ({ students, setStudents, sec_code, sub_code, a_year, sem 
                   <td>{student.year_level}</td>
                   <td>{student.email}</td>
                   <td>
-                    <button onClick={() => handleEditClick(student)}><img src={EditIcon} alt="Edit" /></button>
                     <button onClick={() => handleDeleteClick(student)}><img src={DelIcon} alt="Delete" /></button>
                   </td>
                 </tr>

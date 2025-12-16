@@ -39,7 +39,7 @@ export default function Navbar({ toggleSidebar }) {
         <button className="menu-btn" onClick={toggleSidebar}>
           <img src={SidebarIcon} alt="sidebar" className="sidebar-icon" />
         </button>
-        <h1 className="navbar-title">{title}</h1>
+        <h1 className="navbar-title">MCS | {title}</h1>
       </div>
       <div className="navbar-right" ref={menuRef}>
         <img
