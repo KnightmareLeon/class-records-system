@@ -49,6 +49,7 @@
 
 .import-modal-content {
   max-height: 80vh;
+  max-width: 600px;
   overflow-y: auto;
 }
 
