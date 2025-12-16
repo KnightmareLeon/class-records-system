@@ -55,30 +55,6 @@ def api_unenroll_student():
     except Exception as e:
       return jsonify({"success": False, "error": str(e)})
 
-@std_bp.route("/api/edit/student", methods=["POST"])
-def api_edit_student():
-  data = request.get_json()
-  student_id = data.get("student_id")
-  first_name = data.get("first_name")
-  last_name = data.get("last_name")
-  program_code = data.get("program_code")
-  year_level = data.get("year_level")
-  email = data.get("email")
-  original_id = data.get("originalId")
-
-  try:
-    edit_student((student_id, first_name, last_name, year_level, program_code, email, original_id))
-    return jsonify({"success": True})
-  except InvalidStudentIDError as e:
-    return jsonify({"success": False, "error": str(e)})
-  except ForeignKeyViolation:
-    return jsonify({"success": False, "error": f"Student {student_id} does not exist in students table."})
-  except UniqueViolation:
-    return jsonify({"success": False, "error": f"Student ID and Email must be unique."})
-  except NotNullViolation:
-    return jsonify({"success": False, "error": f"Field must be filled."})
-  except Exception as e:
-    return jsonify({"success": False, "error": str(e)})
 
 @std_bp.route("/api/import/preview", methods=["POST"])
 def api_import_preview():
