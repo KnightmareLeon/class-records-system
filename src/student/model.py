@@ -79,50 +79,6 @@ def enroll_student(student_id, section_code, subject_code, a_year, sem, grade=0)
     cursor.close()
     release_connection(db)
 
-#Will edit the student in the student table
-#Pass List as an argument
-def edit_student(student):
-  student_id, first_name, last_name, program_code, year_level, email, original_id = student
-
-  if not student_id.strip():
-    raise InvalidStudentIDError("Student ID cannot be empty")
-  if not first_name.strip():
-    raise ValueError("First name cannot be empty")
-  if not last_name.strip():
-    raise ValueError("Last name cannot be empty")
-  if not str(year_level).strip():
-    raise ValueError("Year level cannot be empty")
-  if not email.strip():
-    raise ValueError("Email cannot be empty")
-  
-  try:
-    db = get_connection()
-    cursor = db.cursor()
-    query = """
-            UPDATE students SET 
-            student_id = %s,
-            first_name = %s,
-            last_name = %s,
-            year_level = %s,
-            program_code = %s,
-            email = %s
-            WHERE student_id = %s
-            """
-    cursor.execute(query, student)
-    db.commit()
-  except InvalidStudentIDError:
-    raise
-  except ForeignKeyViolation:
-    raise ValueError("Student does not exist in the database.")
-  except UniqueViolation:
-    raise ValueError("Student ID and Email must be unique")
-  except NotNullViolation:
-    raise ValueError("Field must be filled.")
-  except Exception as e:
-    print(f"Error: {e}")
-  finally:
-    cursor.close()
-    release_connection(db)
 
 def get_student_by_id(student_id):
   try:
