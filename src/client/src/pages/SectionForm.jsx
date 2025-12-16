@@ -18,6 +18,7 @@ export default function SectionForm() {
   const [learningOutcomeValues, setLearningOutcomeValues] = useState(["","","",""])
   const [dialogMessage, setDialogMessage] = useState("");
   const [showDialog, setShowDialog] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
 
   const addLearningOutcome = () => {  //my code
     setLearningOutcomeValues([...learningOutcomeValues, ""]);
@@ -73,6 +74,13 @@ export default function SectionForm() {
     }
   }, []);
 
+  const handleDialogConfirm = () => {
+    setShowDialog(false);
+    if (isSuccess) {
+      navigate("/dashboard");
+    }
+  };
+
   const handleSubmit = (event) => {
     event.preventDefault();
 
@@ -92,10 +100,8 @@ export default function SectionForm() {
       .then(async (response) => {
         const data = await response.json();
         setDialogMessage(data.message);
+        setIsSuccess(response.status === 201);
         setShowDialog(true);
-        if (response.status === 201) {
-          setTimeout(() => navigate("/dashboard"), 2000);
-        }
       })
     }
     else if (action === 'edit') {
@@ -118,10 +124,8 @@ export default function SectionForm() {
       .then(async (response) => {
         const data = await response.json();
         setDialogMessage(data.message);
+        setIsSuccess(response.status === 200);
         setShowDialog(true);
-        if (response.status === 200) {
-          setTimeout(() => navigate("/dashboard"), 2000);
-        }
       })
     }
 
@@ -251,6 +255,14 @@ export default function SectionForm() {
         <div className="modal-overlay">
           <div className="dialog-box">
             <p>{dialogMessage}</p>
+            <div className="modal-buttons">
+              <button 
+                className="confirm action-button primary-red-background" 
+                onClick={handleDialogConfirm}
+              >
+                Confirm
+              </button>
+            </div>
           </div>
         </div>
       )}
