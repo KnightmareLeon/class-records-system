@@ -76,13 +76,27 @@
 .dialog-box {
   background: white;
   max-width: 300px;
-  max-height: 300px;
-  padding: 20px 30px;
+  padding: 20px 30px 20px 20px;
   border-radius: 10px;
   text-align: center;
   box-shadow: 0px 0px 10px rgba(0,0,0,0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
-.modal-overlay p {
-  font-size: 20px;
+.dialog-box p {
+  text-align: left;
+  font-size: 1rem;
+  line-height: 1.5;
+  margin: 0;
+  color: black;
+}
+
+.dialog-box .modal-buttons {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0;
+  margin-right: -10px;
+  margin-bottom: -5px;
 }
